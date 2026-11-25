@@ -18,40 +18,43 @@ export default function ShareTrackingWidget() {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="outline" className="gap-2 border-dashed border-[#111439]/30 text-[#111439] hover:bg-[#111439]/5 dark:border-white/30 dark:text-white dark:hover:bg-white/5">
-                    <Share2 className="w-4 h-4" />
-                    Share Ride Details
+                <Button variant="secondary" className="w-full">
+                    <Share2 strokeWidth={1.75} aria-hidden="true" />
+                    Share live location
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Share Live Tracking</DialogTitle>
-                    <DialogDescription>
-                        Share this link with trusted contacts. They can track your ride in real-time without the app.
+                    <DialogTitle className="text-[18px] text-ink">Share live location</DialogTitle>
+                    <DialogDescription className="text-[15px] text-muted">
+                        Anyone with this link can follow your trip until it ends. They don't need the app.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center space-x-2 mt-4">
-                    <div className="grid flex-1 gap-2">
-                        <Label htmlFor="link" className="sr-only">
-                            Link
-                        </Label>
+                <div className="flex flex-col gap-2">
+                    <Label htmlFor="tracking-link">Tracking link</Label>
+                    <div className="flex items-center gap-2">
                         <Input
-                            id="link"
+                            id="tracking-link"
+                            name="tracking-link"
+                            type="url"
                             defaultValue={trackingLink}
                             readOnly
+                            className="flex-1"
                         />
+                        <Button type="button" variant="secondary" size="icon" onClick={copyToClipboard} aria-label={copied ? "Link copied" : "Copy link"}>
+                            {copied
+                                ? <Check className="text-ok" strokeWidth={1.75} aria-hidden="true" />
+                                : <Copy strokeWidth={1.75} aria-hidden="true" />}
+                        </Button>
                     </div>
-                    <Button type="submit" size="sm" className="px-3" onClick={copyToClipboard}>
-                        <span className="sr-only">Copy</span>
-                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    </Button>
+                    <p className="min-h-5 text-[13px] text-ok" aria-live="polite">{copied ? "Link copied" : ""}</p>
                 </div>
-                <div className="flex flex-col gap-2 mt-4">
-                    <Button className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white">
-                        Share via WhatsApp
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button variant="secondary" className="flex-1">
+                        Share on WhatsApp
                     </Button>
-                    <Button className="w-full bg-[#0088cc] hover:bg-[#0077b5] text-white">
-                        Share via Telegram
+                    <Button variant="secondary" className="flex-1">
+                        Share on Telegram
                     </Button>
                 </div>
             </DialogContent>

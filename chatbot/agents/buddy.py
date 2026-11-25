@@ -2,7 +2,7 @@ import os
 from typing import Any
 from dotenv import load_dotenv
 from pydantic import BaseModel
-from langchain_groq import ChatGroq
+from agents.llm import get_llm, structured
 from langgraph.prebuilt import create_react_agent
 
 from agents.tools import ALL_TOOLS
@@ -11,14 +11,14 @@ from agents.fare import run_fare_agent
 
 load_dotenv()
 
-_llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=os.getenv("GROQ_API_KEY"), temperature=0)
+_llm = get_llm(temperature=0)
 
 
 class _Intent(BaseModel):
     intent: str
 
 
-_intent_classifier = _llm.with_structured_output(_Intent)
+_intent_classifier = structured(_llm, _Intent)
 
 _GENERAL_PROMPT = """You are Maps Buddy — a Google Maps AI assistant for places, geocoding, elevation, and timezone queries.
 Use the available tools to answer accurately. Be concise. For route or fare queries, you will not be called."""

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
+import { callNumber, getEmergencyContact } from "@/lib/emergencyContact";
 import Navbar from "../components/Navbar";
 import MapComponent from "../components/MapComponent";
 import { useJsApiLoader } from '@react-google-maps/api';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { AlertCircle, X, AlertTriangle, RefreshCw, Navigation2, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { X, AlertTriangle, RefreshCw, Navigation2, Loader2 } from "lucide-react";
 import SOSButton from "../components/SOSButton";
 import ShareTrackingWidget from "../components/ShareTrackingWidget";
 import SafetyMonitor from "../components/SafetyMonitor";
@@ -12,26 +13,49 @@ import JourneyChecklist from "../components/JourneyChecklist";
 import IncidentReporter, { type Incident } from "../components/IncidentReporter";
 import { useLocation } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
-import { motion, AnimatePresence } from "framer-motion";
 import WeatherBanner from "../components/WeatherBanner";
+import PageHeader, { Screen } from "../components/PageHeader";
+import TripStrip, { parseMinutes, type Leg, type LegMode } from "../components/TripStrip";
 import { useWeather } from "../hooks/useWeather";
 import JourneyFeedbackModal from "../components/JourneyFeedbackModal";
 import { useUser } from "@clerk/clerk-react";
+import { SERVER_URL } from "../config";
 
-const SERVER = "http://localhost:5000";
+const SERVER = SERVER_URL;
 const libraries: ("places" | "geometry")[] = ["places", "geometry"];
 
 function buildRouteId(a: string, b: string) {
     return `${a}||${b}`.toLowerCase().replace(/\s+/g, '-').slice(0, 80);
 }
 
-const INCIDENT_LABELS: Record<string, { label: string; emoji: string }> = {
-    road_blocked: { label: "Road Blocked", emoji: "🚧" },
-    accident: { label: "Accident", emoji: "💥" },
-    waterlogging: { label: "Waterlogging", emoji: "🌊" },
-    police_naka: { label: "Police Naka", emoji: "🚔" },
-    oil_spill: { label: "Oil Spill", emoji: "🛢️" },
-    other: { label: "Incident Ahead", emoji: "⚠️" },
+const INCIDENT_LABELS: Record<string, { label: string }> = {
+    road_blocked: { label: "Road blocked" },
+    accident: { label: "Accident" },
+    waterlogging: { label: "Waterlogging" },
+    police_naka: { label: "Police checkpoint" },
+    oil_spill: { label: "Oil spill" },
+    other: { label: "Incident ahead" },
+}
+
+const incidentLabel = (type: string) => INCIDENT_LABELS[type]?.label ?? "Incident ahead";
+
+const STEP_MODE: Record<string, LegMode> = { walk: "walk", bus: "bus", metro: "metro", auto: "auto", cab: "car", car: "car" };
+const MODE_NAME: Record<LegMode, string> = { walk: "Walk", bus: "Bus", metro: "Metro", auto: "Auto", car: "Cab" };
+const MODE_TEXT: Record<LegMode, string> = { walk: "text-walk", bus: "text-bus", metro: "text-metro", auto: "text-auto", car: "text-auto" };
+
+type TrackStep = { type: string; description: string; duration: string };
+
+/** Route steps from navigation state -> TripStrip legs (consecutive same-mode steps merged). */
+function legsFromTrackSteps(steps: TrackStep[] = []): Leg[] {
+    const legs: Leg[] = [];
+    for (const s of steps) {
+        const mode = STEP_MODE[(s.type || "").toLowerCase()] ?? "walk";
+        const minutes = parseMinutes(s.duration || "");
+        const last = legs[legs.length - 1];
+        if (last && last.mode === mode) last.minutes += minutes;
+        else legs.push({ mode, minutes });
+    }
+    return legs.filter((l) => l.minutes > 0);
 }
 
 // ── Haversine distance (km) between two lat/lng points ───────────────────────
@@ -78,11 +102,15 @@ function pickSafestRoute(
 }
 
 export default function LiveTracking() {
-    const [isWomenOnly, setIsWomenOnly] = useState(false);
-    const [isDriverMode, setIsDriverMode] = useState(false);
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
 
     const locationState = useLocation();
-    const { route, origin, destination, originStr, destStr } = locationState.state || {};
+    const navState = locationState.state || {};
+    const { route, originStr, destStr } = navState;
+    // RouteDetails passes coordinates (or place names) as origin/destination; Shared autos "Track ride" passes only names.
+    const origin: string | undefined = navState.origin || originStr || undefined;
+    const destination: string | undefined = navState.destination || destStr || undefined;
 
     const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
     const { isLoaded } = useJsApiLoader({ id: 'google-map-script', googleMapsApiKey: apiKey || "", libraries });
@@ -164,7 +192,12 @@ export default function LiveTracking() {
     }, [currentStepIndex, route, safetyStatus]);
 
     const handleSafe = () => setSafetyStatus('safe');
-    const handleCall = () => window.location.href = 'tel:+917385875052';
+    // Auto-call only the rider's own saved contact; never auto-dial emergency services (false alarms).
+    // Stable identity: SafetyMonitor's auto-call effect depends on it and would otherwise re-dial on every re-render.
+    const handleCall = useCallback(() => {
+        const contact = getEmergencyContact();
+        if (contact) callNumber(contact);
+    }, []);
 
     // ── Incident state ────────────────────────────────────────────────────────
     const [activeIncidents, setActiveIncidents] = useState<Incident[]>([]);
@@ -200,9 +233,10 @@ export default function LiveTracking() {
 
     // ── Join socket route room ────────────────────────────────────────────────
     useEffect(() => {
+        if (!socket) return; // the socket connects after sign-in; join once it exists
         joinRouteWatch(routeId);
         return () => leaveRouteWatch(routeId);
-    }, [routeId]);
+    }, [routeId, socket]);
 
     // ── Real-time socket incident events ──────────────────────────────────────
     useEffect(() => {
@@ -301,151 +335,115 @@ export default function LiveTracking() {
         if (t === 'auto' || t === 'cab') return 'auto';
         if (t === 'metro') return 'metro';
         if (t === 'bus') return 'bus';
+        // Planned routes use fastest/cheapest/safest: take the main transport mode from the steps
+        const types: string[] = (route?.steps ?? []).map((s: TrackStep) => (s.type || '').toLowerCase());
+        if (types.includes('metro')) return 'metro';
+        if (types.includes('bus')) return 'bus';
+        if (types.includes('auto') || types.includes('cab')) return 'auto';
+        if (types.length && types.every((x) => x === 'walk')) return 'walk';
+        // No steps: a shared-auto ride from "Track ride"
+        if (!route) return 'auto';
         return 'bus';
     })();
 
-    const journeyCompleted = route?.steps && currentStepIndex >= route.steps.length;
+    // Ends when the simulated trip finishes its steps, or when the rider says they've arrived (real GPS has no end signal).
+    const [tripEnded, setTripEnded] = useState(false);
+    const journeyCompleted = tripEnded || (!!route?.steps?.length && currentStepIndex >= route.steps.length);
+
+    // ── Derived display values ────────────────────────────────────────────────
+    const steps: TrackStep[] = route?.steps ?? [];
+    const legs = legsFromTrackSteps(steps);
+    const remainingMin: number | null = steps.length
+        ? steps.slice(currentStepIndex).reduce((sum, s) => sum + parseMinutes(s.duration || ""), 0)
+        : (() => {
+            const secs = directions?.routes?.[0]?.legs?.[0]?.duration?.value;
+            return typeof secs === "number" ? Math.round(secs / 60) : null;
+        })();
+    const arrivalTime = remainingMin !== null && !journeyCompleted
+        ? new Date(Date.now() + remainingMin * 60000).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+        : null;
+    const currentStep: TrackStep | undefined = steps[currentStepIndex];
+    const currentMode: LegMode | null = currentStep ? (STEP_MODE[(currentStep.type || "").toLowerCase()] ?? "walk") : null;
+
+    const fromLabel = originStr || (typeof origin === "string" ? origin : "");
+    const toLabel = destStr || (typeof destination === "string" ? destination : "");
 
     return (
-        <div className={`relative min-h-screen font-sans transition-colors duration-500 overflow-x-hidden ${isWomenOnly ? 'bg-pink-50 dark:bg-[#831843]' : 'bg-[#F8F8F9] dark:bg-background'}`}>
-            {/* Feedback Modal */}
-            <AnimatePresence>
-                {showFeedback && (
-                    <JourneyFeedbackModal
-                        userId={user?.id ?? 'anonymous'}
-                        journeyId={`${originStr ?? ''}-${destStr ?? ''}-${Date.now()}`}
-                        journeyType={journeyFeedbackType}
-                        origin={originStr ?? ''}
-                        destination={destStr ?? ''}
-                        driverId={journeyFeedbackType === 'auto' || journeyFeedbackType === 'pool' ? 'driver-001' : undefined}
-                        driverName={journeyFeedbackType === 'auto' || journeyFeedbackType === 'pool' ? 'Your Driver' : undefined}
-                        onClose={() => setShowFeedback(false)}
-                    />
-                )}
-            </AnimatePresence>
-            {/* Stripe Gradient Blobs */}
-            {!isWomenOnly && (
-                <>
-                    <div className="absolute top-[-5%] right-[-5%] w-[400px] h-[400px] bg-[#635BFF] rounded-full blur-[140px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-                    <div className="absolute bottom-[20%] left-[-10%] w-[350px] h-[350px] bg-[#00D4FF] rounded-full blur-[120px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-                </>
+        <div className="min-h-screen bg-ground">
+            {/* Feedback dialog */}
+            {showFeedback && (
+                <JourneyFeedbackModal
+                    userId={user?.id ?? 'anonymous'}
+                    journeyId={`${originStr ?? ''}-${destStr ?? ''}-${Date.now()}`}
+                    journeyType={journeyFeedbackType}
+                    origin={fromLabel || 'Current location'}
+                    destination={toLabel || 'Destination'}
+                    driverId={journeyFeedbackType === 'auto' || journeyFeedbackType === 'pool' ? 'driver-001' : undefined}
+                    driverName={journeyFeedbackType === 'auto' || journeyFeedbackType === 'pool' ? 'Your Driver' : undefined}
+                    onClose={() => setShowFeedback(false)}
+                />
             )}
 
             <Navbar isWomenOnly={isWomenOnly} setIsWomenOnly={setIsWomenOnly} isDriverMode={isDriverMode} setIsDriverMode={setIsDriverMode} />
 
-            {/* Weather / Monsoon Alert Banner */}
-            {weather.is_raining && (
-                <div className="mx-4 md:mx-8 mt-3 z-40 relative">
-                    <WeatherBanner weather={weather} />
-                </div>
-            )}
+            <Screen wide>
+                <PageHeader
+                    title={toLabel ? `On the way to ${toLabel}` : "Your trip"}
+                    subtitle={
+                        fromLabel && toLabel
+                            ? `${fromLabel} → ${toLabel}`
+                            : "Follow your trip, share your location and get help if you need it."
+                    }
+                    action={
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button variant="secondary" onClick={doReroute} disabled={rerouteLoading}>
+                                {rerouteLoading
+                                    ? <Loader2 className="animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                                    : <Navigation2 strokeWidth={1.75} aria-hidden="true" />}
+                                {rerouteLoading ? "Finding a new route…" : "Change route"}
+                            </Button>
+                            <IncidentReporter
+                                routeId={routeId}
+                                userLat={markerLocation?.lat ?? 18.5204}
+                                userLng={markerLocation?.lng ?? 73.8567}
+                                onReport={handleReport}
+                            />
+                        </div>
+                    }
+                />
 
-            {/* ── Auto‑reroute alert banner (shown to ALL users on same route) ── */}
-            <AnimatePresence>
+                {/* Weather / monsoon alert */}
+                {weather.is_raining && (
+                    <div className="mt-6">
+                        <WeatherBanner weather={weather} />
+                    </div>
+                )}
+
+                {/* Reroute alert (shown to everyone on the same route) */}
                 {showRerouteAlert && rerouteIncident && (
-                    <motion.div
-                        initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -80, opacity: 0 }}
-                        className="fixed top-16 left-0 right-0 z-[998] flex justify-center px-4 pt-2"
-                    >
-                        <div className="bg-red-600 text-white rounded-2xl shadow-2xl p-4 max-w-lg w-full flex items-center gap-4">
-                            <AlertTriangle className="w-8 h-8 shrink-0 animate-pulse" />
-                            <div className="flex-1 min-w-0">
-                                <p className="font-bold text-sm">
-                                    {INCIDENT_LABELS[rerouteIncident.type]?.emoji}&nbsp;
-                                    {INCIDENT_LABELS[rerouteIncident.type]?.label} Reported Ahead!
-                                </p>
-                                <p className="text-xs text-red-100">
-                                    {rerouteIncident.description || "Another user flagged an issue. Tap Reroute for a safer path."}
-                                </p>
-                            </div>
-                            <div className="flex gap-2 shrink-0">
-                                <button
-                                    onClick={doReroute}
-                                    disabled={rerouteLoading}
-                                    className="flex items-center gap-1 bg-white text-red-600 font-bold text-xs px-3 py-1.5 rounded-xl hover:bg-red-50 disabled:opacity-60 transition-colors"
-                                >
-                                    <RefreshCw className={`w-3 h-3 ${rerouteLoading ? 'animate-spin' : ''}`} />
-                                    Reroute
-                                </button>
-                                <button onClick={() => setShowRerouteAlert(false)} className="text-red-200 hover:text-white transition-colors">
-                                    <X className="w-5 h-5" />
-                                </button>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ── Floating incident chips (top-right) ─────────────────────────── */}
-            <AnimatePresence>
-                {visibleIncidents.length > 0 && (
-                    <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                        className="fixed top-[5.5rem] right-4 z-[997] space-y-2 pointer-events-none"
-                    >
-                        {visibleIncidents.slice(0, 2).map(inc => (
-                            <motion.div
-                                key={inc.id}
-                                initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 60, opacity: 0 }}
-                                className="pointer-events-auto bg-orange-500 text-white rounded-2xl px-3 py-2 flex items-center gap-2 shadow-lg max-w-[220px]"
-                            >
-                                <span>{INCIDENT_LABELS[inc.type]?.emoji ?? "⚠️"}</span>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-bold truncate">{INCIDENT_LABELS[inc.type]?.label}</p>
-                                </div>
-                                <button onClick={() => setDismissedIds(s => new Set([...s, inc.id]))} className="text-orange-200 hover:text-white shrink-0 transition-colors">
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 z-10 relative">
-
-                <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                    <div>
-                        <div className="flex items-center gap-3 mb-2">
-                            <Badge variant="outline" className="bg-red-50 text-red-600 border-red-200 animate-pulse">LIVE TRACKING ACTIVE</Badge>
-                            {usingSimulation && (
-                                <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200 text-xs">
-                                    Simulation Mode (GPS unavailable)
-                                </Badge>
-                            )}
-                        </div>
-                        <h1 className="text-3xl font-bold tracking-tight text-[#111439] dark:text-white">
-                            On the way {destStr ? `to ${destStr}` : 'to Destination'}
-                        </h1>
-                        {visibleIncidents.length > 0 && (
-                            <p className="text-sm text-orange-500 font-semibold mt-1">
-                                ⚠️ {visibleIncidents.length} active incident{visibleIncidents.length > 1 ? 's' : ''} on this route
+                    <div role="alert" className="mt-6 flex flex-col gap-3 rounded-[var(--radius)] bg-warn-soft p-4 sm:flex-row sm:items-center">
+                        <AlertTriangle className="hidden size-5 shrink-0 text-warn sm:block" strokeWidth={1.75} aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[15px] font-semibold text-ink">{incidentLabel(rerouteIncident.type)} reported ahead</p>
+                            <p className="text-[15px] text-muted">
+                                {rerouteIncident.description || "Another rider reported a problem on your route. You can switch to a route that avoids it."}
                             </p>
-                        )}
+                        </div>
+                        <div className="flex shrink-0 gap-2">
+                            <Button onClick={doReroute} disabled={rerouteLoading}>
+                                <RefreshCw className={rerouteLoading ? "animate-spin" : ""} strokeWidth={1.75} aria-hidden="true" />
+                                {rerouteLoading ? "Rerouting…" : "Reroute"}
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => setShowRerouteAlert(false)} aria-label="Dismiss alert">
+                                <X strokeWidth={1.75} aria-hidden="true" />
+                            </Button>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {/* Manual reroute — always visible */}
-                        <button
-                            onClick={doReroute}
-                            disabled={rerouteLoading}
-                            className="flex items-center gap-2 bg-[#111439] hover:bg-[#1a1f5c] disabled:opacity-50 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors shadow-md"
-                        >
-                            <Navigation2 className={`w-4 h-4 ${rerouteLoading ? 'animate-spin' : ''}`} />
-                            Change Route
-                        </button>
-                        <IncidentReporter
-                            routeId={routeId}
-                            userLat={markerLocation?.lat ?? 18.5204}
-                            userLng={markerLocation?.lng ?? 73.8567}
-                            onReport={handleReport}
-                        />
-                        <ShareTrackingWidget />
-                    </div>
-                </header>
+                )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* LEFT: Live Map */}
-                    <div className="lg:col-span-2 rounded-[2rem] overflow-hidden shadow-xl border-4 border-white dark:border-[#111439] min-h-[600px] relative">
+                <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+                    {/* Map */}
+                    <div className="relative h-[420px] overflow-hidden rounded-[var(--radius)] border border-line bg-panel lg:col-span-8 lg:h-[680px]">
                         <MapComponent
                             isLoaded={isLoaded}
                             directions={directions}
@@ -453,90 +451,136 @@ export default function LiveTracking() {
                             currentStepType={route?.steps?.[currentStepIndex]?.type}
                             incidents={visibleIncidents}
                         />
-
                     </div>
 
-                    {/* RIGHT: Panels */}
-                    <div className="space-y-6">
+                    {/* Side column */}
+                    <div className="flex flex-col gap-4 lg:col-span-4">
+                        {/* Trip status: ETA is the key figure */}
+                        <section aria-labelledby="trip-status-title" className="rounded-[var(--radius)] bg-panel p-5">
+                            <h2 id="trip-status-title" className="sr-only">Trip status</h2>
+                            <p className="flex items-center gap-2 text-[13px] text-muted" aria-live="polite">
+                                {usingSimulation ? (
+                                    <>
+                                        <span className="size-2 rounded-full bg-warn" aria-hidden="true" />
+                                        Simulated location, GPS is unavailable
+                                    </>
+                                ) : markerLocation ? (
+                                    <>
+                                        <span className="size-2 rounded-full bg-ok" aria-hidden="true" />
+                                        <span className="font-medium text-ok">Live</span> location
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className="size-2 rounded-full bg-faint" aria-hidden="true" />
+                                        Waiting for your location…
+                                    </>
+                                )}
+                            </p>
+
+                            <div className="mt-3" aria-live="polite">
+                                {journeyCompleted ? (
+                                    <p className="text-[28px] font-semibold leading-tight text-ink">You've arrived</p>
+                                ) : (
+                                    <>
+                                        <p className="text-[13px] text-muted">Time remaining</p>
+                                        <p className="text-[32px] font-semibold leading-tight text-ink tabular">
+                                            {remainingMin !== null ? `${remainingMin} min` : "—"}
+                                        </p>
+                                        {arrivalTime && <p className="text-[15px] text-muted tabular">Arrive around {arrivalTime}</p>}
+                                    </>
+                                )}
+                            </div>
+
+                            {legs.length > 0 && <TripStrip legs={legs} className="mt-4" />}
+
+                            {currentStep && currentMode && !journeyCompleted && (
+                                <div className="mt-4 rounded-[var(--radius-sm)] border border-line bg-raised p-3">
+                                    <p className="text-[13px]">
+                                        <span className={`font-medium ${MODE_TEXT[currentMode]}`}>{MODE_NAME[currentMode]}</span>
+                                        <span className="text-muted"> · now · <span className="tabular">{currentStep.duration}</span></span>
+                                    </p>
+                                    <p className="mt-0.5 text-[15px] text-ink">{currentStep.description}</p>
+                                </div>
+                            )}
+
+                            <div className="mt-4 flex flex-col gap-2">
+                                <ShareTrackingWidget />
+                                {!journeyCompleted && (
+                                    <Button variant="ghost" className="w-full" onClick={() => setTripEnded(true)}>
+                                        I've arrived
+                                    </Button>
+                                )}
+                            </div>
+                        </section>
+
+                        {/* Rate trip: shown after the trip completes */}
+                        {journeyCompleted && !showFeedback && (
+                            <section aria-labelledby="rate-title" className="rounded-[var(--radius)] bg-panel p-5">
+                                <h3 id="rate-title" className="text-[15px] font-semibold text-ink">How was your trip?</h3>
+                                <p className="mt-1 text-[15px] text-muted">Your ratings help improve route suggestions.</p>
+                                <Button className="mt-4 w-full" onClick={() => setShowFeedback(true)}>
+                                    Rate this trip
+                                </Button>
+                            </section>
+                        )}
+
                         <SafetyMonitor status={safetyStatus} lastUpdated="Just now" onSafeClick={handleSafe} onCallClick={handleCall} />
+
+                        {/* Active incidents */}
+                        {visibleIncidents.length > 0 && (
+                            <section aria-labelledby="incidents-title" className="rounded-[var(--radius)] bg-panel p-5">
+                                <div className="flex items-center gap-2">
+                                    <AlertTriangle className="size-4 text-warn" strokeWidth={1.75} aria-hidden="true" />
+                                    <h3 id="incidents-title" className="text-[15px] font-semibold text-ink">
+                                        Reported on your route <span className="font-normal text-muted tabular">({visibleIncidents.length})</span>
+                                    </h3>
+                                </div>
+                                <ul className="mt-3 flex flex-col gap-2">
+                                    {visibleIncidents.map(inc => (
+                                        <li key={inc.id} className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-line bg-raised p-3">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-[15px] font-medium text-ink">{incidentLabel(inc.type)}</p>
+                                                {inc.description && <p className="text-[13px] text-muted">{inc.description}</p>}
+                                                <p className="mt-0.5 text-[13px] text-muted tabular">
+                                                    Reported {new Date(inc.createdAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
+                                                    {" · clears about 90 min after report"}
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setDismissedIds(s => new Set([...s, inc.id]))}
+                                                aria-label={`Hide ${incidentLabel(inc.type).toLowerCase()} report`}
+                                                className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-muted transition-colors hover:bg-control hover:text-ink"
+                                            >
+                                                <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <Button variant="secondary" className="mt-3 w-full" onClick={doReroute} disabled={rerouteLoading}>
+                                    <RefreshCw className={rerouteLoading ? "animate-spin" : ""} strokeWidth={1.75} aria-hidden="true" />
+                                    {rerouteLoading ? "Rerouting…" : "Reroute around these"}
+                                </Button>
+                            </section>
+                        )}
 
                         {route?.steps && (
                             <JourneyChecklist steps={route.steps} currentStepIndex={currentStepIndex} />
                         )}
 
-                        {/* Rate Journey CTA — shown after journey completes */}
-                        {journeyCompleted && !showFeedback && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                                className="bg-gradient-to-r from-[#635BFF] to-[#00D4FF] rounded-2xl p-4 text-white shadow-lg"
-                            >
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                                        <Star className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-sm">Journey Complete! 🎉</p>
-                                        <p className="text-white/80 text-xs">Your feedback helps improve routes</p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setShowFeedback(true)}
-                                    className="w-full bg-white text-[#635BFF] font-bold py-2.5 rounded-xl text-sm hover:bg-white/90 transition-all"
-                                >
-                                    ⭐ Rate Your Journey
-                                </button>
-                                <p className="text-[10px] text-white/60 text-center mt-2">Earn rewards at 25, 50, 75 & 100 feedbacks!</p>
-                            </motion.div>
-                        )}
-
-                        {/* Active incidents panel */}
-                        {visibleIncidents.length > 0 && (
-                            <Card className="border-orange-200 dark:border-orange-800/30 bg-orange-50 dark:bg-orange-900/10">
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-sm text-orange-700 dark:text-orange-300 flex items-center gap-2">
-                                        <AlertTriangle className="w-4 h-4" />
-                                        Route Incidents ({visibleIncidents.length})
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    {visibleIncidents.map(inc => (
-                                        <div key={inc.id} className="flex items-start gap-2 text-xs">
-                                            <span className="text-base">{INCIDENT_LABELS[inc.type]?.emoji}</span>
-                                            <div className="flex-1">
-                                                <p className="font-semibold text-orange-800 dark:text-orange-200">{INCIDENT_LABELS[inc.type]?.label}</p>
-                                                {inc.description && <p className="text-orange-600/80 dark:text-orange-300/60">{inc.description}</p>}
-                                                <p className="text-orange-400 mt-0.5">
-                                                    {new Date(inc.createdAt).toLocaleTimeString()}
-                                                    {" · expires ~90 min after report"}
-                                                </p>
-                                            </div>
-                                            <button
-                                                onClick={() => setDismissedIds(s => new Set([...s, inc.id]))}
-                                                className="text-orange-300 hover:text-orange-500 transition-colors"
-                                            ><X className="w-3.5 h-3.5" /></button>
-                                        </div>
-                                    ))}
-                                    <button onClick={doReroute} className="w-full flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 rounded-xl mt-1 transition-colors shadow-sm">
-                                        <RefreshCw className="w-3.5 h-3.5" /> Reroute Away From Incidents
-                                    </button>
-                                </CardContent>
-                            </Card>
-                        )}
-
-                        <div className="bg-red-50 dark:bg-red-900/10 p-6 rounded-2xl border border-red-100 dark:border-red-900/20 text-center space-y-4 shadow-sm">
-                            <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
-                            <div>
-                                <h3 className="font-bold text-red-700 dark:text-red-300">Emergency Help</h3>
-                                <p className="text-sm text-red-600/80 dark:text-red-300/60 max-w-[200px] mx-auto">
-                                    Press and hold the SOS button for 3 seconds to alert police.
-                                </p>
+                        {/* Emergency */}
+                        <section aria-labelledby="emergency-title" className="rounded-[var(--radius)] bg-panel p-5">
+                            <h3 id="emergency-title" className="text-[15px] font-semibold text-ink">Emergency</h3>
+                            <p className="mt-1 text-[15px] text-muted">
+                                Call the police or your emergency contact. You'll confirm before anything is dialled.
+                            </p>
+                            <div className="mt-4">
+                                <SOSButton />
                             </div>
-                        </div>
+                        </section>
                     </div>
                 </div>
-            </main>
-
-            <SOSButton />
+            </Screen>
         </div>
     );
 }

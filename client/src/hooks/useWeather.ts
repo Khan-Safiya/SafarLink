@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { CHATBOT_URL } from "../config";
 
-const CHATBOT_BASE = "http://localhost:8000";
+const CHATBOT_BASE = CHATBOT_URL;
 
 export interface WeatherData {
     temperature_c: number;

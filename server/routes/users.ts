@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
 import { User } from '../models/User';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 /**
@@ -109,7 +110,7 @@ router.post('/sync', ClerkExpressRequireAuth({}), async (req: any, res: Response
     res.json(user);
   } catch (error) {
     console.error('Error syncing user:', error);
-    res.status(500).json({ error: 'Server error' });
+    sendError(res, error, 'Server error');
   }
 });
 
@@ -123,7 +124,7 @@ router.get('/me', ClerkExpressRequireAuth({}), async (req: any, res: Response) =
         }
         res.json(user);
     } catch (error) {
-        res.status(500).json({ error: 'Server error' });
+        sendError(res, error, 'Server error');
     }
 });
 

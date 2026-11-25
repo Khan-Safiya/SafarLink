@@ -8,18 +8,14 @@ or the SafarLink platform.
 
 import os
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
+from agents.llm import get_llm, structured
 from pydantic import BaseModel
 
 load_dotenv()
 
 # ── LLM ─────────────────────────────────────────────────────────────────────────
 
-_llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
-    api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0.3,
-)
+_llm = get_llm(temperature=0.3)
 
 # ── App context ──────────────────────────────────────────────────────────────────
 
@@ -177,7 +173,7 @@ class _TopicCheck(BaseModel):
     allowed: bool  # True if the query is travel/app related
 
 
-_topic_checker = _llm.with_structured_output(_TopicCheck)
+_topic_checker = structured(_llm, _TopicCheck)
 
 _TOPIC_CHECK_PROMPT = (
     "Determine if the following user query is related to:\n"

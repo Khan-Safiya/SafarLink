@@ -8,7 +8,7 @@ Generates a structured e-ticket with PNR, segments, and payment confirmation.
 import uuid
 import random
 import string
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from pydantic import BaseModel, Field
 
@@ -59,9 +59,9 @@ def _gen_pnr(length: int = 6) -> str:
 
 
 def _now_ist() -> str:
-    """Current time formatted for IST display."""
-    now = datetime.now(timezone.utc)
-    return now.strftime("%d %b %Y, %I:%M %p UTC")
+    """Current time in India Standard Time (UTC+05:30)."""
+    ist = timezone(timedelta(hours=5, minutes=30))
+    return datetime.now(ist).strftime("%d %b %Y, %I:%M %p IST")
 
 
 # Mode-specific fare rules (INR per segment, approximate)

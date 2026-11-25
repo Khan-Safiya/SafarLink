@@ -53,7 +53,7 @@ const HELP_MSG = `🤖 *SafarLink Bot Commands*
 • Reply *PAY* to confirm booking & get ticket
 • Reply *back* to go back to route selection
 • Reply *pdf* to download last itinerary PDF
-• Reply *hi* to see this message again`;
+• Reply *help* to see this message again`;
 
 // ── Find system Chrome / Edge on Windows ─────────────────────────────────────
 function findChrome() {
@@ -141,11 +141,11 @@ function formatFareOptions(fareData) {
 /**
  * Build a BookingRequest from a selected fare option.
  */
-function buildBookingRequest(fareOption, phone) {
+function buildBookingRequest(fareOption, phone, routeType) {
     return {
         origin: fareOption.origin,
         destination: fareOption.destination,
-        route_type: fareOption.mode.toLowerCase().replace(' / ', '_').replace(' ', '_'),
+        route_type: routeType, // fastest | cheapest | best_value
         transit_segments: [{
             mode: fareOption.mode,
             line_name: fareOption.mode,
@@ -230,7 +230,7 @@ client.on('message', async (msg) => {
         await msg.reply('💳 Processing your payment, please wait a moment...');
 
         try {
-            const bookingReq = buildBookingRequest(selected.fare, userId.replace('@c.us', ''));
+            const bookingReq = buildBookingRequest(selected.fare, userId.replace('@c.us', ''), selected.label);
             const { data: result } = await axios.post(`${CHATBOT_URL}/book`, bookingReq, { timeout: 15000 });
 
             // Payment success message
@@ -327,6 +327,10 @@ app.use(cors());
 app.use(express.json());
 
 app.post('/notify', async (req, res) => {
+    // Optional shared secret: set NOTIFY_TOKEN here and on the API server.
+    if (process.env.NOTIFY_TOKEN && req.get('x-notify-token') !== process.env.NOTIFY_TOKEN) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
     try {
         const { phone, message } = req.body;
         if (!phone || !message) {

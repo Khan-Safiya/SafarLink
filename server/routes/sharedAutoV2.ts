@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import SharedAuto from '../models/SharedAuto';
 
+import { sendError } from '../utils/httpError';
 const router = Router();
 
 const RAMESH = {
@@ -49,7 +50,7 @@ router.get('/available', async (req: Request, res: Response) => {
         const autos = await SharedAuto.find(filter).sort({ createdAt: -1 });
         res.json(autos);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -61,7 +62,7 @@ router.get('/:id', async (req: Request, res: Response) => {
         if (!auto) return res.status(404).json({ error: 'Not found' });
         res.json(auto);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -89,7 +90,7 @@ router.post('/:id/book', async (req: Request, res: Response) => {
         await auto.save();
         res.json(auto);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -116,7 +117,7 @@ router.post('/:id/cancel', async (req: Request, res: Response) => {
         await auto.save();
         res.json(auto);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -133,7 +134,7 @@ router.post('/:id/depart', async (req: Request, res: Response) => {
         if (!auto) return res.status(404).json({ error: 'Auto not found' });
         res.json(auto);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -154,7 +155,7 @@ router.post('/reset-ramesh', async (req: Request, res: Response) => {
         });
         res.json(fresh);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 

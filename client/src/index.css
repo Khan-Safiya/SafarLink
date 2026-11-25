@@ -4,128 +4,348 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --color-border: hsl(var(--border));
-    --color-input: hsl(var(--input));
-    --color-ring: hsl(var(--ring));
-    --color-background: hsl(var(--background));
-    --color-foreground: hsl(var(--foreground));
-
-    --color-primary: hsl(var(--primary));
-    --color-primary-foreground: hsl(var(--primary-foreground));
-
-    --color-secondary: hsl(var(--secondary));
-    --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-    --color-destructive: hsl(var(--destructive));
-    --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-    --color-muted: hsl(var(--muted));
-    --color-muted-foreground: hsl(var(--muted-foreground));
-
-    --color-accent: hsl(var(--accent));
-    --color-accent-foreground: hsl(var(--accent-foreground));
-
-    --color-popover: hsl(var(--popover));
-    --color-popover-foreground: hsl(var(--popover-foreground));
-
-    --color-card: hsl(var(--card));
-    --color-card-foreground: hsl(var(--card-foreground));
-
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
-
-    --animate-accordion-down: accordion-down 0.2s ease-out;
-    --animate-accordion-up: accordion-up 0.2s ease-out;
-
-    @keyframes accordion-down {
-        from {
-            height: 0
-        }
-
-        to {
-            height: var(--radix-accordion-content-height)
-        }
-    }
-
-    @keyframes accordion-up {
-        from {
-            height: var(--radix-accordion-content-height)
-        }
-
-        to {
-            height: 0
-        }
-    }
-}
-
+/*
+ * SafarLink design tokens.
+ * Base: pure white (light) / pure black (dark) with an electric-blue accent.
+ * Vibes recolour the whole app: html[data-vibe="women"] = pink, html[data-vibe="driver"] = yellow.
+ * Components use ONLY semantic tokens, so every screen follows theme + vibe automatically.
+ * --accent is the fill colour; --accent-text is the readable text colour on the ground.
+ */
 :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    color-scheme: light;
+    --ground: #FFFFFF;
+    --panel: #F5F5F7;
+    --raised: #FFFFFF;
+    --control: #EEEEF1;
+    --control-hover: #E3E3E8;
+    --border: #E5E5EA;
+    --rule: #EEEEF1;
+    --ink: #0B0B0F;
+    --muted: #5A5A66;
+    --faint: #8C8C98;
+    --accent: #2F5BFF;
+    --accent-hover: #1E45E0;
+    --accent-soft: #EAF0FF;
+    --accent-text: #2449E0;
+    --on-accent: #FFFFFF;
+    --metro: #0E9F98;
+    --bus: #D9480F;
+    --auto: #B07A00;
+    --walk: #8C8C98;
+    --ok: #15803D;
+    --ok-soft: #E3F6EA;
+    --warn: #9A5B00;
+    --warn-soft: #FFF2D6;
+    --danger: #C8261E;
+    --danger-soft: #FDE7E5;
+    --shadow-card: 0 1px 2px rgb(10 10 20 / 0.04), 0 10px 30px -14px rgb(10 10 20 / 0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
 }
 
 .dark {
-    --background: 0 0% 0%;
-    /* Pure Black */
-    --foreground: 210 40% 98%;
-    --card: 0 0% 0%;
-    /* Pure Black */
-    --card-foreground: 210 40% 98%;
-    --popover: 0 0% 0%;
-    /* Pure Black */
-    --popover-foreground: 210 40% 98%;
-    --primary: 243 100% 68%;
-    /* Indigo #635BFF */
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 243 100% 12%;
-    /* Dark Blue Border */
-    --input: 243 100% 12%;
-    --ring: 243 100% 68%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    color-scheme: dark;
+    --ground: #000000;
+    --panel: #0D0D10;
+    --raised: #141418;
+    --control: #1C1C21;
+    --control-hover: #26262C;
+    --border: #232328;
+    --rule: #19191D;
+    --ink: #F4F4F6;
+    --muted: #A3A3AE;
+    --faint: #6E6E79;
+    --accent: #3D68FF;
+    --accent-hover: #5A80FF;
+    --accent-soft: #0E1736;
+    --accent-text: #7D9BFF;
+    --on-accent: #FFFFFF;
+    --metro: #2DD4C7;
+    --bus: #FF7A45;
+    --auto: #F2B418;
+    --walk: #7A7A85;
+    --ok: #4ADE80;
+    --ok-soft: #0D2416;
+    --warn: #F5B544;
+    --warn-soft: #2A1E07;
+    --danger: #FF6B5E;
+    --danger-soft: #2E0D0A;
+    --shadow-card: none;
+}
+
+/* Women mode: pink everywhere */
+:root[data-vibe="women"], .vibe-women {
+    --ground: #FFF7FB;
+    --panel: #FFEEF6;
+    --raised: #FFFFFF;
+    --control: #FFE2EF;
+    --control-hover: #FFD3E7;
+    --border: #F8D0E2;
+    --rule: #FCE3EE;
+    --ink: #1C0A13;
+    --muted: #6E4559;
+    --faint: #A07A8C;
+    --accent: #DB2777;
+    --accent-hover: #BE185D;
+    --accent-soft: #FFE1EF;
+    --accent-text: #B8195B;
+    --on-accent: #FFFFFF;
+    --shadow-card: 0 1px 2px rgb(120 20 70 / 0.05), 0 10px 30px -14px rgb(160 30 90 / 0.18);
+}
+.dark[data-vibe="women"], .dark .vibe-women {
+    --ground: #0B0307;
+    --panel: #160811;
+    --raised: #1F0C18;
+    --control: #2B1221;
+    --control-hover: #38182B;
+    --border: #3B1A2D;
+    --rule: #251020;
+    --ink: #FFF0F7;
+    --muted: #D7A6BF;
+    --faint: #94667E;
+    --accent: #F472B6;
+    --accent-hover: #F99BCA;
+    --accent-soft: #2D0F1F;
+    --accent-text: #F68CC2;
+    --on-accent: #220612;
+    --shadow-card: none;
+}
+
+/* Driver mode: yellow everywhere */
+:root[data-vibe="driver"], .vibe-driver {
+    --ground: #FFFDF4;
+    --panel: #FFF7D9;
+    --raised: #FFFFFF;
+    --control: #FFEFB0;
+    --control-hover: #FFE68A;
+    --border: #F3E09C;
+    --rule: #F9EDC0;
+    --ink: #1A1500;
+    --muted: #665A2A;
+    --faint: #9B8C55;
+    --accent: #FACC15;
+    --accent-hover: #EAB308;
+    --accent-soft: #FFF3C2;
+    --accent-text: #7A5E00;
+    --on-accent: #1A1400;
+    --shadow-card: 0 1px 2px rgb(90 70 0 / 0.05), 0 10px 30px -14px rgb(120 90 0 / 0.18);
+}
+.dark[data-vibe="driver"], .dark .vibe-driver {
+    --ground: #060500;
+    --panel: #120F02;
+    --raised: #1B1704;
+    --control: #272006;
+    --control-hover: #332A08;
+    --border: #3A3009;
+    --rule: #1F1A04;
+    --ink: #FEFBE8;
+    --muted: #D2C38C;
+    --faint: #8C7E4A;
+    --accent: #FACC15;
+    --accent-hover: #FDE047;
+    --accent-soft: #2A2306;
+    --accent-text: #FACC15;
+    --on-accent: #1A1400;
+    --shadow-card: none;
+}
+
+/* Text in the accent uses the readable variant (yellow fills need dark text on light grounds).
+   Unlayered, so it wins over Tailwind's layered utilities. */
+.text-accent, .hover\:text-accent:hover, .group:hover .group-hover\:text-accent { color: var(--accent-text); }
+
+@theme inline {
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --color-ground: var(--ground);
+    --color-panel: var(--panel);
+    --color-raised: var(--raised);
+    --color-control: var(--control);
+    --color-control-hover: var(--control-hover);
+    --color-line: var(--border);
+    --color-rule: var(--rule);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-faint: var(--faint);
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-text: var(--accent-text);
+    --color-on-accent: var(--on-accent);
+    --color-metro: var(--metro);
+    --color-bus: var(--bus);
+    --color-auto: var(--auto);
+    --color-walk: var(--walk);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+
+    /* shadcn/ui aliases used by components/ui/* */
+    --color-background: var(--ground);
+    --color-foreground: var(--ink);
+    --color-card: var(--raised);
+    --color-card-foreground: var(--ink);
+    --color-popover: var(--raised);
+    --color-popover-foreground: var(--ink);
+    --color-primary: var(--accent);
+    --color-primary-foreground: var(--on-accent);
+    --color-secondary: var(--control);
+    --color-secondary-foreground: var(--ink);
+    --color-muted-foreground: var(--muted);
+    --color-destructive: var(--danger);
+    --color-destructive-foreground: #FFFFFF;
+    --color-border: var(--border);
+    --color-input: var(--border);
+    --color-ring: var(--accent);
+
+    --radius-lg: var(--radius);
+    --radius-md: var(--radius-sm);
+    --radius-sm: 8px;
+
+    --animate-accordion-down: accordion-down 0.18s ease-out;
+    --animate-accordion-up: accordion-up 0.18s ease-out;
+
+    @keyframes accordion-down {
+        from { height: 0 }
+        to { height: var(--radix-accordion-content-height) }
+    }
+
+    @keyframes accordion-up {
+        from { height: var(--radix-accordion-content-height) }
+        to { height: 0 }
+    }
 }
 
 @layer base {
-    body {
-        @apply bg-gray-50 text-gray-900 transition-colors duration-300;
+    html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .dark body {
-        @apply bg-black text-gray-100;
+    body {
+        transition: background-color 0.35s ease, color 0.35s ease;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        touch-action: manipulation;
+    }
+
+    h1, h2, h3, h4 {
+        text-wrap: balance;
+        letter-spacing: -0.01em;
+    }
+
+    p { text-wrap: pretty; }
+
+    ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    select {
+        background-color: var(--raised);
+        color: var(--ink);
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: var(--faint);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Google Places autocomplete dropdown, matched to the tokens */
+    .pac-container {
+        background: var(--raised);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.25);
+        font-family: var(--font-sans);
+        margin-top: 4px;
+    }
+    .pac-item {
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        padding: 6px 12px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .pac-item:first-child { border-top: 0; }
+    .pac-item:hover, .pac-item-selected { background: var(--panel); }
+    .pac-item-query { color: var(--ink); font-size: 14px; }
+    .pac-icon { display: none; }
+    .pac-logo::after { filter: var(--pac-logo-filter, none); }
+    .dark .pac-logo::after { --pac-logo-filter: invert(1) hue-rotate(180deg); }
+
+    /* App shell: desktop sidebar reserves its width (rendered by components/Navbar). */
+    @media (min-width: 1024px) {
+        body:has(.app-sidebar) #root { padding-left: 248px; }
+    }
+
+    @media (pointer: fine) {
+        html { overscroll-behavior: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }
+
+/* Landing page roles: a paper ticket on a petrol field. */
+.landing {
+    --field: var(--accent);
+    --on-field: var(--on-accent);
+    --paper: var(--raised);
+}
+.dark .landing {
+    --field: var(--accent);
+    --on-field: var(--on-accent);
+}
+
+/* Section entrances (landing only). Hidden state applies only once JS opts in,
+   so content is always visible without script or with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    html.js-reveal [data-reveal] {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    html.js-reveal [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+    }
+    /* One-time settle of a photograph as it enters (no looping motion). */
+    html.js-reveal [data-reveal] .settle { transform: scale(1.08); transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    html.js-reveal [data-reveal].is-in .settle { transform: scale(1); }
+}
+
+/* Printing (ticket "Download PDF"): hide app chrome and the help launcher. */
+@media print {
+    .app-sidebar, header, nav, [data-print-hide] { display: none !important; }
+    body:has(.app-sidebar) #root { padding-left: 0 !important; }
+    body { background: #fff; color: #000; }
+}
+
+/* Infinite marquee (landing). Content is duplicated once; the track slides by half its width. */
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee-track.reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }

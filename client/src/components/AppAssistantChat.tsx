@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect } from "react";
+import Markdown from "./Markdown";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    Bot, X, Send, Loader2, AlertTriangle, Sparkles,
-    MapPin, ArrowRight, Clock, Ruler, IndianRupee, CheckCircle2,
-    Ticket, CreditCard, Zap, TrendingDown, Shield, Download,
+    X, Send, Loader2, AlertTriangle, MessageCircle, Check,
+    Bus, Train, Car, Footprints, Navigation, CheckCircle2, Download,
 } from "lucide-react";
 import { fetchAppAssistant, fetchChatbotRoute, bookJourney } from "../api/chatbotApi";
 import type { Root, Route, Step } from "../types/chatbotRoute";
 import type { BookingRequest, BookingResult, BookingSegment } from "../types/booking";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // ── Conversation state machine ───────────────────────────────────────────────────
 
@@ -55,10 +58,42 @@ const SUGGESTIONS = [
 
 // ── Intent Detection ─────────────────────────────────────────────────────────────
 
-const ROUTE_INTENT_RE = /\b(from|to|get to|go to|take me|travel|book|directions?|route|commute|how do i reach)\b/i;
+// Trip requests ("from X to Y", "take me to …", "book from …"). A bare "to"/"book" is not enough:
+// "How to use SOS feature?" or "How do I book a pool ride?" are app questions.
+const ROUTE_INTENT_RE = /\bfrom\b.+\bto\b|\b(take me|get to|go to|travel to|directions?|route to|commute|how do i reach)\b/i;
 const BOOK_INTENT_RE = /\b(book|confirm|yes|proceed|pay|done|ok lets go|book it|start journey)\b/i;
 
+const LABEL_TITLE: Record<SelectedRoute["label"], string> = {
+    fastest: "Fastest",
+    cheapest: "Cheapest",
+    safest: "Best value",
+};
+
 // ── Helpers ──────────────────────────────────────────────────────────────────────
+
+/** The AI service decorates text with emoji; strip them for display. */
+const clean = (s: string | null | undefined) =>
+    (s ?? "").replace(/\p{Extended_Pictographic}/gu, "").replace(/️/g, "").replace(/[ \t]{2,}/g, " ").trim();
+
+function modeMeta(mode: string): { icon: React.ElementType; text: string } {
+    const m = mode.toLowerCase();
+    if (/metro|subway|rail|train/.test(m)) return { icon: Train, text: "text-metro" };
+    if (/bus/.test(m)) return { icon: Bus, text: "text-bus" };
+    if (/auto|cab|taxi|car|driv/.test(m)) return { icon: Car, text: "text-auto" };
+    if (/walk/.test(m)) return { icon: Footprints, text: "text-walk" };
+    return { icon: Navigation, text: "text-muted" };
+}
+
+function ModeLabel({ mode }: { mode: string }) {
+    const meta = modeMeta(mode);
+    const Icon = meta.icon;
+    return (
+        <span className={`inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium ${meta.text}`}>
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">{clean(mode)}</span>
+        </span>
+    );
+}
 
 function buildSegmentsFromRoute(route: Route | null, fare: Root["fares"]["fastest"]): BookingSegment[] {
     if (!route) {
@@ -98,41 +133,27 @@ function buildSegmentsFromRoute(route: Route | null, fare: Root["fares"]["fastes
 
 function InlineFareCard({
     label,
-    icon,
     fare,
-    accent,
     onClick,
 }: {
     label: string;
-    icon: React.ReactElement;
     fare: Root["fares"]["fastest"];
-    accent: string;
     onClick: () => void;
 }) {
     return (
         <button
+            type="button"
             onClick={onClick}
-            className={`w-full text-left rounded-xl border p-3 hover:scale-[1.02] active:scale-100 transition-all duration-200 ${accent}`}
+            className="w-full rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-left transition-colors hover:border-faint"
         >
-            <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-70">
-                    {icon}
-                    {label}
-                </div>
-                <span className="text-[10px] text-gray-400">{fare.mode}</span>
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[15px] font-semibold text-ink">{label}</span>
+                <span className="text-[15px] font-semibold tabular text-ink">₹{fare.estimated_fare_inr}</span>
             </div>
-            <div className="flex gap-3 text-xs mt-1">
-                <span className="flex items-center gap-1 text-gray-700 dark:text-gray-300">
-                    <Clock className="w-3 h-3 text-gray-400" />
-                    {fare.duration_minutes} min
-                </span>
-                <span className="flex items-center gap-1 text-gray-700 dark:text-gray-300">
-                    <Ruler className="w-3 h-3 text-gray-400" />
-                    {fare.distance_km} km
-                </span>
-                <span className="flex items-center gap-1 font-bold text-[#111439] dark:text-[#00D4FF]">
-                    <IndianRupee className="w-3 h-3" />
-                    {fare.estimated_fare_inr}
+            <div className="mt-1 flex items-center justify-between gap-3">
+                <ModeLabel mode={fare.mode} />
+                <span className="shrink-0 text-[13px] tabular text-muted">
+                    {fare.duration_minutes} min · {fare.distance_km} km
                 </span>
             </div>
         </button>
@@ -147,45 +168,25 @@ function RouteSelection({ data, onSelect }: { data: Root; onSelect: (r: Selected
     data.routes.transit_options.forEach((opt) => {
         if (!opt.available) return;
         opt.routes.forEach((r) => {
-            if (!routeLookup[opt.mode]) routeLookup[opt.mode] = {};
-            routeLookup[opt.mode][r.route_number] = r;
+            const key = clean(opt.mode); // heavy-rain labels carry an emoji
+            if (!routeLookup[key]) routeLookup[key] = {};
+            routeLookup[key][r.route_number] = r;
         });
     });
 
     const pick = (fare: Root["fares"]["fastest"], label: "fastest" | "cheapest" | "safest") => {
-        const rawRoute = routeLookup[fare.mode]?.[fare.route_number] ?? null;
+        const rawRoute = routeLookup[clean(fare.mode)]?.[fare.route_number] ?? null;
         onSelect({ label, fareOption: fare, rawRoute, query, routeData: data });
     };
 
     return (
-        <div className="space-y-2 w-full">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1 mb-2">
-                <MapPin className="w-3 h-3" />
-                {data.routes.origin}
-                <ArrowRight className="w-3 h-3" />
-                {data.routes.destination}
+        <div className="flex w-full flex-col gap-2">
+            <p className="text-[13px] text-muted">
+                {clean(data.routes.origin)} → {clean(data.routes.destination)}
             </p>
-            <InlineFareCard
-                label="⚡ Fastest"
-                icon={<Zap className="w-3 h-3" />}
-                fare={data.fares.fastest}
-                accent="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700/40 text-blue-800 dark:text-blue-200"
-                onClick={() => pick(data.fares.fastest, "fastest")}
-            />
-            <InlineFareCard
-                label="💰 Cheapest"
-                icon={<TrendingDown className="w-3 h-3" />}
-                fare={data.fares.cheapest}
-                accent="bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-200"
-                onClick={() => pick(data.fares.cheapest, "cheapest")}
-            />
-            <InlineFareCard
-                label="🛡️ Safest / Best Value"
-                icon={<Shield className="w-3 h-3" />}
-                fare={data.fares.best_value}
-                accent="bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-700/40 text-indigo-800 dark:text-indigo-200"
-                onClick={() => pick(data.fares.best_value, "safest")}
-            />
+            <InlineFareCard label="Fastest" fare={data.fares.fastest} onClick={() => pick(data.fares.fastest, "fastest")} />
+            <InlineFareCard label="Cheapest" fare={data.fares.cheapest} onClick={() => pick(data.fares.cheapest, "cheapest")} />
+            <InlineFareCard label="Best value" fare={data.fares.best_value} onClick={() => pick(data.fares.best_value, "safest")} />
         </div>
     );
 }
@@ -202,66 +203,49 @@ function BookingConfirm({
     onCancel: () => void;
 }) {
     const [phone, setPhone] = useState("");
-    const labelColors: Record<string, string> = {
-        fastest: "text-blue-600 dark:text-blue-400",
-        cheapest: "text-emerald-600 dark:text-emerald-400",
-        safest: "text-indigo-600 dark:text-indigo-400",
-    };
     return (
-        <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl p-4 space-y-3 w-full">
-            <div className="flex items-center gap-2">
-                <Ticket className="w-4 h-4 text-gray-500" />
-                <p className="text-sm font-bold text-gray-900 dark:text-white">Confirm Booking</p>
-                <span className={`text-xs font-semibold capitalize ml-auto ${labelColors[selected.label]}`}>
-                    {selected.label}
-                </span>
+        <div className="flex w-full flex-col gap-3 rounded-[var(--radius-sm)] border border-line bg-raised p-4">
+            <div className="flex items-center justify-between gap-3">
+                <p className="text-[15px] font-semibold text-ink">Confirm booking</p>
+                <span className="text-[13px] text-muted">{LABEL_TITLE[selected.label]}</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-black/20 rounded-xl p-3 space-y-1 text-xs text-gray-600 dark:text-gray-300">
-                <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3 h-3 text-blue-400" />
-                    {selected.fareOption.origin}
-                    <ArrowRight className="w-3 h-3 mx-0.5" />
-                    <MapPin className="w-3 h-3 text-emerald-400" />
-                    {selected.fareOption.destination}
-                </div>
-                <div className="flex gap-3 pt-1">
-                    <span>{selected.fareOption.mode}</span>
-                    <span>•</span>
+            <div className="text-[13px] text-muted">
+                <p className="text-ink">
+                    {clean(selected.fareOption.origin)} → {clean(selected.fareOption.destination)}
+                </p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 tabular">
+                    <ModeLabel mode={selected.fareOption.mode} />
                     <span>{selected.fareOption.duration_minutes} min</span>
-                    <span>•</span>
-                    <span className="font-bold text-[#111439] dark:text-[#00D4FF] flex items-center">
-                        <IndianRupee className="w-3 h-3" />{selected.fareOption.estimated_fare_inr}
-                    </span>
-                </div>
+                    <span className="font-semibold text-ink">₹{selected.fareOption.estimated_fare_inr}</span>
+                </p>
             </div>
 
             {/* Optional phone for WhatsApp */}
-            <div>
-                <p className="text-[10px] text-gray-400 mb-1">Phone (optional — to receive ticket on WhatsApp)</p>
-                <input
+            <div className="flex flex-col gap-1.5">
+                <Label htmlFor="assistant-phone" className="text-[13px] font-normal text-muted leading-snug">
+                    Phone number (optional, to get the ticket on WhatsApp)
+                </Label>
+                <Input
+                    id="assistant-phone"
+                    name="phone"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    placeholder="e.g. 9876543210"
-                    className="w-full text-sm bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 outline-none focus:border-indigo-400 dark:text-white placeholder-gray-400"
+                    placeholder="9876543210"
+                    className="h-10"
                 />
             </div>
 
             <div className="flex gap-2">
-                <button
-                    onClick={() => onConfirm(phone)}
-                    className="flex-1 bg-[#111439] hover:bg-[#1a1f5c] text-white font-bold text-sm py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
-                >
-                    <CreditCard className="w-3.5 h-3.5" />
-                    Book & Pay ₹{selected.fareOption.estimated_fare_inr}
-                </button>
-                <button
-                    onClick={onCancel}
-                    className="px-4 py-2 rounded-xl border border-gray-200 dark:border-white/10 text-sm text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
-                >
+                <Button type="button" onClick={() => onConfirm(phone)} className="flex-1">
+                    Book and pay ₹{selected.fareOption.estimated_fare_inr}
+                </Button>
+                <Button type="button" variant="ghost" onClick={onCancel}>
                     Cancel
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -270,114 +254,97 @@ function BookingConfirm({
 // ── E-Ticket Card (inside chat bubble) ────────────────────────────────────────────
 
 function ETicketCard({ result }: { result: BookingResult }) {
-    const modeIcon: Record<string, string> = {
-        bus: "🚌", "metro / subway": "🚇", metro: "🚇",
-        "auto / cab": "🛺", auto: "🛺", driving: "🛺",
-        walking: "🚶", walk: "🚶",
-    };
-
     return (
-        <div className="bg-gradient-to-br from-[#635BFF]/10 via-[#00D4FF]/5 to-white dark:from-indigo-900/30 dark:via-[#00D4FF]/10 dark:to-transparent border-2 border-[#00D4FF]/20 dark:border-[#00D4FF]/40 rounded-2xl overflow-hidden w-full">
+        <div className="w-full overflow-hidden rounded-[var(--radius-sm)] border border-line bg-raised">
             {/* Header */}
-            <div className="bg-[#111439] px-4 py-3 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-[#00D4FF]" />
-                <div className="flex-1">
-                    <p className="text-white font-bold text-sm">Booking Confirmed!</p>
-                    <p className="text-[#00D4FF]/80 text-[10px]">SafarLink E-Ticket</p>
+            <div className="flex items-start gap-2.5 border-b border-rule px-4 py-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-ok" strokeWidth={1.75} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-semibold text-ink">Booking confirmed</p>
+                    <p className="text-[13px] text-muted">SafarLink e-ticket</p>
                 </div>
                 <div className="text-right">
-                    <p className="text-white font-mono font-bold text-lg tracking-widest">{result.pnr}</p>
-                    <p className="text-[#00D4FF]/80 text-[10px]">PNR</p>
+                    <p className="text-[18px] font-semibold tabular text-ink">{result.pnr}</p>
+                    <p className="text-[13px] text-muted">PNR</p>
                 </div>
             </div>
 
-            {/* Route info */}
-            <div className="px-4 py-3 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                    <MapPin className="w-3 h-3 text-blue-400 shrink-0" />
-                    <span className="truncate font-medium">{result.origin}</span>
-                    <ArrowRight className="w-3 h-3 shrink-0 mx-0.5" />
-                    <MapPin className="w-3 h-3 text-emerald-500 shrink-0" />
-                    <span className="truncate font-medium">{result.destination}</span>
-                </div>
+            <div className="flex flex-col gap-3 px-4 py-3">
+                <p className="text-[13px] text-ink">
+                    {clean(result.origin)} → {clean(result.destination)}
+                </p>
 
                 {/* Segments */}
                 {result.segments.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
+                    <ul className="flex flex-col gap-2">
                         {result.segments.map((seg, i) => (
-                            <div key={i} className="flex items-center gap-2 text-xs bg-white/60 dark:bg-white/5 rounded-xl px-3 py-2">
-                                <span className="text-base">{modeIcon[seg.mode.toLowerCase()] ?? "🚦"}</span>
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-semibold text-gray-800 dark:text-gray-100 truncate">{seg.line_name}</p>
-                                    <p className="text-gray-400 truncate">{seg.from_stop} → {seg.to_stop} ({seg.num_stops} stops)</p>
+                            <li key={i} className="flex items-start gap-3 rounded-[var(--radius-sm)] bg-panel px-3 py-2">
+                                <div className="min-w-0 flex-1">
+                                    <ModeLabel mode={seg.mode} />
+                                    <p className="truncate text-[13px] font-medium text-ink">{clean(seg.line_name)}</p>
+                                    <p className="truncate text-[13px] text-muted">
+                                        {clean(seg.from_stop)} → {clean(seg.to_stop)} · {seg.num_stops} {seg.num_stops === 1 ? "stop" : "stops"}
+                                    </p>
                                 </div>
-                                <span className="font-bold text-[#111439] dark:text-[#00D4FF] flex items-center shrink-0">
-                                    <IndianRupee className="w-3 h-3" />{seg.fare_inr.toFixed(0)}
-                                </span>
-                            </div>
+                                <span className="shrink-0 text-[13px] font-semibold tabular text-ink">₹{seg.fare_inr.toFixed(0)}</span>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
 
                 {/* Payment summary */}
-                <div className="border-t border-[#00D4FF]/20 dark:border-white/10 pt-2.5 mt-1 space-y-1">
-                    <div className="flex justify-between items-center">
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Total Paid</span>
-                        <span className="font-bold text-[#111439] dark:text-[#00D4FF] flex items-center text-base">
-                            <IndianRupee className="w-4 h-4" />{result.total_fare_inr.toFixed(0)}
-                        </span>
+                <dl className="flex flex-col gap-1 border-t border-rule pt-3 text-[13px]">
+                    <div className="flex items-center justify-between">
+                        <dt className="text-muted">Total paid</dt>
+                        <dd className="text-[18px] font-semibold tabular text-ink">₹{result.total_fare_inr.toFixed(0)}</dd>
                     </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-gray-400">Payment ID</span>
-                        <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">{result.payment_id}</span>
+                    <div className="flex items-center justify-between gap-3">
+                        <dt className="text-muted">Payment ID</dt>
+                        <dd className="truncate tabular text-ink">{result.payment_id}</dd>
                     </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-gray-400">Ticket ID</span>
-                        <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">{result.ticket_id.slice(0, 12)}...</span>
+                    <div className="flex items-center justify-between gap-3">
+                        <dt className="text-muted">Ticket ID</dt>
+                        <dd className="tabular text-ink">{result.ticket_id.slice(0, 12)}…</dd>
                     </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-gray-400">Booked at</span>
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400">{result.booking_time}</span>
+                    <div className="flex items-center justify-between gap-3">
+                        <dt className="text-muted">Booked at</dt>
+                        <dd className="text-ink">{result.booking_time}</dd>
                     </div>
-                </div>
+                </dl>
 
                 {/* WhatsApp notice */}
                 {result.phone && (
-                    <div className="flex items-center gap-1.5 bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/30 rounded-xl px-3 py-2 text-xs text-green-700 dark:text-green-300">
-                        <span className="text-base">📱</span>
+                    <p className="rounded-[var(--radius-sm)] bg-ok-soft px-3 py-2 text-[13px] text-ok">
                         Ticket sent to WhatsApp ({result.phone})
-                    </div>
+                    </p>
                 )}
 
                 {/* Metro QR Code */}
                 {result.qr_data && (
-                    <div className="bg-white dark:bg-white/5 border border-purple-200 dark:border-purple-700/40 rounded-2xl p-3 flex flex-col items-center gap-2">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                            <span>🚇</span> Metro QR Ticket — Scan at Entry Gate
-                        </div>
-                        <div className="bg-white p-2 rounded-xl shadow-sm border border-gray-100">
+                    <div className="flex flex-col items-center gap-2 rounded-[var(--radius-sm)] border border-line p-3">
+                        <p className="text-[13px] font-medium text-ink">Metro QR ticket: scan at the entry gate</p>
+                        {/* QR codes need a white quiet zone to scan, in both themes */}
+                        <div className="rounded-[var(--radius-sm)] bg-white p-2">
                             <img
                                 src={result.qr_data}
-                                alt={`QR Code for PNR ${result.pnr}`}
+                                alt={`QR code for PNR ${result.pnr}`}
                                 width={140}
                                 height={140}
-                                className="rounded-lg"
                                 onError={(e) => {
                                     (e.target as HTMLImageElement).style.display = "none";
                                 }}
                             />
                         </div>
-                        <p className="text-[10px] text-gray-400 font-mono tracking-widest">{result.pnr}</p>
-                        <p className="text-[9px] text-gray-400 text-center">Valid for single journey · Non-transferable</p>
+                        <p className="text-[13px] tabular text-muted">{result.pnr}</p>
+                        <p className="text-center text-[13px] text-muted">Valid for one journey. Not transferable.</p>
                     </div>
                 )}
 
-                {/* Mock download button */}
-                <button className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 border border-dashed border-gray-300 dark:border-white/10 rounded-xl py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                    <Download className="w-3.5 h-3.5" />
-                    Download Ticket (PDF)
-                </button>
-
+                {/* Print / save as PDF, same as the booking page */}
+                <Button type="button" variant="secondary" size="sm" className="w-full" onClick={() => window.print()}>
+                    <Download strokeWidth={1.75} aria-hidden="true" />
+                    Download ticket (PDF)
+                </Button>
             </div>
         </div>
     );
@@ -402,21 +369,11 @@ function MessageBubble({
 }) {
     const isUser = msg.role === "user";
     const isRefused = msg.role === "assistant" && msg.topic_allowed === false;
+    const text = isUser ? msg.content : clean(msg.content);
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            className={`flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}
-        >
-            {!isUser && (
-                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 mt-0.5 shadow-md shadow-indigo-500/20">
-                    <Bot className="w-4 h-4 text-white" />
-                </div>
-            )}
-
-            <div className={`max-w-[88%] space-y-0.5 ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+        <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+            <div className={`flex max-w-[88%] flex-col gap-1.5 ${isUser ? "items-end" : "items-start"}`}>
                 {/* Route selection payload */}
                 {msg.payload?.type === "routes" && (
                     <RouteSelection
@@ -426,7 +383,7 @@ function MessageBubble({
                 )}
 
                 {/* Booking confirm */}
-                {msg.payload?.type === "routes" && selectedRoute && phase === "booking_confirm" && (
+                {msg.payload?.type === "routes" && selectedRoute && phase === "booking_confirm" && selectedRoute.routeData === msg.payload.data && (
                     <BookingConfirm
                         selected={selectedRoute}
                         onConfirm={onConfirmBook}
@@ -440,30 +397,30 @@ function MessageBubble({
                 )}
 
                 {/* Text bubble */}
-                {msg.content && (
+                {text && (
                     <div
-                        className={`px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${isUser
-                            ? "bg-[#635BFF] text-white rounded-tr-sm"
+                        className={`${isUser ? "whitespace-pre-wrap" : ""} min-w-0 rounded-[var(--radius)] px-3.5 py-2.5 text-[15px] leading-relaxed ${isUser
+                            ? "rounded-br-[4px] bg-accent text-on-accent"
                             : isRefused
-                                ? "bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 text-amber-800 dark:text-amber-200 rounded-tl-sm"
-                                : "bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-tl-sm shadow-sm"
+                                ? "rounded-bl-[4px] bg-warn-soft text-ink"
+                                : "rounded-bl-[4px] bg-panel text-ink"
                             }`}
                     >
                         {isRefused && (
-                            <div className="flex items-center gap-1.5 mb-1.5 text-amber-600 dark:text-amber-400">
-                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                                <span className="text-[10px] font-bold uppercase tracking-wider">Out of scope</span>
-                            </div>
+                            <p className="mb-1 flex items-center gap-1.5 text-[13px] font-medium text-warn">
+                                <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                Can't help with that here
+                            </p>
                         )}
-                        {msg.content}
+                        {isUser ? text : <Markdown>{text}</Markdown>}
                     </div>
                 )}
 
-                <span className="text-[9px] text-gray-400 px-1">
+                <span className="px-1 text-[13px] tabular text-muted">
                     {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
             </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -474,12 +431,13 @@ export default function AppAssistantChat() {
     const [input, setInput] = useState("");
     const [phase, setPhase] = useState<ChatPhase>("idle");
     const [selectedRoute, setSelectedRoute] = useState<SelectedRoute | null>(null);
+    const [thinking, setThinking] = useState(false); // waiting for /app-assistant
     const [messages, setMessages] = useState<Message[]>([
         {
             id: "welcome",
             role: "assistant",
             content:
-                "Hi! I'm the SafarLink Assistant 👋\n\nYou can ask me about the app, or tell me where you want to go and I'll plan your route and book your ticket!\n\nTry: \"Take me from FC Road to Pune Airport\"",
+                "Hi, I'm the SafarLink assistant.\n\nAsk me how the app works, or tell me where you want to go and I'll plan the route and book your ticket.\n\nTry: \"Take me from FC Road to Pune Airport\"",
             topic_allowed: true,
             timestamp: new Date(),
         },
@@ -487,6 +445,7 @@ export default function AppAssistantChat() {
 
     const bottomRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const launcherRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (open) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -494,6 +453,19 @@ export default function AppAssistantChat() {
 
     useEffect(() => {
         if (open) setTimeout(() => inputRef.current?.focus(), 200);
+    }, [open]);
+
+    // Escape closes the panel and returns focus to the launcher
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setOpen(false);
+                launcherRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
     }, [open]);
 
     const addMessage = (msg: Omit<Message, "id" | "timestamp">) =>
@@ -506,7 +478,7 @@ export default function AppAssistantChat() {
         setPhase("booking_confirm");
         addMessage({
             role: "assistant",
-            content: `Great choice! You selected the *${route.label}* option via ${route.fareOption.mode}.\n\nFare: ₹${route.fareOption.estimated_fare_inr} · ${route.fareOption.duration_minutes} min · ${route.fareOption.distance_km} km\n\nReady to confirm your booking?`,
+            content: `You picked the ${LABEL_TITLE[route.label].toLowerCase()} option by ${clean(route.fareOption.mode)}.\n\nFare: ₹${route.fareOption.estimated_fare_inr} · ${route.fareOption.duration_minutes} min · ${route.fareOption.distance_km} km\n\nReady to book?`,
         });
     };
 
@@ -515,8 +487,8 @@ export default function AppAssistantChat() {
     const handleConfirmBook = async (phone: string) => {
         if (!selectedRoute) return;
         setPhase("payment_loading");
-        addMessage({ role: "user", content: "Book & Pay ₹" + selectedRoute.fareOption.estimated_fare_inr });
-        addMessage({ role: "assistant", content: "Processing payment… 💳" });
+        addMessage({ role: "user", content: "Book and pay ₹" + selectedRoute.fareOption.estimated_fare_inr });
+        addMessage({ role: "assistant", content: "Processing payment…" });
 
         // Mock 2-second payment delay
         await new Promise(res => setTimeout(res, 2000));
@@ -539,14 +511,14 @@ export default function AppAssistantChat() {
 
             addMessage({
                 role: "assistant",
-                content: `✅ Payment of ₹${result.total_fare_inr} successful!\n\nYour ticket is confirmed. PNR: *${result.pnr}*${phone ? "\n\nTicket sent to WhatsApp 📱" : ""}`,
+                content: `Payment of ₹${result.total_fare_inr} received.\n\nYour ticket is confirmed. PNR: ${result.pnr}${phone ? "\n\nWe've sent the ticket to WhatsApp." : ""}`,
                 payload: { type: "ticket", data: result },
             });
         } catch {
             setPhase("idle");
             addMessage({
                 role: "assistant",
-                content: "⚠️ Booking failed. Please make sure the SafarLink server is running and try again.",
+                content: "Booking failed. Check that the SafarLink server is running, then try again.",
             });
         }
     };
@@ -554,14 +526,14 @@ export default function AppAssistantChat() {
     const handleCancelBook = () => {
         setPhase("route_selection");
         setSelectedRoute(null);
-        addMessage({ role: "assistant", content: "No problem! Tap a different route option above to choose another." });
+        addMessage({ role: "assistant", content: "No problem. Pick a different option above." });
     };
 
     // ── Handle user message ───────────────────────────────────────────────────────
 
     const sendMessage = async (text: string) => {
         const q = text.trim();
-        if (!q || phase === "route_loading" || phase === "payment_loading") return;
+        if (!q || thinking || phase === "route_loading" || phase === "payment_loading") return;
 
         addMessage({ role: "user", content: q });
         setInput("");
@@ -573,7 +545,7 @@ export default function AppAssistantChat() {
             } else if (/\b(cancel|no|back|stop)\b/i.test(q)) {
                 handleCancelBook();
             } else {
-                addMessage({ role: "assistant", content: "Click the *Book & Pay* button above to confirm your booking, or *Cancel* to choose a different route." });
+                addMessage({ role: "assistant", content: "Use \"Book and pay\" above to confirm, or \"Cancel\" to choose a different route." });
             }
             return;
         }
@@ -581,20 +553,20 @@ export default function AppAssistantChat() {
         // Detect route planning intent
         if (ROUTE_INTENT_RE.test(q)) {
             setPhase("route_loading");
-            addMessage({ role: "assistant", content: "🔍 Finding the best routes for you, one moment…" });
+            addMessage({ role: "assistant", content: "Finding routes…" });
             try {
                 const data = await fetchChatbotRoute(q);
                 setPhase("route_selection");
                 addMessage({
                     role: "assistant",
-                    content: `Here are your route options from *${data.routes.origin}* to *${data.routes.destination}*. Tap one to select it:`,
+                    content: `Here are your options from ${clean(data.routes.origin)} to ${clean(data.routes.destination)}. Pick one to book it:`,
                     payload: { type: "routes", data },
                 });
             } catch {
                 setPhase("idle");
                 addMessage({
                     role: "assistant",
-                    content: "❌ Couldn't fetch routes. Make sure the SafarLink chatbot server is running on port 8000.",
+                    content: "Couldn't fetch routes. Check that the SafarLink AI service is running on port 8000, then try again.",
                     topic_allowed: false,
                 });
             }
@@ -602,15 +574,18 @@ export default function AppAssistantChat() {
         }
 
         // Otherwise: general app Q&A
+        setThinking(true);
         try {
             const resp = await fetchAppAssistant(q);
             addMessage({ role: "assistant", content: resp.answer, topic_allowed: resp.topic_allowed });
         } catch {
             addMessage({
                 role: "assistant",
-                content: "⚠️ Couldn't reach the assistant. Please check the server is running.",
+                content: "Couldn't reach the assistant. Check that the server is running, then try again.",
                 topic_allowed: false,
             });
+        } finally {
+            setThinking(false);
         }
     };
 
@@ -618,7 +593,7 @@ export default function AppAssistantChat() {
         if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
     };
 
-    const isLoading = phase === "route_loading" || phase === "payment_loading";
+    const isLoading = thinking || phase === "route_loading" || phase === "payment_loading";
 
     const loadingLabel =
         phase === "route_loading" ? "Finding routes…" :
@@ -627,6 +602,16 @@ export default function AppAssistantChat() {
 
     const showSuggestions = messages.length <= 1;
 
+    const statusLine =
+        phase === "route_selection" ? "Choose a route" :
+            phase === "booking_confirm" ? "Ready to book" :
+                phase === "booked" ? "Ticket confirmed" :
+                    "Plan, book and get help";
+
+    // Launcher sits above the bottom edge on phones so it never covers a page's primary action.
+    const launcherPos = "right-[calc(env(safe-area-inset-right)+16px)] bottom-[calc(env(safe-area-inset-bottom)+80px)] sm:right-[calc(env(safe-area-inset-right)+24px)] sm:bottom-[calc(env(safe-area-inset-bottom)+24px)]";
+    const panelPos = "right-[calc(env(safe-area-inset-right)+16px)] bottom-[calc(env(safe-area-inset-bottom)+140px)] sm:right-[calc(env(safe-area-inset-right)+24px)] sm:bottom-[calc(env(safe-area-inset-bottom)+84px)]";
+
     return (
         <>
             {/* ── Chat Panel ──────────────────────────────────────────────────── */}
@@ -634,39 +619,39 @@ export default function AppAssistantChat() {
                 {open && (
                     <motion.div
                         key="chat-panel"
-                        initial={{ opacity: 0, scale: 0.92, y: 24 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.92, y: 24 }}
-                        transition={{ type: "spring", damping: 22, stiffness: 260 }}
-                        className="fixed bottom-24 right-5 z-50 w-[360px] sm:w-[400px] flex flex-col rounded-3xl shadow-2xl shadow-black/20 overflow-hidden border border-gray-200 dark:border-white/10 bg-[#F8F8F9] dark:bg-[#0f1a14]"
-                        style={{ maxHeight: "min(640px, 82vh)" }}
+                        id="safarlink-help-panel"
+                        role="dialog"
+                        aria-labelledby="safarlink-help-title"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 12 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className={`fixed z-50 flex w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-raised shadow-[0_16px_40px_-12px_rgb(0_0_0/0.25)] ${panelPos}`}
+                        style={{ maxHeight: "min(640px, calc(100dvh - 180px))" }}
                     >
                         {/* Header */}
-                        <div className="flex items-center gap-3 px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-700 text-white shrink-0">
-                            <div className="w-9 h-9 rounded-2xl overflow-hidden shadow-sm flex-shrink-0 bg-white/20 p-0.5">
-                                <img src="/logo.jpeg" alt="SafarLink Logo" className="w-full h-full object-cover rounded-[10px]" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="font-bold text-sm leading-tight">SafarLink Assistant</p>
-                                <p className="text-[10px] text-indigo-200 leading-tight flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse" />
-                                    {phase === "route_selection" ? "Route Selection" :
-                                        phase === "booking_confirm" ? "Ready to Book" :
-                                            phase === "booked" ? "Ticket Confirmed ✓" :
-                                                "Plan · Book · Go"}
-                                </p>
+                        <div className="flex shrink-0 items-center gap-3 border-b border-rule px-4 py-3">
+                            <div className="min-w-0 flex-1">
+                                <h2 id="safarlink-help-title" className="text-[15px] font-semibold text-ink">SafarLink help</h2>
+                                <p className="text-[13px] text-muted">{statusLine}</p>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => setOpen(false)}
-                                className="w-7 h-7 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-                                aria-label="Close"
+                                className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-muted transition-colors hover:bg-control hover:text-ink"
+                                aria-label="Close help"
                             >
-                                <X className="w-4 h-4" />
+                                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                             </button>
                         </div>
 
                         {/* Messages */}
-                        <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
+                        <div
+                            role="log"
+                            aria-live="polite"
+                            aria-label="Conversation"
+                            className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
+                        >
                             {messages.map(msg => (
                                 <MessageBubble
                                     key={msg.id}
@@ -681,37 +666,25 @@ export default function AppAssistantChat() {
 
                             {/* Loading indicator */}
                             {isLoading && (
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="flex gap-2 items-start"
-                                >
-                                    <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
-                                        <Loader2 className="w-4 h-4 text-white animate-spin" />
-                                    </div>
-                                    <div className="px-3.5 py-2.5 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-2xl rounded-tl-sm">
-                                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0ms]" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:150ms]" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:300ms]" />
-                                            <span className="ml-1">{loadingLabel}</span>
-                                        </div>
-                                    </div>
-                                </motion.div>
+                                <div className="flex justify-start">
+                                    <p className="flex items-center gap-2 rounded-[var(--radius)] rounded-bl-[4px] bg-panel px-3.5 py-2.5 text-[15px] text-muted">
+                                        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                                        {loadingLabel}
+                                    </p>
+                                </div>
                             )}
 
                             {/* Quick suggestions on first open */}
                             {showSuggestions && !isLoading && (
-                                <div className="pt-2 space-y-1.5">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
-                                        <Sparkles className="w-3 h-3" /> Try asking
-                                    </p>
-                                    <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-col gap-2 pt-1">
+                                    <p className="text-[13px] text-muted">Try asking</p>
+                                    <div className="flex flex-wrap gap-2">
                                         {SUGGESTIONS.map(s => (
                                             <button
                                                 key={s}
+                                                type="button"
                                                 onClick={() => sendMessage(s)}
-                                                className="text-xs px-3 py-1.5 rounded-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors"
+                                                className="rounded-[var(--radius-sm)] border border-line bg-raised px-3 py-1.5 text-left text-[13px] text-ink transition-colors hover:border-faint hover:bg-panel"
                                             >
                                                 {s}
                                             </button>
@@ -724,72 +697,62 @@ export default function AppAssistantChat() {
                         </div>
 
                         {/* Input */}
-                        <div className="px-3 pb-3 pt-2 border-t border-gray-100 dark:border-white/5 bg-white dark:bg-black/20 shrink-0">
-                            <div className="flex gap-2 items-center bg-gray-50 dark:bg-white/5 rounded-2xl px-3 py-2 border border-gray-200 dark:border-white/10 focus-within:border-indigo-400 transition-colors">
-                                <input
-                                    ref={inputRef}
-                                    type="text"
-                                    value={input}
-                                    onChange={e => setInput(e.target.value)}
-                                    onKeyDown={handleKeyDown}
-                                    placeholder={
-                                        phase === "booking_confirm"
-                                            ? "Type 'book' to confirm or 'cancel'…"
-                                            : "Ask or say where you want to go…"
-                                    }
-                                    disabled={isLoading}
-                                    className="flex-1 bg-transparent outline-none text-sm text-gray-900 dark:text-white placeholder-gray-400 disabled:opacity-50"
-                                />
-                                <button
-                                    onClick={() => sendMessage(input)}
-                                    disabled={isLoading || !input.trim()}
-                                    className="w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-white transition-colors shrink-0"
-                                    aria-label="Send"
-                                >
-                                    <Send className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
-                            <p className="text-[9px] text-center text-gray-400 mt-1.5">
-                                SafarLink · Plan journeys, book tickets, get help
-                            </p>
-                        </div>
+                        <form
+                            className="flex shrink-0 items-center gap-2 border-t border-rule p-3"
+                            onSubmit={(e) => { e.preventDefault(); sendMessage(input); }}
+                        >
+                            <Label htmlFor="assistant-message" className="sr-only">Message</Label>
+                            <Input
+                                id="assistant-message"
+                                name="message"
+                                ref={inputRef}
+                                type="text"
+                                autoComplete="off"
+                                value={input}
+                                onChange={e => setInput(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                placeholder={
+                                    phase === "booking_confirm"
+                                        ? "Type “book” to confirm or “cancel”…"
+                                        : "Ask a question or say where you're going…"
+                                }
+                                disabled={isLoading}
+                                className="h-10 flex-1"
+                            />
+                            <Button
+                                type="submit"
+                                size="icon"
+                                disabled={isLoading || !input.trim()}
+                                aria-label="Send message"
+                            >
+                                <Send strokeWidth={1.75} aria-hidden="true" />
+                            </Button>
+                        </form>
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* ── Floating Action Button ──────────────────────────────────────── */}
-            <div className="fixed bottom-5 right-5 z-50 w-16 h-16 flex items-center justify-center">
-                {/* Beating Blue Border */}
-                {!open && (
-                    <div className="absolute inset-0 rounded-full border-4 border-[#00D4FF] animate-ping opacity-75" />
-                )}
+            {/* ── Launcher ──────────────────────────────────────────────────────── */}
+            <button
+                ref={launcherRef}
+                type="button"
+                onClick={() => setOpen(v => !v)}
+                className={`fixed z-50 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_8px_24px_-8px_rgb(0_0_0/0.35)] transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.96] ${launcherPos}`}
+                aria-label={open ? "Close SafarLink help" : "Open SafarLink help"}
+                aria-expanded={open}
+                aria-controls="safarlink-help-panel"
+            >
+                {open
+                    ? <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    : <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}
 
-                <motion.button
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.93 }}
-                    onClick={() => setOpen(v => !v)}
-                    className="relative w-full h-full rounded-full bg-gradient-to-br from-indigo-600 to-purple-700 shadow-xl shadow-indigo-500/30 flex items-center justify-center text-white transition-all z-10"
-                    aria-label="Open SafarLink Assistant"
-                >
-                    {/* Badge when booked */}
-                    {phase === "booked" && (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 flex items-center justify-center z-20">
-                            <CheckCircle2 className="w-3 h-3 text-white" />
-                        </span>
-                    )}
-                    <AnimatePresence mode="wait">
-                        {open ? (
-                            <motion.div key="close" initial={{ opacity: 0, rotate: -90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 90 }} transition={{ duration: 0.18 }}>
-                                <X className="w-6 h-6" />
-                            </motion.div>
-                        ) : (
-                            <motion.div key="open" className="w-full h-full rounded-full overflow-hidden" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} transition={{ duration: 0.18 }}>
-                                <img src="/chatbot.jpeg" alt="Chat" className="w-full h-full object-cover object-top rounded-full" />
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </motion.button>
-            </div>
+                {/* Status mark when a ticket is booked */}
+                {phase === "booked" && !open && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-ok text-ground ring-2 ring-ground">
+                        <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                )}
+            </button>
         </>
     );
 }

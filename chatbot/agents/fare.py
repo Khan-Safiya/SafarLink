@@ -4,13 +4,13 @@ from typing import Optional
 import googlemaps
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
-from langchain_groq import ChatGroq
+from .llm import get_llm, structured
 
 load_dotenv()
 
 gmaps = googlemaps.Client(key=os.getenv("GOOGLE_MAPS_API_KEY"))
 
-_llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=os.getenv("GROQ_API_KEY"), temperature=0)
+_llm = get_llm(temperature=0)
 
 TRANSIT_FARE_TABLE = {
     "bus":     {"base": 10, "per_km": 0.8},
@@ -52,7 +52,7 @@ class _LocationExtract(BaseModel):
     destination: str
 
 
-_extractor = _llm.with_structured_output(_LocationExtract)
+_extractor = structured(_llm, _LocationExtract)
 
 
 def _estimate_fare(mode_key: str, dist_km: float, api_fare: Optional[dict]) -> tuple[float, str]:

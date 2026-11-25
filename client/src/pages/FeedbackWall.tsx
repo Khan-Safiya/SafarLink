@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Star, MessageSquare, Clock, Banknote, Route, Award, Gift, ChevronDown, ChevronUp, CheckCircle2, User } from "lucide-react";
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
+import { Bus, Car, CarTaxiFront, Check, Copy, Footprints, Loader2, Star, TrainFront } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Navbar from "../components/Navbar";
+import PageHeader, { Screen } from "../components/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useUser } from "@clerk/clerk-react";
+import { SERVER_URL } from "../config";
 
-const SERVER = "http://localhost:5000";
+const SERVER = SERVER_URL;
 
 interface Feedback {
     _id: string;
@@ -43,128 +48,153 @@ interface UserStats {
     };
 }
 
-const MODE_COLOR: Record<string, string> = {
-    bus: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-    metro: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
-    auto: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-    pool: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300",
-    walk: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
+const MODE_META: Record<Feedback["journeyType"], { label: string; icon: LucideIcon; color: string }> = {
+    bus: { label: "Bus", icon: Bus, color: "text-bus" },
+    metro: { label: "Metro", icon: TrainFront, color: "text-metro" },
+    auto: { label: "Auto", icon: CarTaxiFront, color: "text-auto" },
+    pool: { label: "Car pool", icon: Car, color: "text-muted" },
+    walk: { label: "Walk", icon: Footprints, color: "text-walk" },
 };
 
-const MODE_EMOJI: Record<string, string> = {
-    bus: "🚌", metro: "🚇", auto: "🛺", pool: "🚗", walk: "🚶",
-};
+const FILTERS = ["all", "bus", "metro", "auto", "pool", "walk"] as const;
 
 const MILESTONES = [25, 50, 75, 100];
 
-function StarDisplay({ value, size = "sm" }: { value: number; size?: "sm" | "lg" }) {
-    const sz = size === "lg" ? "w-5 h-5" : "w-3.5 h-3.5";
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+const fmtRating = (v: number | undefined | null) =>
+    typeof v === "number" && !Number.isNaN(v) ? (Math.round(v * 10) / 10).toString() : "—";
+
+/** A rating as plain text ("4 of 5") with one decorative star. */
+function Rating({ value, className = "" }: { value: number | undefined; className?: string }) {
     return (
-        <div className="flex gap-0.5">
-            {[1, 2, 3, 4, 5].map(s => (
-                <Star key={s} className={`${sz} ${s <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-gray-200 dark:text-gray-700"}`} />
-            ))}
-        </div>
+        <span className={`inline-flex items-center gap-1 tabular ${className}`}>
+            <Star className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} aria-hidden="true" />
+            {fmtRating(value)}<span className="text-muted"> of 5</span>
+        </span>
     );
 }
 
 function FeedbackCard({ fb, isOwn }: { fb: Feedback; isOwn: boolean }) {
     const [expanded, setExpanded] = useState(false);
+    const mode = MODE_META[fb.journeyType] ?? MODE_META.walk;
+    const ModeIcon = mode.icon;
+    const detailsId = `fb-details-${fb._id}`;
+
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`bg-white dark:bg-[#111439]/60 rounded-2xl border ${isOwn ? "border-[#635BFF]/40 shadow-md shadow-[#635BFF]/10" : "border-gray-100 dark:border-white/5"} p-4 space-y-3`}
-        >
-            {/* Top row */}
-            <div className="flex items-start justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${MODE_COLOR[fb.journeyType]}`}>
-                        {MODE_EMOJI[fb.journeyType]} {fb.journeyType.toUpperCase()}
+        <li className="space-y-3 rounded-[var(--radius-sm)] border border-line bg-raised p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className={`flex items-center gap-1.5 text-[13px] font-medium ${mode.color}`}>
+                        <ModeIcon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        {mode.label}
                     </span>
-                    {isOwn && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#635BFF]/10 text-[#635BFF]">
-                            You
-                        </span>
-                    )}
-                    <span className="text-xs text-gray-400 dark:text-gray-500">{new Date(fb.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    {isOwn && <Badge variant="default" className="text-[13px]">You</Badge>}
+                    <span className="text-[13px] text-muted tabular">{dateFmt.format(new Date(fb.createdAt))}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                    <StarDisplay value={fb.overallRating} />
-                    <span className="text-sm font-bold text-[#111439] dark:text-white">{fb.overallRating}/5</span>
-                </div>
+                <Rating value={fb.overallRating} className="text-[15px] font-medium text-ink" />
             </div>
 
-            {/* Route */}
-            <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 font-medium">
-                <Route className="w-3.5 h-3.5 text-[#635BFF] shrink-0" />
-                <span className="truncate">{fb.origin}</span>
-                <span className="text-gray-400">→</span>
-                <span className="truncate">{fb.destination}</span>
-            </div>
+            <p className="text-[15px] font-medium text-ink">
+                {fb.origin}
+                <span className="mx-1.5 text-muted" aria-hidden="true">→</span>
+                <span className="sr-only"> to </span>
+                {fb.destination}
+            </p>
 
-            {/* Quick pills */}
             <div className="flex flex-wrap gap-2">
-                <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${fb.journeyTimeMatch ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600" : "bg-red-50 dark:bg-red-900/20 text-red-500"}`}>
-                    <Clock className="w-3 h-3" />
-                    {fb.journeyTimeMatch ? "Time matched" : "Time off"}
-                </span>
-                <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${fb.fareMatch ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600" : "bg-red-50 dark:bg-red-900/20 text-red-500"}`}>
-                    <Banknote className="w-3 h-3" />
-                    {fb.fareMatch ? "Fare matched" : `Paid ₹${fb.actualFare ?? "?"}`}
-                </span>
+                <Badge variant={fb.journeyTimeMatch ? "success" : "warning"} className="text-[13px]">
+                    {fb.journeyTimeMatch ? "Time as estimated" : "Took longer or shorter"}
+                </Badge>
+                <Badge variant={fb.fareMatch ? "success" : "warning"} className="text-[13px] tabular">
+                    {fb.fareMatch
+                        ? "Fare as estimated"
+                        : `Paid ${typeof fb.actualFare === "number" ? inr.format(fb.actualFare) : "—"}`}
+                </Badge>
             </div>
 
-            {/* Expand / collapse detail */}
-            <button onClick={() => setExpanded(!expanded)} className="flex items-center gap-1 text-xs text-[#635BFF] font-semibold hover:underline">
-                {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                {expanded ? "Less" : "Details"}
+            <button
+                type="button"
+                onClick={() => setExpanded(!expanded)}
+                aria-expanded={expanded}
+                aria-controls={detailsId}
+                className="text-[13px] font-medium text-accent hover:underline"
+            >
+                {expanded ? "Hide details" : "Show details"}
             </button>
 
-            <AnimatePresence>
-                {expanded && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                        <div className="pt-2 space-y-2 border-t border-gray-100 dark:border-white/5">
-                            <div className="grid grid-cols-3 gap-2">
-                                {[
-                                    { label: "Accuracy", val: fb.routeAccuracy },
-                                    { label: "Comfort", val: fb.comfortRating },
-                                    { label: "Wait Time", val: fb.waitTimeRating },
-                                ].map(({ label, val }) => (
-                                    <div key={label} className="text-center bg-gray-50 dark:bg-white/5 rounded-xl p-2">
-                                        <p className="text-[10px] text-gray-400 mb-1">{label}</p>
-                                        <StarDisplay value={val} />
-                                    </div>
-                                ))}
+            {expanded && (
+                <div id={detailsId} className="space-y-3 border-t border-rule pt-3">
+                    <dl className="grid grid-cols-3 gap-2 text-[13px]">
+                        {[
+                            { label: "Route accuracy", val: fb.routeAccuracy },
+                            { label: "Comfort", val: fb.comfortRating },
+                            { label: "Wait time", val: fb.waitTimeRating },
+                        ].map(({ label, val }) => (
+                            <div key={label}>
+                                <dt className="text-muted">{label}</dt>
+                                <dd className="mt-0.5 text-ink tabular">{fmtRating(val)} of 5</dd>
                             </div>
-                            {fb.hasDriverFeedback && fb.driverName && (
-                                <div className="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl px-3 py-2">
-                                    <User className="w-4 h-4 text-indigo-500 shrink-0" />
-                                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">{fb.driverName}</span>
-                                    {fb.driverOverallRating && <StarDisplay value={fb.driverOverallRating} />}
-                                </div>
-                            )}
-                            {fb.comment && (
-                                <p className="text-xs text-gray-500 dark:text-gray-400 italic bg-gray-50 dark:bg-white/5 rounded-xl px-3 py-2">
-                                    "{fb.comment}"
-                                </p>
-                            )}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.div>
+                        ))}
+                    </dl>
+                    {fb.hasDriverFeedback && fb.driverName && (
+                        <p className="text-[13px] text-muted">
+                            Driver: <span className="font-medium text-ink">{fb.driverName}</span>
+                            {fb.driverOverallRating ? <>, rated <span className="text-ink tabular">{fmtRating(fb.driverOverallRating)} of 5</span></> : null}
+                        </p>
+                    )}
+                    {fb.comment && (
+                        <blockquote className="border-l-2 border-line pl-3 text-[15px] text-ink">
+                            {fb.comment}
+                        </blockquote>
+                    )}
+                </div>
+            )}
+        </li>
+    );
+}
+
+function CouponRow({ code, discountPct, expiresAt }: { code: string; discountPct: number; expiresAt: string }) {
+    const [copied, setCopied] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* clipboard unavailable: the code is still visible to copy by hand */
+        }
+    };
+    const expiry = expiresAt ? new Date(expiresAt) : null;
+    return (
+        <li className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-line bg-raised p-3">
+            <div className="min-w-0">
+                <p className="text-[15px] font-semibold tracking-wide text-ink tabular">{code}</p>
+                <p className="text-[13px] text-muted">
+                    {discountPct}% off
+                    {expiry && !Number.isNaN(expiry.getTime()) ? ` · expires ${dateFmt.format(expiry)}` : ""}
+                </p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={copy} aria-label={copied ? `Copied ${code}` : `Copy code ${code}`}>
+                {copied
+                    ? <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    : <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
+                <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+            </Button>
+        </li>
     );
 }
 
 export default function FeedbackWall() {
     const { user } = useUser();
-    const [isWomenOnly, setIsWomenOnly] = useState(false);
-    const [isDriverMode, setIsDriverMode] = useState(false);
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
     const [userStats, setUserStats] = useState<UserStats | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [filter, setFilter] = useState<string>("all");
 
     useEffect(() => {
@@ -175,172 +205,171 @@ export default function FeedbackWall() {
         ]).then(([myFeedbacks, stats]) => {
             setFeedbacks(Array.isArray(myFeedbacks) ? myFeedbacks : []);
             setUserStats(stats);
+            setLoadError(false);
             setLoading(false);
-        }).catch(() => setLoading(false));
+        }).catch(() => { setLoadError(true); setLoading(false); });
     }, [user?.id]);
 
     const filtered = filter === "all" ? feedbacks : feedbacks.filter(f => f.journeyType === filter);
     const nextMilestone = userStats?.nextMilestone ?? 25;
     const total = userStats?.totalFeedbacks ?? 0;
 
-    const progressPct = userStats?.progressPct ?? 0;
+    const progressPct = Math.min(100, Math.max(0, userStats?.progressPct ?? 0));
+    const tripWord = (n: number) => `${n} ${n === 1 ? "trip" : "trips"}`;
 
     return (
-        <div className="relative min-h-screen font-sans bg-[#F8F8F9] dark:bg-background overflow-x-hidden">
-            {/* Background blobs */}
-            <div className="absolute top-[-5%] right-[-5%] w-[400px] h-[400px] bg-[#635BFF] rounded-full blur-[140px] opacity-15 mix-blend-multiply z-0 pointer-events-none" />
-            <div className="absolute bottom-[20%] left-[-10%] w-[350px] h-[350px] bg-[#00D4FF] rounded-full blur-[120px] opacity-10 mix-blend-multiply z-0 pointer-events-none" />
-
+        <>
             <Navbar isWomenOnly={isWomenOnly} setIsWomenOnly={setIsWomenOnly} isDriverMode={isDriverMode} setIsDriverMode={setIsDriverMode} />
 
-            <main className="relative z-10 max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-8">
+            <Screen>
+                <PageHeader
+                    title="Rider feedback"
+                    subtitle="Your trip reviews, how closely our estimates matched your trips, and the coupons you've earned."
+                />
 
-                {/* Page Header */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-                    <div className="flex items-center gap-3 mb-1">
-                        <div className="w-12 h-12 bg-gradient-to-br from-[#635BFF] to-[#00D4FF] rounded-2xl flex items-center justify-center shadow-lg">
-                            <MessageSquare className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-[#111439] dark:text-white">Feedback Wall</h1>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">Community reviews that improve every SafarLink route</p>
-                        </div>
-                    </div>
-                </motion.div>
+                {/* Stats and rewards */}
+                {userStats !== null && userStats.earnedMilestones && (
+                    <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12">
+                        <section aria-labelledby="progress-title" className="rounded-[var(--radius)] bg-panel p-5 lg:col-span-8">
+                            <h2 id="progress-title" className="text-[15px] font-semibold text-ink">Reviews and rewards</h2>
+                            <p className="mt-3 text-[32px] font-normal leading-none text-ink tabular">{total}</p>
+                            <p className="mt-1 text-[13px] text-muted">{total === 1 ? "review given" : "reviews given"}</p>
 
-                {/* User stats banner */}
-                {userStats !== null && (
-                    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                        className="bg-gradient-to-r from-[#111439] to-[#1e1b7e] rounded-3xl p-5 text-white shadow-xl"
-                    >
-                        <div className="flex flex-wrap gap-6 items-center justify-between">
-                            {/* Count + progress */}
-                            <div className="space-y-2 flex-1 min-w-[220px]">
-                                <div className="flex items-center gap-2">
-                                    <Award className="w-5 h-5 text-amber-400" />
-                                    <span className="text-sm font-semibold text-white/80">Your Feedback Journey</span>
-                                </div>
-                                <div className="flex items-end gap-2">
-                                    <span className="text-4xl font-bold">{total}</span>
-                                    <span className="text-white/60 text-sm mb-1">feedbacks given</span>
-                                </div>
-                                {nextMilestone && (
-                                    <>
-                                        <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                                            <motion.div
-                                                className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full"
-                                                initial={{ width: 0 }}
-                                                animate={{ width: `${progressPct}%` }}
-                                                transition={{ duration: 1.2, delay: 0.4 }}
-                                            />
-                                        </div>
-                                        <p className="text-xs text-white/60">
-                                            <strong className="text-amber-400">{userStats.feedbacksUntilNext} more</strong> to unlock your next 25% discount (at {nextMilestone})
-                                        </p>
-                                    </>
-                                )}
-                                {total >= 100 && !nextMilestone && (
-                                    <p className="text-xs text-amber-400 font-semibold">🏆 All milestones unlocked! You are a SafarLink Champion.</p>
-                                )}
-                            </div>
-
-                            {/* Milestone dots */}
-                            <div className="space-y-2">
-                                <p className="text-xs text-white/50 font-semibold uppercase tracking-wide">Milestones</p>
-                                <div className="flex gap-3">
-                                    {MILESTONES.map(m => {
-                                        const done = userStats.earnedMilestones.includes(m);
-                                        return (
-                                            <div key={m} className="flex flex-col items-center gap-1">
-                                                <div className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all
-                                                    ${done ? "bg-amber-400 border-amber-400" : "bg-white/10 border-white/20"}`}>
-                                                    {done ? <CheckCircle2 className="w-4 h-4 text-white" /> : <span className="text-xs text-white/50 font-bold">{m}</span>}
-                                                </div>
-                                                <span className="text-[9px] text-white/40">{done ? "✓" : `${m}`}</span>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Coupons */}
-                            {userStats.availableCoupons.length > 0 && (
-                                <div className="space-y-2">
-                                    <p className="text-xs text-white/50 font-semibold uppercase tracking-wide flex items-center gap-1"><Gift className="w-3.5 h-3.5" />Active Coupons</p>
-                                    {userStats.availableCoupons.slice(0, 3).map(c => (
-                                        <div key={c.code} className="bg-amber-400/20 border border-amber-400/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
-                                            <span className="font-mono text-xs font-bold tracking-widest text-amber-300">{c.code}</span>
-                                            <span className="text-xs text-amber-400 font-bold">{c.discountPct}% OFF</span>
-                                        </div>
-                                    ))}
+                            {nextMilestone && (
+                                <div className="mt-5">
+                                    <div
+                                        className="h-2 w-full overflow-hidden rounded-full bg-control"
+                                        role="progressbar"
+                                        aria-label="Progress to your next coupon"
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={Math.round(progressPct)}
+                                    >
+                                        <div className="h-full rounded-full bg-accent" style={{ width: `${progressPct}%` }} />
+                                    </div>
+                                    <p className="mt-2 text-[13px] text-muted">
+                                        <span className="font-medium text-ink tabular">{userStats.feedbacksUntilNext}</span> more{" "}
+                                        {userStats.feedbacksUntilNext === 1 ? "review" : "reviews"} until your next 25% coupon at{" "}
+                                        <span className="tabular">{nextMilestone}</span>.
+                                    </p>
                                 </div>
                             )}
-                        </div>
+                            {total >= 100 && !nextMilestone && (
+                                <p className="mt-4 text-[13px] text-ok">You've earned every coupon milestone.</p>
+                            )}
 
-                        {/* Averages row */}
+                            <ol className="mt-5 flex flex-wrap gap-2" aria-label="Coupon milestones">
+                                {MILESTONES.map(m => {
+                                    const done = userStats.earnedMilestones.includes(m);
+                                    return (
+                                        <li key={m}>
+                                            <Badge variant={done ? "success" : "outline"} className="text-[13px] tabular">
+                                                {done && <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />}
+                                                {m} reviews{done ? <span className="sr-only">, earned</span> : null}
+                                            </Badge>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        </section>
+
+                        <section aria-labelledby="coupons-title" className="rounded-[var(--radius)] bg-panel p-5 lg:col-span-4">
+                            <h2 id="coupons-title" className="text-[15px] font-semibold text-ink">Your coupons</h2>
+                            {(userStats.availableCoupons ?? []).length > 0 ? (
+                                <ul className="mt-3 space-y-2">
+                                    {userStats.availableCoupons.slice(0, 3).map(c => (
+                                        <CouponRow key={c.code} code={c.code} discountPct={c.discountPct} expiresAt={c.expiresAt} />
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="mt-2 text-[15px] text-muted">
+                                    No coupons yet. You earn a 25% coupon every 25 reviews.
+                                </p>
+                            )}
+                        </section>
+
                         {total > 0 && userStats.averages && (
-                            <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 sm:grid-cols-5 gap-3">
-                                {[
-                                    { label: "Route Accuracy", val: userStats.averages.routeAccuracy, stars: true },
-                                    { label: "Comfort", val: userStats.averages.comfort, stars: true },
-                                    { label: "Wait Time", val: userStats.averages.waitTime, stars: true },
-                                    { label: "Fare Match", val: userStats.averages.fareMatchRate, stars: false, pct: true },
-                                    { label: "Time Match", val: userStats.averages.timeMatchRate, stars: false, pct: true },
-                                ].map(({ label, val, stars, pct }) => (
-                                    <div key={label} className="text-center">
-                                        <p className="text-[10px] text-white/40 mb-1">{label}</p>
-                                        {stars ? (
-                                            <div className="flex justify-center">
-                                                <StarDisplay value={val} />
-                                            </div>
-                                        ) : (
-                                            <p className={`text-sm font-bold ${(val as number) >= 70 ? "text-emerald-400" : "text-red-400"}`}>{val}{pct ? "%" : ""}</p>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
+                            <section aria-labelledby="accuracy-title" className="rounded-[var(--radius)] bg-panel p-5 lg:col-span-12">
+                                <h2 id="accuracy-title" className="text-[15px] font-semibold text-ink">How your trips matched our estimates</h2>
+                                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+                                    {[
+                                        { label: "Route accuracy", value: `${fmtRating(userStats.averages.routeAccuracy)}`, unit: "of 5" },
+                                        { label: "Comfort", value: `${fmtRating(userStats.averages.comfort)}`, unit: "of 5" },
+                                        { label: "Wait time", value: `${fmtRating(userStats.averages.waitTime)}`, unit: "of 5" },
+                                        { label: "Fare as estimated", value: `${Math.round(userStats.averages.fareMatchRate ?? 0)}%`, unit: `of ${tripWord(total)}` },
+                                        { label: "Time as estimated", value: `${Math.round(userStats.averages.timeMatchRate ?? 0)}%`, unit: `of ${tripWord(total)}` },
+                                    ].map(({ label, value, unit }) => (
+                                        <div key={label}>
+                                            <dt className="text-[13px] text-muted">{label}</dt>
+                                            <dd className="mt-1">
+                                                <span className="text-[24px] font-normal leading-none text-ink tabular">{value}</span>
+                                                <span className="ml-1 text-[13px] text-muted tabular">{unit}</span>
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </section>
                         )}
-                    </motion.div>
+                    </div>
                 )}
 
-                {/* Filter tabs */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="flex flex-wrap gap-2">
-                    {["all", "bus", "metro", "auto", "pool", "walk"].map(t => (
-                        <button
-                            key={t}
-                            onClick={() => setFilter(t)}
-                            className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-all border ${filter === t
-                                ? "bg-[#635BFF] text-white border-[#635BFF] shadow-sm"
-                                : "bg-white dark:bg-white/5 text-gray-600 dark:text-gray-300 border-gray-100 dark:border-white/10 hover:border-[#635BFF]/50"}`}
-                        >
-                            {t === "all" ? "All" : `${MODE_EMOJI[t]} ${t.charAt(0).toUpperCase() + t.slice(1)}`}
-                        </button>
-                    ))}
-                    <span className="ml-auto text-xs text-gray-400 dark:text-gray-500 self-center">{filtered.length} review{filtered.length !== 1 ? "s" : ""}</span>
-                </motion.div>
+                {/* Reviews */}
+                <section aria-labelledby="reviews-title" className="mt-10">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 id="reviews-title" className="text-[18px] font-semibold text-ink">Your reviews</h2>
+                        <span className="text-[13px] text-muted tabular">
+                            {filtered.length} {filtered.length === 1 ? "review" : "reviews"}
+                        </span>
+                    </div>
 
-                {/* Feedback list */}
-                {loading ? (
-                    <div className="flex flex-col items-center py-16 gap-4">
-                        <div className="w-10 h-10 border-4 border-[#635BFF]/30 border-t-[#635BFF] rounded-full animate-spin" />
-                        <p className="text-sm text-gray-400">Loading feedbacks…</p>
+                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by mode">
+                        {FILTERS.map(t => (
+                            <button
+                                key={t}
+                                type="button"
+                                aria-pressed={filter === t}
+                                onClick={() => setFilter(t)}
+                                className={`h-9 rounded-[var(--radius-sm)] px-3.5 text-[15px] font-medium transition-colors ${filter === t
+                                    ? "bg-accent-soft text-accent"
+                                    : "bg-control text-ink hover:bg-control-hover"}`}
+                            >
+                                {t === "all" ? "All" : MODE_META[t].label}
+                            </button>
+                        ))}
                     </div>
-                ) : filtered.length === 0 ? (
-                    <div className="flex flex-col items-center py-16 gap-3 text-center">
-                        <MessageSquare className="w-12 h-12 text-gray-200 dark:text-gray-700" />
-                        <p className="text-lg font-bold text-gray-400 dark:text-gray-500">No feedbacks yet</p>
-                        <p className="text-sm text-gray-400">Complete a journey on Live Tracking to leave your first review!</p>
+
+                    <div className="mt-4">
+                        {loading ? (
+                            <p className="flex items-center justify-center gap-2 py-16 text-[15px] text-muted" role="status">
+                                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading your feedback…
+                            </p>
+                        ) : loadError ? (
+                            <p role="alert" className="rounded-[var(--radius)] bg-danger-soft p-5 text-[15px] text-danger">
+                                Couldn't load your feedback. Check your connection and reload the page.
+                            </p>
+                        ) : filtered.length === 0 ? (
+                            <div className="rounded-[var(--radius)] bg-panel px-5 py-12 text-center">
+                                <h3 className="text-[15px] font-semibold text-ink">
+                                    {feedbacks.length === 0
+                                        ? "You haven't reviewed a trip yet"
+                                        : `No ${MODE_META[filter as Feedback["journeyType"]]?.label.toLowerCase() ?? ""} reviews yet`}
+                                </h3>
+                                <p className="mx-auto mt-1 max-w-[48ch] text-[15px] text-muted">
+                                    {feedbacks.length === 0
+                                        ? "When you finish a trip in live tracking, we'll ask how it went. Your reviews show up here."
+                                        : "Pick another mode to see the rest of your reviews."}
+                                </p>
+                            </div>
+                        ) : (
+                            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                                {filtered.map(fb => (
+                                    <FeedbackCard key={fb._id} fb={fb} isOwn={fb.userId === user?.id} />
+                                ))}
+                            </ul>
+                        )}
                     </div>
-                ) : (
-                    <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <AnimatePresence>
-                            {filtered.map(fb => (
-                                <FeedbackCard key={fb._id} fb={fb} isOwn={fb.userId === user?.id} />
-                            ))}
-                        </AnimatePresence>
-                    </motion.div>
-                )}
-            </main>
-        </div>
+                </section>
+            </Screen>
+        </>
     );
 }

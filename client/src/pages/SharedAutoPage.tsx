@@ -1,16 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import { useNavigate } from "react-router-dom";
-import {
-    MapPin, ArrowRight, Phone, Star, Users, IndianRupee, Clock,
-    Ruler, CheckCircle2, AlertTriangle, RefreshCw, ArrowLeft, Car,
-    X, Navigation,
-} from "lucide-react";
+import { CarTaxiFront, Loader2, Navigation, Phone, Star } from "lucide-react";
 import Navbar from "../components/Navbar";
+import PageHeader, { Screen } from "../components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "@clerk/clerk-react";
+import { SERVER_URL } from "../config";
 
-const SERVER = "http://localhost:5000";
+const SERVER = SERVER_URL;
+
+// The toast floats over content, so it gets the one soft overlay shadow.
+const TOAST_SHADOW = "shadow-[0_12px_32px_-12px_rgb(0_0_0/0.3)]"; // taste-skill-ignore
 
 interface Passenger { userId: string; userName: string; bookedAt: string; }
 interface SharedAuto {
@@ -31,43 +39,50 @@ interface SharedAuto {
     departsAt: string | null;
 }
 
-const STATUS_META: Record<SharedAuto["status"], { label: string; color: string }> = {
-    waiting: { label: "Waiting for passengers", color: "text-[#635BFF] bg-[#635BFF]/10 dark:bg-[#635BFF]/20 dark:text-indigo-400" },
-    full: { label: "Full — departing soon", color: "text-amber-600 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400" },
-    departed: { label: "Departed", color: "text-gray-500 bg-gray-100 dark:bg-white/5" },
-    completed: { label: "Completed", color: "text-gray-500 bg-gray-100 dark:bg-white/5" },
+const STATUS_META: Record<SharedAuto["status"], { label: string; variant: "secondary" | "warning" }> = {
+    waiting: { label: "Waiting for riders", variant: "secondary" },
+    full: { label: "Full, leaving soon", variant: "warning" },
+    departed: { label: "Departed", variant: "secondary" },
+    completed: { label: "Completed", variant: "secondary" },
 };
 
-function SeatDots({ total, available }: { total: number; available: number }) {
-    const booked = total - available;
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+/** Filled squares = taken seats, empty = free. The text always states the count. */
+function SeatMeter({ total, available }: { total: number; available: number }) {
+    const taken = Math.max(0, total - available);
     return (
-        <div className="flex gap-1.5">
-            {Array.from({ length: total }).map((_, i) => (
-                <motion.div
-                    key={i}
-                    initial={false}
-                    animate={{ scale: [1, 1.2, 1], backgroundColor: i < booked ? "#EF4444" : "#635BFF" }}
-                    transition={{ duration: 0.3, delay: i * 0.05 }}
-                    className="w-6 h-6 rounded-full border-2 border-white dark:border-card shadow-sm"
-                    style={{ backgroundColor: i < booked ? "#EF4444" : "#635BFF" }}
-                    title={i < booked ? "Booked" : "Available"}
-                />
-            ))}
+        <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="flex gap-1">
+                {Array.from({ length: total }).map((_, i) => (
+                    <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-[2px] transition-colors duration-200 ${i < taken ? "bg-auto" : "border border-line bg-control"}`}
+                    />
+                ))}
+            </span>
+            <span className="text-[13px] text-muted tabular" aria-live="polite">
+                {available === 0 ? "No seats left" : `${available} of ${total} seats left`}
+            </span>
         </div>
     );
 }
 
 export default function SharedAutoPage() {
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
     const navigate = useNavigate();
     const { user } = useUser();
     const { socket } = useSocket();
 
     const [autos, setAutos] = useState<SharedAuto[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
     const [searchFrom, setSearchFrom] = useState("Bibwewadi");
     const [searchTo, setSearchTo] = useState("Swargate");
+    const [confirmCancel, setConfirmCancel] = useState<SharedAuto | null>(null);
 
     const showToast = (msg: string, ok = true) => {
         setToast({ msg, ok });
@@ -77,13 +92,15 @@ export default function SharedAutoPage() {
     // ── Fetch autos ───────────────────────────────────────────────────────────
     const fetchAutos = useCallback(async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const url = `${SERVER}/api/shared-autos/v2/available?from=${encodeURIComponent(searchFrom)}&to=${encodeURIComponent(searchTo)}`;
             const res = await fetch(url);
             const data = await res.json();
             setAutos(Array.isArray(data) ? data : []);
         } catch {
-            showToast("Could not reach server", false);
+            setLoadError(true);
+            showToast("Couldn't reach the server. Check your connection and try again.", false);
         } finally {
             setLoading(false);
         }
@@ -118,7 +135,7 @@ export default function SharedAutoPage() {
 
     // ── Book ──────────────────────────────────────────────────────────────────
     const handleBook = async (autoId: string) => {
-        if (!user) return showToast("Please sign in to book", false);
+        if (!user) return showToast("Sign in to book a seat.", false);
         setActionLoading(autoId + "-book");
         try {
             const res = await fetch(`${SERVER}/api/shared-autos/v2/${autoId}/book`, {
@@ -127,7 +144,7 @@ export default function SharedAutoPage() {
                 body: JSON.stringify({ userId: user.id, userName: user.fullName ?? user.firstName ?? "Passenger" }),
             });
             const data = await res.json();
-            if (!res.ok) return showToast(data.error ?? "Booking failed", false);
+            if (!res.ok) return showToast(data.error ?? "Booking failed. Try again.", false);
 
             // Update local state immediately
             setAutos(prev => prev.map(a => a._id === autoId ? { ...a, ...data } : a));
@@ -135,9 +152,10 @@ export default function SharedAutoPage() {
             // Broadcast to other users via socket
             socket?.emit("auto_seat_update", { autoId, availableSeats: data.availableSeats, status: data.status, passengers: data.passengers });
 
-            showToast(`🎉 Seat booked! ₹${data.farePerSeat} — Ramesh will pick you up shortly.`);
+            const driver = data.driverName ?? autos.find(a => a._id === autoId)?.driverName ?? "Your driver";
+            showToast(`Seat booked for ${inr.format(Number(data.farePerSeat) || 0)}. ${driver} will pick you up shortly.`);
         } catch {
-            showToast("Network error", false);
+            showToast("Network error. Try again.", false);
         } finally {
             setActionLoading(null);
         }
@@ -154,14 +172,14 @@ export default function SharedAutoPage() {
                 body: JSON.stringify({ userId: user.id }),
             });
             const data = await res.json();
-            if (!res.ok) return showToast(data.error ?? "Cancel failed", false);
+            if (!res.ok) return showToast(data.error ?? "Couldn't cancel. Try again.", false);
 
             setAutos(prev => prev.map(a => a._id === autoId ? { ...a, ...data } : a));
             socket?.emit("auto_seat_update", { autoId, availableSeats: data.availableSeats, status: data.status, passengers: data.passengers });
 
-            showToast("Booking cancelled. Seat released.");
+            showToast("Booking cancelled. Your seat is free for others.");
         } catch {
-            showToast("Network error", false);
+            showToast("Network error. Try again.", false);
         } finally {
             setActionLoading(null);
         }
@@ -169,240 +187,229 @@ export default function SharedAutoPage() {
 
     // ── Reset (demo helper) ───────────────────────────────────────────────────
     const handleReset = async () => {
-        await fetch(`${SERVER}/api/shared-autos/v2/reset-ramesh`, { method: "POST" });
-        fetchAutos();
-        showToast("Ramesh's auto reset for demo!");
+        try {
+            const res = await fetch(`${SERVER}/api/shared-autos/v2/reset-ramesh`, { method: "POST" });
+            if (!res.ok) return showToast("Couldn't reset the demo auto. Try again.", false);
+            await fetchAutos();
+            showToast("Demo auto reset.");
+        } catch {
+            showToast("Network error. Try again.", false);
+        }
     };
 
     const isBooked = (auto: SharedAuto) => !!user && auto.passengers.some(p => p.userId === user.id);
 
     return (
-        <div className="min-h-screen bg-[#F8F8F9] dark:bg-background font-sans relative overflow-x-hidden">
-            {/* Stripe Gradient Blobs */}
-            <div className="absolute top-[-5%] left-[-5%] w-[400px] h-[400px] bg-[#635BFF] rounded-full blur-[140px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-            <div className="absolute bottom-[20%] right-[-10%] w-[350px] h-[350px] bg-[#00D4FF] rounded-full blur-[120px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-
-            <Navbar isWomenOnly={false} setIsWomenOnly={() => { }} isDriverMode={false} setIsDriverMode={() => { }} />
+        <>
+            <Navbar isWomenOnly={isWomenOnly} setIsWomenOnly={setIsWomenOnly} isDriverMode={isDriverMode} setIsDriverMode={setIsDriverMode} />
 
             {/* Toast */}
-            <AnimatePresence>
+            <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-[999] flex justify-center">
                 {toast && (
-                    <motion.div
-                        initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -60, opacity: 0 }}
-                        className={`fixed top-20 left-1/2 -translate-x-1/2 z-[999] px-5 py-3 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-sm text-center ${toast.ok ? "bg-[#111439]" : "bg-red-600"}`}
+                    <p
+                        className={`pointer-events-auto max-w-md rounded-[var(--radius-sm)] border px-4 py-3 text-[15px] ${TOAST_SHADOW} ${toast.ok
+                            ? "border-line bg-raised text-ink"
+                            : "border-danger/30 bg-danger-soft text-danger"}`}
                     >
                         {toast.msg}
-                    </motion.div>
+                    </p>
                 )}
-            </AnimatePresence>
+            </div>
 
-            <main className="max-w-2xl mx-auto px-4 py-8 space-y-6 relative z-10">
+            <Screen>
+                <PageHeader
+                    title="Shared autos"
+                    subtitle="Book a seat in an auto going your way and split the fare."
+                />
 
-                {/* Back */}
-                <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm text-gray-500 hover:text-[#111439] dark:hover:text-white transition-colors">
-                    <ArrowLeft className="w-4 h-4" /> Back
-                </button>
-
-                {/* Header */}
-                <div>
-                    <div className="flex items-center gap-2 mb-1">
-                        <span className="text-3xl">🛺</span>
-                        <h1 className="text-2xl font-bold text-[#111439] dark:text-white">Shared Auto</h1>
+                <form
+                    onSubmit={(e) => { e.preventDefault(); fetchAutos(); }}
+                    role="search"
+                    aria-label="Search shared autos"
+                    className="mt-8 grid grid-cols-1 gap-4 rounded-[var(--radius)] bg-panel p-5 sm:grid-cols-12"
+                >
+                    <div className="space-y-2 sm:col-span-5">
+                        <Label htmlFor="auto-from">From</Label>
+                        <Input id="auto-from" name="from" autoComplete="off" value={searchFrom} onChange={e => setSearchFrom(e.target.value)} placeholder="e.g. Bibwewadi" />
                     </div>
-                    <p className="text-sm text-gray-500">Split fare with co-passengers · Real-time seat availability</p>
-                </div>
-
-                {/* Search bar */}
-                <div className="bg-white/80 backdrop-blur-md dark:bg-card rounded-2xl border border-gray-100 dark:border-white/10 p-4 flex flex-col sm:flex-row gap-3 items-center shadow-sm">
-                    <div className="flex items-center gap-2 flex-1">
-                        <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
-                        <input
-                            value={searchFrom}
-                            onChange={e => setSearchFrom(e.target.value)}
-                            placeholder="From"
-                            className="flex-1 bg-transparent text-sm font-medium outline-none text-[#111439] dark:text-white placeholder-gray-400"
-                        />
+                    <div className="space-y-2 sm:col-span-5">
+                        <Label htmlFor="auto-to">To</Label>
+                        <Input id="auto-to" name="to" autoComplete="off" value={searchTo} onChange={e => setSearchTo(e.target.value)} placeholder="e.g. Swargate" />
                     </div>
-                    <ArrowRight className="w-4 h-4 text-gray-400 shrink-0" />
-                    <div className="flex items-center gap-2 flex-1">
-                        <MapPin className="w-4 h-4 text-[#635BFF] shrink-0" />
-                        <input
-                            value={searchTo}
-                            onChange={e => setSearchTo(e.target.value)}
-                            placeholder="To"
-                            className="flex-1 bg-transparent text-sm font-medium outline-none text-[#111439] dark:text-white placeholder-gray-400"
-                        />
+                    <div className="flex items-end sm:col-span-2">
+                        <Button type="submit" variant="secondary" className="h-11 w-full" disabled={loading}>Search</Button>
                     </div>
-                    <button
-                        onClick={fetchAutos}
-                        className="bg-[#111439] hover:bg-[#1a1f5c] text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors"
-                    >
-                        <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Search
-                    </button>
-                </div>
+                </form>
 
-                {/* Results */}
-                {loading ? (
-                    <div className="flex justify-center py-16">
-                        <div className="w-10 h-10 border-4 border-[#635BFF] border-t-transparent rounded-full animate-spin" />
-                    </div>
-                ) : autos.length === 0 ? (
-                    <div className="text-center py-16 space-y-2">
-                        <span className="text-5xl">🛺</span>
-                        <p className="font-bold text-[#111439] dark:text-white">No shared autos on this route</p>
-                        <p className="text-sm text-gray-400">Try "Bibwewadi → Swargate"</p>
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {autos.map(auto => {
-                            const booked = isBooked(auto);
-                            const departed = auto.status === "departed";
-                            const full = auto.status === "full" && !booked;
-                            const meta = STATUS_META[auto.status];
+                <div className="mt-6">
+                    {loading ? (
+                        <p className="flex items-center justify-center gap-2 py-16 text-[15px] text-muted" role="status">
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading rides…
+                        </p>
+                    ) : loadError ? (
+                        <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] bg-danger-soft p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
+                            <p className="text-[15px] text-danger">Couldn't load shared autos. Check your connection and try again.</p>
+                            <Button variant="secondary" onClick={fetchAutos}>Try again</Button>
+                        </div>
+                    ) : autos.length === 0 ? (
+                        <div className="rounded-[var(--radius)] bg-panel px-5 py-12 text-center">
+                            <h2 className="text-[18px] font-semibold text-ink">No shared autos on this route right now</h2>
+                            <p className="mx-auto mt-1 max-w-[48ch] text-[15px] text-muted">
+                                Autos appear here when a driver starts filling seats from {searchFrom || "your area"}. Try Bibwewadi to Swargate, or search again in a few minutes.
+                            </p>
+                        </div>
+                    ) : (
+                        <section aria-labelledby="autos-title">
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <h2 id="autos-title" className="text-[13px] font-normal text-muted tabular">
+                                    {autos.length} {autos.length === 1 ? "auto" : "autos"} from {searchFrom} to {searchTo}
+                                </h2>
+                                {socket && (
+                                    <p className="flex items-center gap-1.5 text-[13px] text-muted">
+                                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok" />
+                                        Seats update live
+                                    </p>
+                                )}
+                            </div>
+                            <ul className="space-y-2">
+                                {autos.map(auto => {
+                                    const booked = isBooked(auto);
+                                    const departed = auto.status === "departed";
+                                    const full = auto.status === "full" && !booked;
+                                    const meta = STATUS_META[auto.status];
+                                    const others = auto.passengers.filter(p => p.userId !== user?.id);
 
-                            return (
-                                <motion.div
-                                    key={auto._id}
-                                    layout
-                                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                                    className={`bg-white/90 backdrop-blur-sm dark:bg-card rounded-3xl border-2 overflow-hidden shadow-sm transition-all ${booked ? "border-[#635BFF] dark:border-[#635BFF]" : "border-gray-100 dark:border-white/10"}`}
-                                >
-                                    {/* Status ribbon */}
-                                    <div className={`px-5 py-2 flex items-center justify-between text-xs font-bold ${meta.color}`}>
-                                        <span className="uppercase tracking-wider">{meta.label}</span>
-                                        {booked && <span className="flex items-center gap-1 text-[#635BFF]"><CheckCircle2 className="w-3.5 h-3.5" /> Your seat reserved</span>}
-                                    </div>
-
-                                    <div className="p-5 space-y-5">
-                                        {/* Driver card */}
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-sm">
-                                                🧑‍✈️
-                                            </div>
-                                            <div className="flex-1">
-                                                <p className="font-bold text-[#111439] dark:text-white text-lg">{auto.driverName}</p>
-                                                <p className="text-sm text-gray-500">{auto.vehicleNumber} · Auto Rickshaw</p>
-                                                <div className="flex items-center gap-3 mt-1 text-xs">
-                                                    <span className="flex items-center gap-1 text-amber-500 font-semibold">
-                                                        <Star className="w-3 h-3 fill-amber-400" />{auto.rating}
-                                                    </span>
-                                                    <a href={`tel:${auto.driverPhone}`} className="flex items-center gap-1 text-blue-500 hover:underline">
-                                                        <Phone className="w-3 h-3" />{auto.driverPhone}
-                                                    </a>
+                                    return (
+                                        <li
+                                            key={auto._id}
+                                            className={`rounded-[var(--radius-sm)] border bg-raised p-4 transition-colors ${booked ? "border-accent" : "border-line hover:border-faint"}`}
+                                        >
+                                            <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
+                                                <div className="min-w-0 space-y-2">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="flex items-center gap-1.5 text-[13px] font-medium text-auto">
+                                                            <CarTaxiFront className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                                            Shared auto
+                                                        </span>
+                                                        {booked && !departed
+                                                            ? <Badge variant="success" className="text-[13px]">Your seat is booked</Badge>
+                                                            : <Badge variant={meta.variant} className="text-[13px]">{meta.label}</Badge>}
+                                                    </div>
+                                                    <p className="text-[16px] font-semibold text-ink">
+                                                        {auto.from}
+                                                        <span className="mx-1.5 text-muted" aria-hidden="true">→</span>
+                                                        <span className="sr-only"> to </span>
+                                                        {auto.to}
+                                                    </p>
+                                                    <p className="text-[13px] text-muted tabular">
+                                                        About {auto.estimatedMinutes} min · {auto.distanceKm} km
+                                                    </p>
+                                                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted">
+                                                        <span className="font-medium text-ink">{auto.driverName}</span>
+                                                        <span className="flex items-center gap-0.5 tabular">
+                                                            <Star className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                                            <span className="sr-only">Rated</span> {auto.rating}
+                                                        </span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span className="tabular">{auto.vehicleNumber}</span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <a
+                                                            href={`tel:${auto.driverPhone}`}
+                                                            className="flex items-center gap-1 text-accent hover:underline"
+                                                            aria-label={`Call ${auto.driverName}`}
+                                                        >
+                                                            <Phone className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                                            Call
+                                                        </a>
+                                                    </p>
+                                                    <SeatMeter total={auto.totalSeats} available={auto.availableSeats} />
+                                                    {(booked || others.length > 0) && (
+                                                        <p className="text-[13px] text-muted">
+                                                            Riding with{" "}
+                                                            {[
+                                                                ...(booked ? ["you"] : []),
+                                                                ...others.map(p => p.userName),
+                                                            ].join(", ")}
+                                                        </p>
+                                                    )}
                                                 </div>
-                                            </div>
-                                        </div>
 
-                                        {/* Route */}
-                                        <div className="bg-[#111439]/5 dark:bg-white/5 rounded-2xl p-3 flex items-center gap-3 text-sm">
-                                            <div className="flex flex-col items-center gap-1">
-                                                <div className="w-2 h-2 rounded-full bg-blue-400" />
-                                                <div className="w-0.5 h-6 bg-gray-300 dark:bg-white/20" />
-                                                <div className="w-2 h-2 rounded-full bg-[#635BFF]" />
-                                            </div>
-                                            <div className="flex-1">
-                                                <p className="font-semibold text-[#111439] dark:text-gray-100">{auto.from}</p>
-                                                <p className="font-semibold text-[#111439] dark:text-gray-100 mt-3">{auto.to}</p>
-                                            </div>
-                                            <div className="text-right text-xs text-gray-500 space-y-1">
-                                                <div className="flex items-center gap-1 justify-end"><Clock className="w-3 h-3 text-[#635BFF]" />{auto.estimatedMinutes} min</div>
-                                                <div className="flex items-center gap-1 justify-end"><Ruler className="w-3 h-3 text-[#635BFF]" />{auto.distanceKm} km</div>
-                                            </div>
-                                        </div>
-
-                                        {/* Seats + fare */}
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <p className="text-xs text-gray-400 mb-1.5">Seat availability</p>
-                                                <SeatDots total={auto.totalSeats} available={auto.availableSeats} />
-                                                <p className="text-xs text-gray-400 mt-1">
-                                                    <span className="font-semibold text-[#111439] dark:text-gray-200">{auto.availableSeats}</span> of {auto.totalSeats} seats free
-                                                </p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-xs text-gray-400">Fare per seat</p>
-                                                <p className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#635BFF] to-[#00D4FF] flex items-center justify-end">
-                                                    <IndianRupee className="w-6 h-6 text-[#635BFF]" />{auto.farePerSeat}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* Passengers list */}
-                                        {auto.passengers.length > 0 && (
-                                            <div className="bg-[#111439]/5 dark:bg-white/5 rounded-2xl p-3">
-                                                <p className="text-xs text-gray-400 font-semibold mb-2 uppercase tracking-wider">Co-passengers</p>
-                                                <div className="space-y-1.5">
-                                                    {auto.passengers.map((p, i) => (
-                                                        <div key={i} className="flex items-center gap-2 text-sm">
-                                                            <div className="w-6 h-6 rounded-full bg-[#635BFF]/10 dark:bg-[#635BFF]/30 flex items-center justify-center text-xs font-bold text-[#635BFF] dark:text-indigo-400">
-                                                                {p.userName.charAt(0).toUpperCase()}
-                                                            </div>
-                                                            <span className="font-medium text-[#111439] dark:text-gray-200">{p.userName}</span>
-                                                            {p.userId === user?.id && <span className="text-xs text-[#635BFF] font-semibold">(You)</span>}
+                                                <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">
+                                                    <p className="text-right">
+                                                        <span className="block text-[26px] font-semibold leading-none text-ink tabular">{inr.format(auto.farePerSeat)}</span>
+                                                        <span className="text-[13px] text-muted">per seat</span>
+                                                    </p>
+                                                    {departed ? (
+                                                        <p className="text-[13px] text-muted">This auto has left.</p>
+                                                    ) : booked ? (
+                                                        <div className="flex gap-2">
+                                                            <Button
+                                                                variant="ghost"
+                                                                className="text-danger"
+                                                                onClick={() => setConfirmCancel(auto)}
+                                                                disabled={!!actionLoading}
+                                                            >
+                                                                {actionLoading === auto._id + "-cancel" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                                                                Cancel booking
+                                                            </Button>
+                                                            <Button onClick={() => navigate("/tracking", { state: { originStr: auto.from, destStr: auto.to } })}>
+                                                                <Navigation className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Track ride
+                                                            </Button>
                                                         </div>
-                                                    ))}
+                                                    ) : (
+                                                        <Button
+                                                            variant="secondary"
+                                                            onClick={() => handleBook(auto._id)}
+                                                            disabled={!!actionLoading || full || auto.availableSeats === 0}
+                                                            aria-label={full || auto.availableSeats === 0 ? undefined : `Book seat with ${auto.driverName}`}
+                                                        >
+                                                            {actionLoading === auto._id + "-book" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                                                            {full || auto.availableSeats === 0 ? "Full" : "Book seat"}
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </div>
-                                        )}
-
-                                        {/* Actions */}
-                                        <div className="flex gap-3">
-                                            {!departed && (
-                                                booked ? (
-                                                    <>
-                                                        <button
-                                                            onClick={() => handleCancel(auto._id)}
-                                                            disabled={!!actionLoading}
-                                                            className="flex-1 border border-red-200 dark:border-red-800/40 text-red-500 font-semibold py-2.5 rounded-xl text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                                                        >
-                                                            {actionLoading === auto._id + "-cancel" ? <RefreshCw className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
-                                                            Cancel Booking
-                                                        </button>
-                                                        <button
-                                                            onClick={() => navigate("/tracking", { state: { originStr: auto.from, destStr: auto.to } })}
-                                                            className="flex items-center gap-2 bg-[#635BFF] text-white font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-indigo-700 transition-colors shadow-md"
-                                                        >
-                                                            <Navigation className="w-4 h-4" /> Track
-                                                        </button>
-                                                    </>
-                                                ) : (
-                                                    <button
-                                                        onClick={() => handleBook(auto._id)}
-                                                        disabled={!!actionLoading || full || auto.availableSeats === 0}
-                                                        className="w-full bg-[#111439] hover:bg-[#1a1f5c] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-2xl transition-colors flex items-center justify-center gap-2 shadow-lg"
-                                                    >
-                                                        {actionLoading === auto._id + "-book" ? (
-                                                            <RefreshCw className="w-4 h-4 animate-spin" />
-                                                        ) : (
-                                                            <Car className="w-4 h-4" />
-                                                        )}
-                                                        {full ? "Auto Full" : `Book Seat · ₹${auto.farePerSeat}`}
-                                                    </button>
-                                                )
-                                            )}
-                                            {departed && (
-                                                <div className="w-full text-center py-3 text-gray-400 text-sm font-semibold">
-                                                    🚗 Auto has departed
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            );
-                        })}
-                    </div>
-                )}
-
-                {/* Demo reset button */}
-                <div className="text-center pt-4">
-                    <button
-                        onClick={handleReset}
-                        className="text-xs text-gray-400 hover:text-[#111439] dark:hover:text-white border border-dashed border-gray-200 dark:border-white/10 px-4 py-2 rounded-xl transition-colors"
-                    >
-                        🔄 Reset Ramesh's Auto (Demo)
-                    </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    )}
                 </div>
-            </main>
-        </div>
+
+                {/* Demo reset */}
+                <div className="mt-8 border-t border-rule pt-4">
+                    <Button variant="ghost" size="sm" className="text-muted" onClick={handleReset}>
+                        Reset demo auto
+                    </Button>
+                </div>
+            </Screen>
+
+            {/* Confirm cancel */}
+            <Dialog open={!!confirmCancel} onOpenChange={(open) => { if (!open) setConfirmCancel(null); }}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Cancel your seat?</DialogTitle>
+                        <DialogDescription>
+                            {confirmCancel
+                                ? `Your seat in ${confirmCancel.driverName}'s auto goes back to other riders. You can book again if a seat is still free.`
+                                : ""}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2 sm:space-x-0">
+                        <Button variant="secondary" onClick={() => setConfirmCancel(null)}>Keep seat</Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                if (confirmCancel) handleCancel(confirmCancel._id);
+                                setConfirmCancel(null);
+                            }}
+                        >
+                            Cancel seat
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }

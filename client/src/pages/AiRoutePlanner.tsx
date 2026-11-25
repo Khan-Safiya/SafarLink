@@ -1,80 +1,74 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
+import Markdown from "../components/Markdown";
 import {
-    Bot,
-    Search,
-    MapPin,
-    Clock,
-    Ruler,
     Bus,
     Train,
     Car,
     AlertCircle,
-    ArrowRight,
     Loader2,
     Navigation,
-    IndianRupee,
-    Zap,
-    Star,
-    TrendingDown,
-    MessageSquare,
-    BarChart3,
-    List,
     ChevronRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { fetchChatbotRoute } from "../api/chatbotApi";
 import type { Root, TransitOption, Route, FareOption } from "../types/chatbotRoute";
 import Navbar from "../components/Navbar";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import PageHeader, { Screen } from "../components/PageHeader";
+import TripStrip, { legsFromSteps } from "../components/TripStrip";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import WeatherBanner from "../components/WeatherBanner";
 import { useWeather } from "../hooks/useWeather";
 
-// ─── Icon helpers ───────────────────────────────────────────────────────────────
+// ─── Helpers ────────────────────────────────────────────────────────────────────
 
-const MODE_META: Record<
-    string,
-    { icon: React.ReactElement; color: string; bg: string; activeBg: string; label: string }
-> = {
-    "Bus": {
-        icon: <Bus className="w-4 h-4" />,
-        color: "text-red-600 dark:text-red-400",
-        bg: "bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-900/30",
-        activeBg: "bg-red-600 text-white border-red-600",
-        label: "Bus",
-    },
-    "Metro / Subway": {
-        icon: <Train className="w-4 h-4" />,
-        color: "text-purple-600 dark:text-purple-400",
-        bg: "bg-purple-50 dark:bg-purple-900/20 border-purple-100 dark:border-purple-900/30",
-        activeBg: "bg-purple-600 text-white border-purple-600",
-        label: "Metro / Subway",
-    },
-    "Auto / Cab": {
-        icon: <Car className="w-4 h-4" />,
-        color: "text-amber-600 dark:text-amber-400",
-        bg: "bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-900/30",
-        activeBg: "bg-amber-600 text-white border-amber-600",
-        label: "Auto / Cab",
-    },
+/** The AI service decorates labels with emoji ("Metro / Subway 🌂"); strip them for display. */
+const clean = (s: string | null | undefined) =>
+    (s ?? "").replace(/\p{Extended_Pictographic}/gu, "").replace(/️/g, "").replace(/[ \t]{2,}/g, " ").trim();
+
+type ModeKey = "bus" | "metro" | "auto" | "other";
+
+const MODE_META: Record<ModeKey, { icon: React.ElementType; text: string }> = {
+    bus: { icon: Bus, text: "text-bus" },
+    metro: { icon: Train, text: "text-metro" },
+    auto: { icon: Car, text: "text-auto" },
+    other: { icon: Navigation, text: "text-muted" },
 };
 
+function modeKey(mode: string): ModeKey {
+    const m = mode.toLowerCase();
+    if (/metro|subway|rail|train/.test(m)) return "metro";
+    if (/bus/.test(m)) return "bus";
+    if (/auto|cab|taxi|car|driv/.test(m)) return "auto";
+    return "other";
+}
+
 function getMeta(mode: string) {
+    return { ...MODE_META[modeKey(mode)], label: clean(mode) || mode };
+}
+
+function ModeLabel({ mode, className = "" }: { mode: string; className?: string }) {
+    const meta = getMeta(mode);
+    const Icon = meta.icon;
     return (
-        MODE_META[mode] ?? {
-            icon: <Navigation className="w-4 h-4" />,
-            color: "text-gray-600 dark:text-gray-400",
-            bg: "bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-700",
-            activeBg: "bg-gray-700 text-white border-gray-700",
-            label: mode,
-        }
+        <span className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${meta.text} ${className}`}>
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {meta.label}
+        </span>
     );
 }
 
+const EXAMPLES = [
+    "Shivajinagar to Hinjewadi",
+    "Koregaon Park to Pune Airport",
+    "Swargate to Pune Station by bus",
+];
+
 // ─── Route card ─────────────────────────────────────────────────────────────────
 
-function RouteCard({ route, index, activeMode }: { route: Route; index: number; activeMode: string }) {
+function RouteCard({ route, index, activeMode, fare }: { route: Route; index: number; activeMode: string; fare?: FareOption }) {
     const navigate = useNavigate();
 
     // Build adapted route state for RouteDetails page
@@ -101,7 +95,7 @@ function RouteCard({ route, index, activeMode }: { route: Route; index: number; 
             type: index === 0 ? "fastest" : index === 1 ? "cheapest" : "safest",
             duration: route.total_duration,
             distance: route.total_distance,
-            price: 0,
+            price: fare?.estimated_fare_inr ?? 0,
             calories: 0,
             co2: 0,
             safetyScore: 90,
@@ -121,116 +115,58 @@ function RouteCard({ route, index, activeMode }: { route: Route; index: number; 
         });
     };
 
-    // Count distinct modes
-    const modes = [...new Set(route.steps.map((s) => s.travel_mode))];
+    const legs = legsFromSteps(route.steps);
 
     return (
-        <Card
-            className="overflow-hidden border-2 border-transparent hover:border-[#635BFF] hover:shadow-lg hover:shadow-[#635BFF]/10 cursor-pointer transition-all duration-300 bg-white/80 backdrop-blur-sm dark:bg-card"
+        <button
+            type="button"
             onClick={handleClick}
+            className="group block w-full rounded-[var(--radius-sm)] border border-line bg-raised p-4 text-left transition-colors hover:border-faint"
         >
-            <CardContent className="p-0">
-                {/* Header Section */}
-                <div className="p-4 md:p-5">
-                    <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2 items-center">
-                            {index === 0 && (
-                                <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200">
-                                    ⚡ Fastest
-                                </Badge>
-                            )}
-                            {index === 1 && (
-                                <Badge className="bg-[#635BFF]/10 text-[#635BFF] hover:bg-[#635BFF]/20 border-[#635BFF]/30">
-                                    💰 Cheapest
-                                </Badge>
-                            )}
-                            {index >= 2 && (
-                                <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200">
-                                    🛡️ Recommended
-                                </Badge>
-                            )}
-                            <span className="text-xs text-gray-400 font-medium">
-                                via {activeMode}
-                            </span>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-gray-300" />
+            <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <ModeLabel mode={activeMode} />
+                        <span className="text-[13px] text-muted">Option {index + 1}</span>
                     </div>
-
-                    {/* Origin → Destination */}
-                    <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mb-4 truncate">
-                        <MapPin className="w-3 h-3 shrink-0 text-blue-400" />
-                        <span className="truncate">{route.origin}</span>
-                        <ArrowRight className="w-3 h-3 mx-0.5 shrink-0" />
-                        <MapPin className="w-3 h-3 shrink-0 text-[#635BFF]" />
-                        <span className="truncate">{route.destination}</span>
-                    </div>
-
-                    {/* KPI Grid – matches Dashboard style */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {/* Duration */}
-                        <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl border border-gray-100 dark:border-white/5">
-                            <div className="flex items-center gap-2 mb-1 text-gray-500 dark:text-gray-400">
-                                <Clock className="w-3.5 h-3.5" />
-                                <span className="text-xs font-medium">Time</span>
-                            </div>
-                            <p className="font-bold text-gray-900 dark:text-white text-sm">{route.total_duration}</p>
-                            <p className="text-[10px] text-gray-400">{route.total_distance}</p>
-                        </div>
-
-                        {/* Steps */}
-                        <div className="p-3 bg-[#635BFF]/5 dark:bg-[#635BFF]/10 rounded-xl border border-[#635BFF]/10 dark:border-[#635BFF]/20">
-                            <div className="flex items-center gap-2 mb-1 text-[#635BFF] dark:text-[#635BFF]">
-                                <List className="w-3.5 h-3.5" />
-                                <span className="text-xs font-medium">Steps</span>
-                            </div>
-                            <p className="font-bold text-[#111439] dark:text-white text-sm">{route.steps.length}</p>
-                            <p className="text-[10px] text-[#635BFF]/80 dark:text-[#635BFF]/60">segments</p>
-                        </div>
-
-                        {/* Modes */}
-                        <div className="p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl border border-blue-100 dark:border-blue-500/20">
-                            <div className="flex items-center gap-2 mb-1 text-blue-600 dark:text-blue-400">
-                                <Navigation className="w-3.5 h-3.5" />
-                                <span className="text-xs font-medium">Modes</span>
-                            </div>
-                            <p className="font-bold text-blue-900 dark:text-blue-100 text-sm">{modes.length}</p>
-                            <p className="text-[10px] text-blue-700/60 dark:text-blue-300/60">transport types</p>
-                        </div>
-
-                        {/* Route */}
-                        <div className="p-3 bg-green-50 dark:bg-green-500/10 rounded-xl border border-green-100 dark:border-green-500/20">
-                            <div className="flex items-center gap-2 mb-1 text-green-600 dark:text-green-400">
-                                <Ruler className="w-3.5 h-3.5" />
-                                <span className="text-xs font-medium">Route</span>
-                            </div>
-                            <p className="font-bold text-green-900 dark:text-green-100 text-sm">#{route.route_number}</p>
-                            <p className="text-[10px] text-green-700/60 dark:text-green-300/60">tap for details</p>
-                        </div>
-                    </div>
+                    <p className="mt-1 text-[24px] font-semibold leading-tight tabular text-ink">{route.total_duration}</p>
+                    <p className="mt-0.5 text-[13px] tabular text-muted">
+                        {route.total_distance}
+                        {" · "}
+                        {fare ? `about ₹${fare.estimated_fare_inr}` : "fare not available"}
+                        {" · "}
+                        {route.steps.length} {route.steps.length === 1 ? "step" : "steps"}
+                    </p>
                 </div>
-            </CardContent>
-        </Card>
+                <span className="mt-1 flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent">
+                    Details
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+            </div>
+            {legs.length > 0 && <TripStrip legs={legs} className="mt-4" />}
+        </button>
     );
 }
 
 // ─── Transit Mode Panel ─────────────────────────────────────────────────────────
 
-function TransitPanel({ option }: { option: TransitOption }) {
+function TransitPanel({ option, fares }: { option: TransitOption; fares: Root["fares"] }) {
     if (!option.available) {
         return (
-            <div className="flex flex-col items-center justify-center py-16 text-center opacity-50">
-                <AlertCircle className="w-10 h-10 mb-3 text-gray-300" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                    No {option.mode} routes available for this journey.
-                </p>
-            </div>
+            <p className="rounded-[var(--radius-sm)] border border-line bg-raised p-4 text-[15px] text-muted">
+                No {clean(option.mode).toLowerCase()} routes are available for this trip. Try another mode.
+            </p>
         );
     }
 
+    const fareFor = (r: Route) =>
+        // Compare cleaned labels: in heavy rain the route agent adds an emoji to "Metro / Subway"
+        fares.ranked_by_cost.find((f) => clean(f.mode) === clean(option.mode) && f.route_number === r.route_number);
+
     return (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-3">
             {option.routes.map((route, i) => (
-                <RouteCard key={route.route_number} route={route} index={i} activeMode={option.mode} />
+                <RouteCard key={route.route_number} route={route} index={i} activeMode={option.mode} fare={fareFor(route)} />
             ))}
         </div>
     );
@@ -240,173 +176,32 @@ function TransitPanel({ option }: { option: TransitOption }) {
 
 function FareRow({ fare, rank }: { fare: FareOption; rank?: number }) {
     return (
-        <div className="flex items-center gap-3 py-2.5 border-b border-gray-100 dark:border-white/5 last:border-0">
+        <li className="flex items-center gap-3 border-b border-rule py-3 last:border-0">
             {rank !== undefined && (
-                <span className="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-[10px] font-bold text-gray-500 shrink-0">
-                    {rank}
-                </span>
+                <span className="w-5 shrink-0 text-[13px] tabular text-muted">{rank}</span>
             )}
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
-                    {fare.mode}
+            <div className="min-w-0 flex-1">
+                <p className="truncate">
+                    <ModeLabel mode={fare.mode} />
                     {fare.actual_fare && (
-                        <span className="ml-2 text-[10px] font-normal text-gray-400">
-                            ({fare.actual_fare})
-                        </span>
+                        <span className="ml-2 text-[13px] text-muted">{clean(fare.actual_fare)}</span>
                     )}
                 </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <p className="text-[13px] tabular text-muted">
                     Route {fare.route_number} · {fare.distance_km} km · {fare.duration_minutes} min
                 </p>
             </div>
-            <div className="text-right shrink-0">
-                <p className="text-sm font-bold text-[#111439] dark:text-white flex items-center gap-0.5 justify-end">
-                    <IndianRupee className="w-3 h-3" />
-                    {fare.estimated_fare_inr}
-                </p>
-                <p className="text-[10px] text-gray-400">{fare.fare_source}</p>
+            <div className="shrink-0 text-right">
+                <p className="text-[15px] font-semibold tabular text-ink">₹{fare.estimated_fare_inr}</p>
+                {fare.fare_source && <p className="text-[13px] text-muted">{clean(fare.fare_source)}</p>}
             </div>
-        </div>
+        </li>
     );
 }
 
-// ─── Highlight Fare Card ────────────────────────────────────────────────────────
+// ─── Fare summary (cheapest / fastest / best value) ─────────────────────────────
 
-function HighlightFareCard({
-    fare,
-    label,
-    icon,
-    accent,
-}: {
-    fare: FareOption;
-    label: string;
-    icon: React.ReactElement;
-    accent: string;
-}) {
-    return (
-        <div className={`rounded-xl border p-3 flex flex-col gap-1.5 ${accent}`}>
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider opacity-70">
-                {icon}
-                {label}
-            </div>
-            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{fare.mode}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-                {fare.distance_km} km · {fare.duration_minutes} min
-            </p>
-            <p className="text-lg font-extrabold text-[#111439] dark:text-white flex items-center gap-0.5 mt-auto">
-                <IndianRupee className="w-4 h-4" />
-                {fare.estimated_fare_inr}
-            </p>
-        </div>
-    );
-}
-
-// ─── Fares Panel ────────────────────────────────────────────────────────────────
-
-function FaresPanel({ fares }: { fares: Root["fares"] }) {
-    const [fareView, setFareView] = useState<"cost" | "speed">("cost");
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="bg-white dark:bg-card rounded-2xl border border-gray-100 dark:border-white/5 shadow-sm overflow-hidden"
-        >
-            {/* Header */}
-            <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3 border-b border-gray-100 dark:border-white/5">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                        <IndianRupee className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-bold text-gray-900 dark:text-white">Fare Comparison</p>
-                        <p className="text-[10px] text-gray-400 flex items-center gap-1">
-                            <MapPin className="w-2.5 h-2.5" />
-                            {fares.origin}
-                            <ArrowRight className="w-2.5 h-2.5" />
-                            {fares.destination}
-                        </p>
-                    </div>
-                </div>
-                {/* Toggle */}
-                <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-white/10 text-xs font-semibold">
-                    <button
-                        onClick={() => setFareView("cost")}
-                        className={`px-3 py-1.5 transition-colors ${fareView === "cost"
-                            ? "bg-[#111439] text-white"
-                            : "text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"
-                            }`}
-                    >
-                        <TrendingDown className="w-3 h-3 inline mr-1" />
-                        By Cost
-                    </button>
-                    <button
-                        onClick={() => setFareView("speed")}
-                        className={`px-3 py-1.5 transition-colors ${fareView === "speed"
-                            ? "bg-[#111439] text-white"
-                            : "text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"
-                            }`}
-                    >
-                        <Zap className="w-3 h-3 inline mr-1" />
-                        By Speed
-                    </button>
-                </div>
-            </div>
-
-            {/* Highlights: cheapest / fastest / best value */}
-            <div className="px-5 py-4 grid grid-cols-3 gap-3">
-                <HighlightFareCard
-                    fare={fares.cheapest}
-                    label="Cheapest"
-                    icon={<TrendingDown className="w-3 h-3" />}
-                    accent="bg-[#635BFF]/5 dark:bg-[#635BFF]/10 border-[#635BFF]/20 dark:border-[#635BFF]/30 text-[#635BFF] dark:text-indigo-400"
-                />
-                <HighlightFareCard
-                    fare={fares.fastest}
-                    label="Fastest"
-                    icon={<Zap className="w-3 h-3" />}
-                    accent="bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-900/30 text-blue-700 dark:text-blue-400"
-                />
-                <HighlightFareCard
-                    fare={fares.best_value}
-                    label="Best Value"
-                    icon={<Star className="w-3 h-3" />}
-                    accent="bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-900/30 text-amber-700 dark:text-amber-400"
-                />
-            </div>
-
-            {/* Ranked list */}
-            <div className="px-5 pb-5">
-                <div className="flex items-center gap-2 mb-2">
-                    <BarChart3 className="w-3.5 h-3.5 text-gray-400" />
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                        {fareView === "cost" ? "All options by cost" : "All options by speed"}
-                    </p>
-                </div>
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={fareView}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.15 }}
-                    >
-                        {(fareView === "cost" ? fares.ranked_by_cost : fares.ranked_by_speed).map(
-                            (fare, i) => (
-                                <FareRow key={`${fare.mode}-${fare.route_number}-${i}`} fare={fare} rank={i + 1} />
-                            )
-                        )}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-        </motion.div>
-    );
-}
-
-// ─── AI Top Picks ────────────────────────────────────────────────────────────────
-
-function AiTopPicks({ fares, routes }: { fares: Root["fares"]; routes: Root["routes"] }) {
+function FareSummary({ fares, routes }: { fares: Root["fares"]; routes: Root["routes"] }) {
     const navigate = useNavigate();
 
     // Build a lookup: mode → route_number → Route object
@@ -414,13 +209,14 @@ function AiTopPicks({ fares, routes }: { fares: Root["fares"]; routes: Root["rou
     routes.transit_options.forEach((opt) => {
         if (!opt.available) return;
         opt.routes.forEach((r) => {
-            if (!routeLookup[opt.mode]) routeLookup[opt.mode] = {};
-            routeLookup[opt.mode][r.route_number] = r;
+            const key = clean(opt.mode);
+            if (!routeLookup[key]) routeLookup[key] = {};
+            routeLookup[key][r.route_number] = r;
         });
     });
 
     const buildAdaptedRoute = (fare: Root["fares"]["best_value"], label: "fastest" | "cheapest" | "safest") => {
-        const rawRoute = routeLookup[fare.mode]?.[fare.route_number];
+        const rawRoute = routeLookup[clean(fare.mode)]?.[fare.route_number];
         const adaptedSteps = rawRoute
             ? rawRoute.steps.map((s) => {
                 let type = "walk";
@@ -459,98 +255,78 @@ function AiTopPicks({ fares, routes }: { fares: Root["fares"]; routes: Root["rou
         });
     };
 
-    // Pick best_value + fastest (skip if same mode+route)
-    const picks: Array<{ fare: Root["fares"]["best_value"]; label: "fastest" | "cheapest" | "safest"; accent: string; badge: string; emoji: string }> = [
-        {
-            fare: fares.best_value,
-            label: "safest",
-            accent: "from-indigo-500/15 via-purple-500/10 to-transparent border-indigo-200 dark:border-indigo-700/50",
-            badge: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300",
-            emoji: "🤖",
-        },
+    const picks: Array<{ fare: FareOption; title: string; label: "fastest" | "cheapest" | "safest" }> = [
+        { fare: fares.cheapest, title: "Cheapest", label: "cheapest" },
+        { fare: fares.fastest, title: "Fastest", label: "fastest" },
+        { fare: fares.best_value, title: "Best value", label: "safest" },
     ];
 
-    // Add fastest only if it's a different route from best_value
-    if (
-        fares.fastest.mode !== fares.best_value.mode ||
-        fares.fastest.route_number !== fares.best_value.route_number
-    ) {
-        picks.push({
-            fare: fares.fastest,
-            label: "fastest",
-            accent: "from-blue-500/15 via-cyan-500/10 to-transparent border-blue-200 dark:border-blue-700/50",
-            badge: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
-            emoji: "⚡",
-        });
-    }
-
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.07 }}
-            className="space-y-3"
-        >
-            {/* Section header */}
-            <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-indigo-500/20">
-                    <Bot className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">AI Recommended</p>
-                    <p className="text-[10px] text-gray-400">SafarLink AI's top {picks.length === 1 ? "pick" : "picks"} for your journey</p>
-                </div>
-            </div>
-
-            <div className={`grid gap-3 ${picks.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                {picks.map(({ fare, label, accent, badge, emoji }) => (
+        <section aria-labelledby="fare-summary-title">
+            <h2 id="fare-summary-title" className="sr-only">Fare summary</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {picks.map(({ fare, title, label }) => (
                     <button
-                        key={`${fare.mode}-${fare.route_number}`}
+                        key={title}
+                        type="button"
                         onClick={() => handleNavigate(fare, label)}
-                        className={`text-left bg-gradient-to-br ${accent} border rounded-2xl p-4 hover:shadow-lg transition-all duration-300 group relative overflow-hidden`}
+                        className="flex flex-col rounded-[var(--radius)] bg-panel p-5 text-left transition-colors hover:bg-control"
                     >
-                        {/* Glow pill */}
-                        <div className="absolute top-3 right-3">
-                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${badge}`}>
-                                {emoji} {label === "safest" ? "Best Value" : "Fastest"}
+                        <span className="text-[15px] font-semibold text-ink">{title}</span>
+                        <ModeLabel mode={fare.mode} className="mt-1" />
+                        <span className="mt-4 flex items-baseline gap-4">
+                            <span className="text-[28px] font-semibold leading-none tabular text-ink">₹{fare.estimated_fare_inr}</span>
+                            <span className="text-[20px] font-semibold leading-none tabular text-ink">
+                                {fare.duration_minutes}
+                                <span className="ml-1 text-[13px] font-normal text-muted">min</span>
                             </span>
-                        </div>
-
-                        {/* Mode + route */}
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5 font-medium uppercase tracking-widest">
-                            {fare.mode} · Route {fare.route_number}
-                        </p>
-                        <p className="text-base font-bold text-gray-900 dark:text-white mb-3 pr-24 leading-snug">
-                            {fare.origin}
-                            <span className="text-gray-400 font-normal"> → </span>
-                            {fare.destination}
-                        </p>
-
-                        {/* KPI row */}
-                        <div className="flex flex-wrap gap-3 text-xs">
-                            <div className="flex items-center gap-1 text-gray-700 dark:text-gray-300">
-                                <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                <span className="font-semibold">{fare.duration_minutes} min</span>
-                            </div>
-                            <div className="flex items-center gap-1 text-gray-700 dark:text-gray-300">
-                                <Ruler className="w-3.5 h-3.5 text-gray-400" />
-                                <span className="font-semibold">{fare.distance_km} km</span>
-                            </div>
-                            <div className="flex items-center gap-1 text-[#111439] dark:text-[#00D4FF]">
-                                <IndianRupee className="w-3.5 h-3.5" />
-                                <span className="font-bold text-sm">{fare.estimated_fare_inr}</span>
-                            </div>
-                        </div>
-
-                        {/* Tap hint */}
-                        <div className="mt-3 flex items-center gap-1 text-[10px] font-semibold text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
-                            <ChevronRight className="w-3 h-3" />
-                            Tap to view full journey &amp; start
-                        </div>
+                        </span>
+                        <span className="mt-2 text-[13px] tabular text-muted">
+                            {fare.distance_km} km · route {fare.route_number}
+                        </span>
                     </button>
                 ))}
             </div>
-        </motion.div>
+        </section>
+    );
+}
+
+// ─── Fares Panel ────────────────────────────────────────────────────────────────
+
+function FaresPanel({ fares }: { fares: Root["fares"] }) {
+    const [fareView, setFareView] = useState<"cost" | "speed">("cost");
+    const list = fareView === "cost" ? fares.ranked_by_cost : fares.ranked_by_speed;
+
+    return (
+        <section aria-labelledby="all-fares-title" className="rounded-[var(--radius)] bg-panel p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="all-fares-title" className="text-[18px] font-semibold text-ink">All fares</h2>
+                    <p className="text-[13px] text-muted">
+                        {clean(fares.origin)} → {clean(fares.destination)}
+                    </p>
+                </div>
+                <div role="group" aria-label="Sort fares" className="flex rounded-[var(--radius-sm)] bg-control p-0.5 text-[13px] font-medium">
+                    {(["cost", "speed"] as const).map((v) => (
+                        <button
+                            key={v}
+                            type="button"
+                            aria-pressed={fareView === v}
+                            onClick={() => setFareView(v)}
+                            className={`h-8 rounded-[6px] px-3 transition-colors ${fareView === v ? "bg-raised text-ink" : "text-muted hover:text-ink"}`}
+                        >
+                            {v === "cost" ? "By cost" : "By speed"}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <ul className="mt-3">
+                {list.map((fare, i) => (
+                    <FareRow key={`${fare.mode}-${fare.route_number}-${i}`} fare={fare} rank={i + 1} />
+                ))}
+            </ul>
+        </section>
     );
 }
 
@@ -566,34 +342,18 @@ function BuddyPanel({ buddy }: { buddy: Root["buddy"] }) {
                 : "Here is the information you requested.");
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/30 rounded-2xl p-5 flex gap-4"
-        >
-            <div className="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-800/50 flex items-center justify-center shrink-0">
-                <MessageSquare className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1.5">
-                    <p className="text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider">
-                        SafarLink AI · {buddy.type}
-                    </p>
-                </div>
-                <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-wrap">
-                    {displayText}
-                </p>
-            </div>
-        </motion.div>
+        <section aria-label="Assistant's answer" className="rounded-[var(--radius)] bg-panel p-5">
+            <p className="text-[13px] text-muted">Route assistant</p>
+            <Markdown className="mt-1 text-[15px] leading-relaxed text-ink">{clean(displayText)}</Markdown>
+        </section>
     );
 }
 
 // ─── Main Page ──────────────────────────────────────────────────────────────────
 
 export default function AiRoutePlanner() {
-    const [isWomenOnly, setIsWomenOnly] = useState(false);
-    const [isDriverMode, setIsDriverMode] = useState(false);
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
 
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(false);
@@ -619,31 +379,22 @@ export default function AiRoutePlanner() {
             setActiveTab(firstAvail >= 0 ? firstAvail : 0);
         } catch {
             setError(
-                "Could not connect to the AI route planner. Make sure the chatbot backend is running on port 8000."
+                "We couldn't reach the route planner. Check that the AI service is running on port 8000, then try again."
             );
         } finally {
             setLoading(false);
         }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter") handleSearch();
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        handleSearch();
     };
 
+    const activeOption = result?.routes.transit_options[activeTab];
+
     return (
-        <div
-            className={`relative min-h-screen font-sans transition-colors duration-500 flex flex-col overflow-x-hidden ${isWomenOnly
-                ? "bg-pink-50 dark:bg-[#831843]"
-                : "bg-[#F8F8F9] dark:bg-background"
-                }`}
-        >
-            {/* Stripe Gradient Blobs */}
-            {!isWomenOnly && (
-                <>
-                    <div className="absolute top-[-5%] right-[-5%] w-[400px] h-[400px] bg-[#635BFF] rounded-full blur-[140px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-                    <div className="absolute top-[40%] left-[-10%] w-[300px] h-[300px] bg-[#00D4FF] rounded-full blur-[120px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-                </>
-            )}
+        <div className="min-h-screen">
             <Navbar
                 isWomenOnly={isWomenOnly}
                 setIsWomenOnly={setIsWomenOnly}
@@ -651,190 +402,153 @@ export default function AiRoutePlanner() {
                 setIsDriverMode={setIsDriverMode}
             />
 
-            <main className="flex-grow p-4 md:p-8 max-w-4xl mx-auto w-full space-y-6 z-10 relative mt-4">
-                {/* Monsoon Weather Alert Banner */}
-                {weather.is_raining && <WeatherBanner weather={weather} />}
+            <Screen>
+                <PageHeader
+                    title="Route assistant"
+                    subtitle="Describe your trip in your own words to compare bus, metro and auto routes with fares."
+                />
 
-                {/* Page Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-2"
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm flex-shrink-0 border border-indigo-100 dark:border-indigo-900/30">
-                            <img src="/logo.jpeg" alt="SafarLink Logo" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-[#111439] dark:text-white">
-                                AI Route Planner
-                            </h1>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                Ask in plain English — get real multi-modal routes instantly.
-                            </p>
-                        </div>
+                {/* Monsoon weather advisory */}
+                {weather.is_raining && (
+                    <div className="mt-6">
+                        <WeatherBanner weather={weather} compact />
                     </div>
-                </motion.div>
+                )}
 
-                {/* Query Input */}
-                <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.08 }}
-                    className="bg-white/80 backdrop-blur-md dark:bg-card rounded-2xl border border-gray-100 dark:border-white/5 shadow-sm p-4 flex gap-3"
-                >
-                    <div className="flex-1 flex items-center gap-3 bg-gray-50/50 dark:bg-black/20 rounded-xl px-4 py-2.5 border border-gray-200 dark:border-white/10 focus-within:border-[#635BFF] transition-colors">
-                        <Search className="w-5 h-5 text-gray-400 shrink-0" />
-                        <input
+                {/* Query */}
+                <form onSubmit={handleSubmit} className="mt-6 rounded-[var(--radius)] bg-panel p-5">
+                    <Label htmlFor="route-query" className="text-[15px]">Where are you going?</Label>
+                    <div className="mt-2.5 flex flex-col gap-3 sm:flex-row">
+                        <Input
+                            id="route-query"
+                            name="route-query"
                             type="text"
+                            autoComplete="off"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder='e.g. "from Koregaon Park to Pune Airport"'
-                            className="flex-1 bg-transparent outline-none text-base text-gray-900 dark:text-white placeholder-gray-400"
+                            placeholder="Shivajinagar to Hinjewadi…"
+                            className="sm:flex-1"
                         />
+                        <Button type="submit" size="lg" disabled={loading || !query.trim()} className="h-11">
+                            {loading && <Loader2 className="animate-spin" strokeWidth={1.75} aria-hidden="true" />}
+                            {loading ? "Finding routes…" : "Find routes"}
+                        </Button>
                     </div>
-                    <motion.button
-                        whileHover={{ scale: 1.04 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={handleSearch}
-                        disabled={loading || !query.trim()}
-                        className="px-6 py-2.5 rounded-xl bg-[#111439] hover:bg-[#1a1f5c] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-[#111439]/20 transition-all flex items-center gap-2"
-                    >
-                        {loading ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                            <Bot className="w-4 h-4" />
-                        )}
-                        {loading ? "Planning…" : "Plan My Route"}
-                    </motion.button>
-                </motion.div>
+                </form>
 
-                {/* Error */}
-                {error && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="flex items-start gap-3 p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-900/40 text-red-700 dark:text-red-400"
-                    >
-                        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-                        <p className="text-sm">{error}</p>
-                    </motion.div>
-                )}
+                <p aria-live="polite" className="sr-only">
+                    {loading
+                        ? "Finding routes…"
+                        : result
+                            ? `Routes found from ${clean(result.routes.origin)} to ${clean(result.routes.destination)}.`
+                            : ""}
+                </p>
 
-                {/* Loading Skeleton */}
-                {loading && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="space-y-4"
-                    >
-                        {[1, 2, 3].map((i) => (
-                            <div
-                                key={i}
-                                className="h-24 rounded-2xl bg-white dark:bg-card border border-gray-100 dark:border-white/5 animate-pulse"
-                            />
-                        ))}
-                    </motion.div>
-                )}
-
-                {/* Results */}
-                {result && !loading && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="space-y-6"
-                    >
-                        {/* ── Buddy AI Answer ── */}
-                        <BuddyPanel buddy={result.buddy} />
-
-                        {/* ── AI Top Picks ── */}
-                        <AiTopPicks fares={result.fares} routes={result.routes} />
-
-                        {/* ── Fare Comparison ── */}
-                        <FaresPanel fares={result.fares} />
-
-                        {/* ── Routes ── */}
-                        <div className="space-y-4">
-                            {/* Journey summary */}
-                            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 font-medium">
-                                <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
-                                <span className="truncate">{result.routes.origin}</span>
-                                <ArrowRight className="w-4 h-4 shrink-0" />
-                                <MapPin className="w-4 h-4 text-[#635BFF] shrink-0" />
-                                <span className="truncate">{result.routes.destination}</span>
-                            </div>
-
-                            {/* Mode Tabs */}
-                            <div className="flex gap-2 flex-wrap">
-                                {result.routes.transit_options.map((opt, idx) => {
-                                    const meta = getMeta(opt.mode);
-                                    const isActive = idx === activeTab;
-                                    return (
-                                        <button
-                                            key={opt.mode}
-                                            onClick={() => opt.available && setActiveTab(idx)}
-                                            disabled={!opt.available}
-                                            className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-sm font-semibold transition-all ${!opt.available
-                                                ? "opacity-35 cursor-not-allowed bg-gray-50 dark:bg-white/5 text-gray-400 dark:text-gray-600 border-gray-200 dark:border-white/5"
-                                                : isActive
-                                                    ? meta.activeBg
-                                                    : `${meta.bg} ${meta.color} hover:opacity-80`
-                                                }`}
-                                        >
-                                            {meta.icon}
-                                            {opt.mode}
-                                            {opt.available && (
-                                                <span
-                                                    className={`ml-1 text-[10px] font-bold ${isActive ? "opacity-80" : "opacity-60"
-                                                        }`}
-                                                >
-                                                    {opt.routes.length}
-                                                </span>
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Routes for active tab */}
-                            <AnimatePresence mode="wait">
-                                <motion.div
-                                    key={activeTab}
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    transition={{ duration: 0.18 }}
-                                >
-                                    <TransitPanel option={result.routes.transit_options[activeTab]} />
-                                </motion.div>
-                            </AnimatePresence>
+                <div className="mt-8">
+                    {/* Error */}
+                    {error && (
+                        <div role="alert" className="flex flex-col gap-3 rounded-[var(--radius)] bg-danger-soft p-5 text-danger sm:flex-row sm:items-center sm:justify-between">
+                            <p className="flex items-start gap-2.5 text-[15px]">
+                                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                {error}
+                            </p>
+                            <Button type="button" variant="secondary" onClick={handleSearch} disabled={!query.trim()}>
+                                Try again
+                            </Button>
                         </div>
-                    </motion.div>
-                )}
+                    )}
 
-                {/* Empty state */}
-                {!result && !loading && !error && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                        className="flex flex-col items-center justify-center py-20 text-center opacity-50 space-y-3"
-                    >
-                        <Bot className="w-14 h-14 text-gray-300" />
-                        <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xs">
-                            Type a travel query above and hit <strong>Plan My Route</strong> to
-                            get AI-powered multi-modal routes.
-                        </p>
-                    </motion.div>
-                )}
-            </main>
+                    {/* Loading */}
+                    {loading && (
+                        <div>
+                            <p className="flex items-center gap-2 text-[15px] text-muted" aria-hidden="true">
+                                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                                Finding routes…
+                            </p>
+                            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-hidden="true">
+                                {[0, 1, 2].map((i) => (
+                                    <div key={i} className="h-36 rounded-[var(--radius)] bg-control" />
+                                ))}
+                            </div>
+                            <div className="mt-4 h-40 rounded-[var(--radius)] bg-control" aria-hidden="true" />
+                        </div>
+                    )}
 
-            {/* Background gradients */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full blur-[120px] bg-indigo-500/5 dark:bg-indigo-500/10" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full blur-[120px] bg-[#00D4FF]/5 dark:bg-[#00D4FF]/10" />
-            </div>
+                    {/* Results */}
+                    {result && !loading && (
+                        <div className="flex flex-col gap-8">
+                            <BuddyPanel buddy={result.buddy} />
+
+                            <FareSummary fares={result.fares} routes={result.routes} />
+
+                            {/* Routes by mode */}
+                            <section aria-labelledby="routes-title" className="rounded-[var(--radius)] bg-panel p-5">
+                                <h2 id="routes-title" className="text-[18px] font-semibold text-ink">Routes by mode</h2>
+                                <p className="text-[13px] text-muted">
+                                    {clean(result.routes.origin)} → {clean(result.routes.destination)}
+                                </p>
+
+                                <div role="tablist" aria-label="Travel mode" className="mt-4 flex flex-wrap gap-2">
+                                    {result.routes.transit_options.map((opt, idx) => {
+                                        const meta = getMeta(opt.mode);
+                                        const Icon = meta.icon;
+                                        const isActive = idx === activeTab;
+                                        return (
+                                            <button
+                                                key={opt.mode}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={isActive}
+                                                onClick={() => opt.available && setActiveTab(idx)}
+                                                disabled={!opt.available}
+                                                className={`flex h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3.5 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isActive
+                                                    ? "bg-accent-soft text-ink"
+                                                    : "bg-raised text-ink hover:bg-control"
+                                                    }`}
+                                            >
+                                                <Icon className={`h-4 w-4 ${meta.text}`} strokeWidth={1.75} aria-hidden="true" />
+                                                {meta.label}
+                                                <span className="text-[13px] tabular text-muted">
+                                                    {opt.available ? opt.routes.length : "none"}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <div role="tabpanel" className="mt-4">
+                                    {activeOption && <TransitPanel option={activeOption} fares={result.fares} />}
+                                </div>
+                            </section>
+
+                            <FaresPanel fares={result.fares} />
+                        </div>
+                    )}
+
+                    {/* Empty state */}
+                    {!result && !loading && !error && (
+                        <div className="rounded-[var(--radius)] border border-line p-5">
+                            <h2 className="text-[15px] font-semibold text-ink">Type a start and an end point</h2>
+                            <p className="mt-1 max-w-[60ch] text-[15px] text-muted">
+                                Name two places in Pune, like a neighbourhood, landmark or station. You'll see the
+                                cheapest, fastest and best-value options, then every bus, metro and auto route with its fare.
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {EXAMPLES.map((ex) => (
+                                    <button
+                                        key={ex}
+                                        type="button"
+                                        onClick={() => setQuery(ex)}
+                                        className="h-9 rounded-[var(--radius-sm)] bg-control px-3 text-[13px] text-ink transition-colors hover:bg-control-hover"
+                                    >
+                                        {ex}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </Screen>
         </div>
     );
 }

@@ -1,99 +1,49 @@
-import { useNavigate } from "react-router-dom";
-import { Car, Map, ShieldCheck, Users, Bot } from "lucide-react";
-import { motion } from "framer-motion";
-import imgPooling from "../assets/pooling.jpeg";
-import imgDrive from "../assets/drive.png";
-import imgLiveTrack from "../assets/liveTrack.jpeg";
-import imgSafety from "../assets/safety.png";
-import imgBot from "../assets/bot.png";
-import imgAuto from "../assets/auto.png";
+import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, CarTaxiFront, Map, MessageSquareText, Sparkles, Users, type LucideIcon } from "lucide-react";
+
+/** Quick actions on the dashboard: one tile per service, coloured by the mode it leads to. */
+const SERVICES: { title: string; desc: string; path: string; icon: LucideIcon; tone: string }[] = [
+    { title: "Route assistant", desc: "Describe a trip in plain words.", path: "/ai-route", icon: Sparkles, tone: "text-accent" },
+    { title: "Shared autos", desc: "Fixed routes, fixed fares.", path: "/shared-auto", icon: CarTaxiFront, tone: "text-auto" },
+    { title: "Car pools", desc: "Share a ride, split the cost.", path: "/pooling", icon: Users, tone: "text-metro" },
+    { title: "Live tracking", desc: "Follow a ride, reach SOS.", path: "/tracking", icon: Map, tone: "text-bus" },
+    { title: "Rider feedback", desc: "What riders say about routes.", path: "/feedback-wall", icon: MessageSquareText, tone: "text-muted" },
+];
+
+const MotionLink = motion.create(Link);
 
 export default function ServicesGrid() {
-    const navigate = useNavigate();
-
-    const services = [
-        {
-            title: "Ride Pooling",
-            icon: <Users className="w-6 h-6" />,
-            desc: "Share rides & save cost",
-            path: "/pooling",
-            iconColors: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
-            cardHover: "hover:bg-blue-600 hover:border-blue-600 dark:hover:bg-blue-600",
-            hoverImage: imgPooling
-        },
-        {
-            title: "Driver Mode",
-            icon: <Car className="w-6 h-6" />,
-            desc: "Earn by driving",
-            path: "/driver",
-            iconColors: "bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400",
-            cardHover: "hover:bg-green-600 hover:border-green-600 dark:hover:bg-green-600",
-            hoverImage: imgDrive
-        },
-        {
-            title: "Live Tracking",
-            icon: <Map className="w-6 h-6" />,
-            desc: "Track active rides",
-            path: "/tracking",
-            iconColors: "bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400",
-            cardHover: "hover:bg-purple-600 hover:border-purple-600 dark:hover:bg-purple-600",
-            hoverImage: imgLiveTrack
-        },
-        {
-            title: "Safety Center",
-            icon: <ShieldCheck className="w-6 h-6" />,
-            desc: "Emergency tools",
-            path: "/tracking",
-            iconColors: "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400",
-            cardHover: "hover:bg-red-600 hover:border-red-600 dark:hover:bg-red-600",
-            hoverImage: imgSafety
-        },
-        {
-            title: "AI Route Planner",
-            icon: <Bot className="w-6 h-6" />,
-            desc: "Natural-language routes",
-            path: "/ai-route",
-            iconColors: "bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400",
-            cardHover: "hover:bg-indigo-600 hover:border-indigo-600 dark:hover:bg-indigo-600",
-            hoverImage: imgBot
-        },
-        {
-            title: "Shared Auto",
-            icon: <Users className="w-6 h-6" />,
-            desc: "Fixed routes & fares",
-            path: "/shared-auto",
-            iconColors: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400",
-            cardHover: "hover:bg-amber-500 hover:border-amber-500 dark:hover:bg-amber-500",
-            hoverImage: imgAuto
-        }
-    ];
-
+    const reduce = useReducedMotion();
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            {services.map((service, idx) => (
-                <motion.div
-                    key={idx}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => navigate(service.path)}
-                    className={`group relative overflow-hidden p-4 rounded-xl cursor-pointer transition-all duration-300 hover:shadow-md bg-white dark:bg-card dark:border-white/5 ${service.cardHover}`}
-                >
-                    <div className="relative w-12 h-12 mb-3">
-                        <div className={`absolute inset-0 rounded-full flex items-center justify-center transition-all duration-300 ${service.iconColors} group-hover:bg-white/20 group-hover:text-white ${service.hoverImage ? 'group-hover:opacity-0 group-hover:scale-75' : ''}`}>
-                            {service.icon}
-                        </div>
-                        {service.hoverImage && (
-                            <img
-                                src={service.hoverImage}
-                                alt={service.title}
-                                className="absolute inset-0 w-full h-full object-cover rounded-xl opacity-0 scale-75 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 pointer-events-none"
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {SERVICES.map(({ title, desc, path, icon: Icon, tone }, i) => (
+                <li key={title} className={i === SERVICES.length - 1 ? "col-span-2 sm:col-span-1" : undefined}>
+                    <MotionLink
+                        to={path}
+                        whileHover={reduce ? undefined : { y: -3 }}
+                        whileTap={reduce ? undefined : { y: 0, scale: 0.99 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                        className="group relative flex h-full flex-col gap-3 rounded-[var(--radius)] border border-line bg-raised p-4 transition-colors hover:border-faint sm:p-5"
+                        style={{ boxShadow: "var(--shadow-card)" }}
+                    >
+                        <span className="flex items-start justify-between">
+                            <span className={`flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] bg-panel ${tone}`}>
+                                <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
+                            </span>
+                            <ArrowUpRight
+                                className="h-4 w-4 text-faint transition-colors group-hover:text-ink"
+                                strokeWidth={1.9}
+                                aria-hidden="true"
                             />
-                        )}
-                    </div>
-                    <h3 className="relative z-10 font-bold text-[#111439] dark:text-white transition-colors duration-300 group-hover:text-white">{service.title}</h3>
-                    <p className="relative z-10 text-xs text-gray-500 dark:text-gray-400 transition-colors duration-300 group-hover:text-white/80">{service.desc}</p>
-                </motion.div>
+                        </span>
+                        <span className="flex flex-col gap-0.5">
+                            <span className="text-[15px] font-semibold text-ink">{title}</span>
+                            <span className="text-[13px] leading-snug text-muted">{desc}</span>
+                        </span>
+                    </MotionLink>
+                </li>
             ))}
-        </div>
+        </ul>
     );
 }

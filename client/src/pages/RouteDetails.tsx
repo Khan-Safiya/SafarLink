@@ -1,17 +1,92 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Card } from "@/components/ui/card";
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Navigation, Leaf, ShieldCheck, MapPin, Ticket } from "lucide-react";
+import { ArrowLeft, Navigation, Ticket } from "lucide-react";
 import JourneyTimeline from "../components/JourneyTimeline";
 import Navbar from "../components/Navbar";
-import { useState } from "react";
+import PageHeader, { Screen } from "../components/PageHeader";
+import TripStrip, { legsFromSteps, parseMinutes, type Leg, type LegMode } from "../components/TripStrip";
+import type { Step as ChatbotStep } from "../types/chatbotRoute";
+import type { BookingSegment } from "../types/booking";
+
+const TYPE_LABEL: Record<string, string> = {
+    fastest: "Fastest",
+    cheapest: "Cheapest",
+    safest: "Best value",
+    eco: "Lowest emissions",
+};
+
+type TimelineStep = { type: 'walk' | 'metro' | 'bus' | 'auto' | 'bike'; duration: string; description: string; color?: string };
+
+/** Strip legs for routes that did not come from the AI service (Dashboard routes). */
+function legsFromTimelineSteps(steps: TimelineStep[]): Leg[] {
+    const legs: Leg[] = [];
+    for (const s of steps) {
+        const mode: LegMode = s.type === "metro" || s.type === "bus" || s.type === "auto" ? s.type : "walk";
+        const minutes = parseMinutes(s.duration || "");
+        const last = legs[legs.length - 1];
+        if (last && last.mode === mode) last.minutes += minutes;
+        else legs.push({ mode, minutes });
+    }
+    return legs.filter((l) => l.minutes > 0);
+}
+
+/** Booking-friendly mode label (the AI service treats "Metro / Subway" as a metro ticket with a QR code). */
+function bookingMode(raw: string): string {
+    const m = raw.toLowerCase();
+    if (/metro|subway|rail|train|tram/.test(m)) return "Metro / Subway";
+    if (m.includes("bus")) return "Bus";
+    if (/auto|cab|taxi|driv|car/.test(m)) return "Auto";
+    return raw;
+}
+
+/**
+ * Turn the route from either sender into booking segments:
+ * - AI route assistant: route.chatbotRoute.steps (transit_info per transit step, DRIVING = auto)
+ * - Dashboard: route.segments from GET /api/routes ({ mode, duration, cost, description })
+ */
+function buildBookingSegments(route: any, origin: string, destination: string): BookingSegment[] {
+    const raw: ChatbotStep[] | undefined = route?.chatbotRoute?.steps;
+    if (raw?.length) {
+        const segs: BookingSegment[] = raw
+            .filter((s) => s.travel_mode?.toUpperCase() === "TRANSIT" && s.transit_info)
+            .map((s) => ({
+                mode: bookingMode(s.transit_info!.vehicle_type || "bus"),
+                line_name: s.transit_info!.line_name || bookingMode(s.transit_info!.vehicle_type || "bus"),
+                from_stop: s.transit_info!.departure_stop,
+                to_stop: s.transit_info!.arrival_stop,
+                num_stops: s.transit_info!.num_stops ?? 0,
+                fare_inr: 0, // filled in by the booking service
+            }));
+        if (!segs.length && raw.some((s) => s.travel_mode?.toUpperCase() === "DRIVING")) {
+            segs.push({ mode: "Auto", line_name: "Auto / Cab", from_stop: origin, to_stop: destination, num_stops: 0, fare_inr: Number(route.price) || 0 });
+        }
+        return segs;
+    }
+    const dash: any[] = Array.isArray(route?.segments) ? route.segments : [];
+    return dash
+        .filter((s) => s && s.mode && s.mode !== "walking")
+        .map((s) => {
+            const desc: string = s.description || "";
+            // Descriptions look like "Metro (Purple Line): Swargate to Shivajinagar"
+            const stops = /:\s*(.+?)\s+to\s+(.+)$/i.exec(desc);
+            return {
+                mode: bookingMode(s.mode),
+                line_name: desc.split(":")[0] || bookingMode(s.mode),
+                from_stop: stops?.[1] ?? origin,
+                to_stop: stops?.[2] ?? destination,
+                num_stops: 0,
+                fare_inr: Number(s.cost) || 0,
+            };
+        });
+}
 
 export default function RouteDetails() {
     const location = useLocation();
     const navigate = useNavigate();
-    const [isWomenOnly, setIsWomenOnly] = useState(false);
-    const [isDriverMode, setIsDriverMode] = useState(false);
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
 
     // Expecting route state to be passed from Dashboard navigation
     const route = location.state?.route;
@@ -20,134 +95,148 @@ export default function RouteDetails() {
     const originCoords = location.state?.originCoords;
     const destCoords = location.state?.destCoords;
 
+    const navbar = (
+        <Navbar
+            isWomenOnly={isWomenOnly}
+            setIsWomenOnly={setIsWomenOnly}
+            isDriverMode={isDriverMode}
+            setIsDriverMode={setIsDriverMode}
+        />
+    );
+
     if (!route) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-                <p className="text-gray-500 mb-4">No route data provided.</p>
-                <Button onClick={() => navigate('/dashboard')} variant="outline">
-                    Return to Dashboard
-                </Button>
+            <div className="min-h-screen">
+                {navbar}
+                <Screen>
+                    <PageHeader title="No route selected" subtitle="Open this page from a route in your search results to see its steps." />
+                    <div className="mt-6 flex flex-wrap gap-3">
+                        <Button asChild>
+                            <Link to="/dashboard">Plan a trip</Link>
+                        </Button>
+                        <Button asChild variant="secondary">
+                            <Link to="/ai-route">Ask the route assistant</Link>
+                        </Button>
+                    </div>
+                </Screen>
             </div>
         );
     }
 
-    return (
-        <div className={`relative min-h-screen font-sans transition-colors duration-500 flex flex-col overflow-x-hidden ${isWomenOnly ? 'bg-gradient-to-br from-pink-50 to-pink-100 dark:from-[#831843] dark:to-pink-950' : 'bg-gradient-to-br from-white via-[#f0f9ff]/80 to-[#e0f2fe]/80 dark:from-[#0a0a0a] dark:to-[#0f172a]'}`}>
-            <Navbar
-                isWomenOnly={isWomenOnly}
-                setIsWomenOnly={setIsWomenOnly}
-                isDriverMode={isDriverMode}
-                setIsDriverMode={setIsDriverMode}
-            />
+    const rawSteps: ChatbotStep[] | undefined = route.chatbotRoute?.steps;
+    const steps: TimelineStep[] = route.steps || [];
 
-            <main className="flex-grow p-4 md:p-8 max-w-3xl mx-auto w-full space-y-8 z-10 relative mt-4">
-                {/* Top Nav */}
+    // Enrich timeline steps with distance and transit details when the AI-service route is available
+    const timelineSteps = steps.map((s, i) => {
+        const raw = rawSteps && rawSteps.length === steps.length ? rawSteps[i] : undefined;
+        const t = raw?.transit_info;
+        return {
+            ...s,
+            distance: raw?.distance,
+            line: t?.line_name || undefined,
+            from: t?.departure_stop || undefined,
+            to: t?.arrival_stop || undefined,
+            stops: t?.num_stops,
+        };
+    });
+
+    const legs = rawSteps ? legsFromSteps(rawSteps) : legsFromTimelineSteps(steps);
+    const origin = originStr || 'Current location';
+    const destination = destStr || 'Destination';
+    const price = Number(route.price) || 0;
+    const fare = price > 0 ? `₹${price}` : route.chatbotRoute ? "—" : "₹0";
+
+    const figures: Array<{ label: string; value: string }> = [
+        { label: "Travel time", value: route.duration || "—" },
+        { label: "Distance", value: route.distance || "—" },
+        { label: "Fare", value: fare },
+    ];
+    // CO2 and safety are only provided by Dashboard routes; the AI service doesn't return them.
+    if (!route.chatbotRoute) {
+        figures.push({ label: "CO₂", value: route.co2 != null ? `${route.co2} g` : "—" });
+    }
+
+    return (
+        <div className="min-h-screen">
+            {navbar}
+
+            <Screen>
                 <button
+                    type="button"
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#111439] transition-colors dark:text-gray-400 dark:hover:text-white"
+                    className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 -ml-2 text-[15px] text-muted transition-colors hover:bg-control hover:text-ink"
                 >
-                    <ArrowLeft className="w-4 h-4" />
-                    Back to Routing
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    Back to routes
                 </button>
 
-                {/* Header Summary Card */}
-                <Card className="border border-blue-100/60 shadow-xl shadow-blue-900/5 bg-white/90 backdrop-blur-sm dark:bg-card overflow-hidden">
-                    <div className={`p-6 bg-gradient-to-br ${route.type === 'fastest' ? 'from-blue-500/10 to-transparent' :
-                        route.type === 'cheapest' ? 'from-[#635BFF]/10 to-transparent' :
-                            'from-amber-500/10 to-transparent'
-                        }`}>
-                        <div className="flex justify-between items-start mb-6">
-                            <div>
-                                <h1 className="text-2xl font-bold text-[#111439] dark:text-white mb-2">
-                                    Journey Plan
-                                </h1>
-                                <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                                    <MapPin className="w-4 h-4 text-[#635BFF]" /> {originStr || 'Current Location'}
-                                    <ArrowLeft className="w-4 h-4 rotate-180 mx-1" />
-                                    <MapPin className="w-4 h-4 text-[#00D4FF]" /> {destStr || 'Destination'}
-                                </div>
-                            </div>
-                            <Badge variant="outline" className={`capitalize px-3 py-1 ${route.type === 'fastest' ? 'border-blue-200 text-blue-700 bg-blue-50' :
-                                route.type === 'cheapest' ? 'border-[#635BFF]/30 text-[#635BFF] bg-[#635BFF]/10' :
-                                    'border-amber-200 text-amber-700 bg-amber-50'
-                                }`}>
-                                {route.type}
-                            </Badge>
-                        </div>
+                <PageHeader
+                    title={`${origin} → ${destination}`}
+                    subtitle="Check each step, then book your tickets or start live tracking."
+                />
 
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="bg-white/70 dark:bg-black/30 p-3 rounded-xl backdrop-blur-sm border border-blue-50 dark:border-white/5">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1"><Clock className="w-3 h-3" /> Duration</p>
-                                <p className="font-bold text-lg text-[#111439] dark:text-white">{route.duration}</p>
-                            </div>
-                            <div className="bg-white/70 dark:bg-black/30 p-3 rounded-xl backdrop-blur-sm border border-blue-50 dark:border-white/5">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1"><span className="text-[#635BFF] font-bold">₹</span> Cost</p>
-                                <p className="font-bold text-lg text-[#635BFF] dark:text-indigo-400">₹{route.price}</p>
-                            </div>
-                            <div className="bg-white/70 dark:bg-black/30 p-3 rounded-xl backdrop-blur-sm border border-blue-50 dark:border-white/5">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1"><Leaf className="w-3 h-3 text-green-500" /> CO2</p>
-                                <p className="font-bold text-lg text-[#111439] dark:text-white">{route.co2}g</p>
-                            </div>
-                            <div className="bg-white/70 dark:bg-black/30 p-3 rounded-xl backdrop-blur-sm border border-blue-50 dark:border-white/5">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1"><ShieldCheck className="w-3 h-3 text-blue-500" /> Safety</p>
-                                <p className="font-bold text-lg text-[#111439] dark:text-white">{route.safetyScore}%</p>
-                            </div>
-                        </div>
+                {/* Summary */}
+                <section aria-label="Trip summary" className="mt-8 rounded-[var(--radius)] bg-panel p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-[18px] font-semibold text-ink">Trip summary</h2>
+                        {route.type && TYPE_LABEL[route.type] && (
+                            <Badge variant="secondary" size="lg">{TYPE_LABEL[route.type]}</Badge>
+                        )}
                     </div>
-                </Card>
 
-                {/* Journey Timeline Breakdown */}
-                <div className="px-2">
-                    <h2 className="text-lg font-bold text-[#111439] dark:text-white mb-6">Detailed Segments</h2>
-                    <JourneyTimeline steps={route.steps || []} />
-                </div>
+                    <dl className={`mt-4 grid grid-cols-2 gap-4 ${figures.length > 3 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+                        {figures.map((f) => (
+                            <div key={f.label}>
+                                <dt className="text-[13px] text-muted">{f.label}</dt>
+                                <dd className="mt-0.5 text-[24px] font-semibold leading-tight tabular text-ink">{f.value}</dd>
+                            </div>
+                        ))}
+                    </dl>
 
-                {/* Bottom Spacer for fixed Action Footer */}
-                <div className="h-24"></div>
-            </main>
+                    {legs.length > 0 && <TripStrip legs={legs} className="mt-5" />}
 
-            {/* Fixed Action Footer */}
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 dark:bg-black/80 backdrop-blur-md border-t border-blue-100/60 dark:border-white/10 z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-                <div className="max-w-3xl mx-auto flex gap-3 items-center">
-                    <div className="hidden sm:block flex-grow">
-                        <p className="text-sm font-medium text-[#111439] dark:text-white">Ready to depart?</p>
-                        <p className="text-xs text-gray-500">Live safety tracking will activate automatically.</p>
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <Button
+                            size="lg"
+                            onClick={() => navigate('/booking', {
+                                state: {
+                                    origin,
+                                    destination,
+                                    routeType: route.type,
+                                    fareInr: price > 0 ? price : undefined,
+                                    segments: buildBookingSegments(route, origin, destination),
+                                }
+                            })}
+                        >
+                            <Ticket strokeWidth={1.75} aria-hidden="true" />
+                            Book tickets
+                        </Button>
+                        <Button
+                            size="lg"
+                            variant="secondary"
+                            onClick={() => navigate('/tracking', {
+                                state: {
+                                    route,
+                                    // AI-assistant routes have no coordinates; the place names work for directions too
+                                    origin: originCoords || originStr,
+                                    destination: destCoords || destStr,
+                                    originStr,
+                                    destStr,
+                                }
+                            })}
+                        >
+                            <Navigation strokeWidth={1.75} aria-hidden="true" />
+                            Start live tracking
+                        </Button>
                     </div>
-                    {/* Book Tickets */}
-                    <Button
-                        onClick={() => navigate('/booking', {
-                            state: {
-                                origin: originStr,
-                                destination: destStr,
-                                routeType: route.type,
-                                fareInr: route.price,
-                                segments: route.segments ?? [],
-                            }
-                        })}
-                        variant="outline"
-                        className="px-5 h-12 font-bold border-[#635BFF] text-[#635BFF] hover:bg-[#635BFF]/10 hover:text-[#635BFF] transition-colors flex gap-2"
-                    >
-                        <Ticket className="w-4 h-4" />
-                        Book Tickets
-                    </Button>
-                    {/* Start Journey */}
-                    <Button
-                        onClick={() => navigate('/tracking', {
-                            state: {
-                                route,
-                                origin: originCoords,
-                                destination: destCoords,
-                                originStr,
-                                destStr,
-                            }
-                        })}
-                        className="flex-1 sm:flex-none px-8 bg-[#635BFF] hover:bg-indigo-700 text-white flex gap-2 shadow-lg shadow-[#635BFF]/20 h-12 text-lg font-bold"
-                    >
-                        <Navigation className="w-5 h-5" />
-                        Start Journey
-                    </Button>
-                </div>
-            </div>
+                </section>
+
+                {/* Steps */}
+                <section aria-labelledby="steps-title" className="mt-10">
+                    <h2 id="steps-title" className="mb-5 text-[18px] font-semibold text-ink">Step by step</h2>
+                    <JourneyTimeline steps={timelineSteps} />
+                </section>
+            </Screen>
         </div>
     );
 }

@@ -3,6 +3,7 @@ import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
 import { Client, TravelMode, TransitMode } from "@googlemaps/google-maps-services-js";
 import { calculateAutoFare, calculateMetroFare, calculateBusFare, getSafetyScoreForRoute, calculateCO2, calculateCalories } from '../utils/routeCalculations';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 /**
@@ -378,7 +379,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
 
   } catch (error) {
       console.error("Google Maps API Error:", error);
-      res.status(500).json({ error: "Failed to calculate dynamic routes." });
+      sendError(res, error, "Failed to calculate dynamic routes.");
   }
 });
 

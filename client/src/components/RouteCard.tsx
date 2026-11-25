@@ -1,8 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import KPIMetricsGrid from "./KPIMetricsGrid";
-import { useNavigate } from "react-router-dom";
+import TripStrip, { parseMinutes, type Leg, type LegMode } from "./TripStrip";
 
 export interface RouteOption {
     id: string;
@@ -28,58 +27,73 @@ interface RouteCardProps {
     destCoords: string;
 }
 
-export default function RouteCard({ route, selected, onSelect, originStr, destStr, originCoords, destCoords }: RouteCardProps) {
-    const navigate = useNavigate();
+const TYPE_LABEL: Record<RouteOption['type'], string> = {
+    fastest: "Fastest",
+    cheapest: "Cheapest",
+    safest: "Safest",
+    eco: "Lowest emissions",
+};
 
-    const getBorderColor = () => {
-        switch (route.type) {
-            case 'fastest': return 'border-l-[#004de6]';
-            case 'cheapest': return 'border-l-[#e60000]';
-            case 'safest':
-            case 'eco': return 'border-l-[#00b300]';
-            default: return 'border-l-gray-300';
-        }
-    };
+/** Map a dashboard route step type ("walk", "metro", "auto", …) to a strip mode. */
+function toLegMode(type: string = ""): LegMode {
+    const t = type.toLowerCase();
+    if (t.includes("walk")) return "walk";
+    if (/metro|train|rail|subway|tram/.test(t)) return "metro";
+    if (t.includes("bus")) return "bus";
+    if (/car|cab|taxi/.test(t)) return "car";
+    return "auto";
+}
+
+/** Build TripStrip legs from RouteOption steps, merging consecutive legs of the same mode. */
+function legsFromRouteSteps(steps: any[] = []): Leg[] {
+    const legs: Leg[] = [];
+    for (const s of steps) {
+        const mode = toLegMode(s?.type);
+        const minutes = typeof s?.duration === "number" ? s.duration : parseMinutes(String(s?.duration ?? ""));
+        const last = legs[legs.length - 1];
+        if (last && last.mode === mode) last.minutes += minutes;
+        else legs.push({ mode, minutes });
+    }
+    return legs.filter((l) => l.minutes > 0);
+}
+
+export default function RouteCard({ route, selected, onSelect, originStr, destStr, originCoords, destCoords }: RouteCardProps) {
+    const legs = legsFromRouteSteps(route.steps);
 
     return (
-        <Card
-            className={`cursor-pointer transition-all duration-300 border-2 border-l-[6px] overflow-hidden ${getBorderColor()} ${selected ? 'border-[#635BFF] shadow-lg shadow-[#635BFF]/10 bg-[#635BFF]/5' : 'border-t-transparent border-r-transparent border-b-transparent hover:border-r-gray-200 hover:border-t-gray-200 hover:border-b-gray-200 dark:hover:border-white/10 bg-white dark:bg-card'}`}
-            onClick={() => {
-                onSelect(route);
-                navigate('/route-details', {
-                    state: {
-                        route,
-                        originStr,
-                        destStr,
-                        originCoords,
-                        destCoords
-                    }
-                });
-            }}
+        <Link
+            to="/route-details"
+            state={{ route, originStr, destStr, originCoords, destCoords }}
+            onClick={() => onSelect(route)}
+            className={`group block rounded-[var(--radius)] border p-4 transition-colors ${selected
+                ? "border-accent bg-accent-soft"
+                : "border-line bg-raised hover:border-faint"
+                }`}
         >
-            <CardContent className="p-0">
-                {/* Header Section */}
-                <div className="p-4 md:p-5">
-                    <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2 items-center">
-                            {route.type === 'fastest' && <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200">⚡ Fastest</Badge>}
-                            {route.type === 'cheapest' && <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200">💰 Cheapest</Badge>}
-                            {route.type === 'safest' && <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200">🛡️ Safest</Badge>}
-                            {route.type === 'eco' && <Badge className="bg-[#635BFF]/20 text-[#111439] hover:bg-[#635BFF]/20 border-[#635BFF]/30">🌱 Eco-Friendly</Badge>}
-                        </div>
-                        {selected && <CheckCircle2 className="text-[#635BFF] w-6 h-6" />}
-                    </div>
+            <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-[15px] font-semibold text-ink">{TYPE_LABEL[route.type] ?? "Route"}</h3>
+                <span className="flex items-center gap-1 text-[13px] text-muted">
+                    {selected && (
+                        <>
+                            <CheckCircle2 className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
+                            <span className="sr-only">Selected.</span>
+                        </>
+                    )}
+                    <span className="group-hover:text-ink">Details</span>
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+            </div>
 
-                    <KPIMetricsGrid
-                        duration={route.duration}
-                        distance={route.distance}
-                        price={route.price}
-                        calories={route.calories}
-                        safetyScore={route.safetyScore}
-                        co2={route.co2}
-                    />
-                </div>
-            </CardContent>
-        </Card>
+            {legs.length > 0 && <TripStrip legs={legs} className="mb-4" />}
+
+            <KPIMetricsGrid
+                duration={route.duration}
+                distance={route.distance}
+                price={route.price}
+                calories={route.calories}
+                safetyScore={route.safetyScore}
+                co2={route.co2}
+            />
+        </Link>
     );
 }

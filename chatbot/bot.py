@@ -77,6 +77,7 @@ async def whatsapp_verify(request: Request):
 @router.post("/whatsapp")
 async def whatsapp_webhook(request: Request):
     body = await request.json()
+    from_ = None
     try:
         entry    = body["entry"][0]
         change   = entry["changes"][0]["value"]
@@ -96,5 +97,7 @@ async def whatsapp_webhook(request: Request):
         formatted = _format_routes(output)
         _send_message(from_, formatted)
     except Exception as e:
-        _send_message(from_, f"❌ Error: {e}")
+        if from_:
+            send_whatsapp_message(from_, "❌ Sorry, something went wrong finding routes. Please try again.")
+        print(f"[whatsapp] webhook error: {e}")
     return {"status": "ok"}

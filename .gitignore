@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db
+.wwebjs_auth/
+.wwebjs_cache/
+server/.nodemon_restart

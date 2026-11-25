@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import { ClerkExpressRequireAuth, RequireAuthProp } from '@clerk/clerk-sdk-node';
 import Ride from '../models/Ride';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 console.log("Ride Routes Loaded");
 
@@ -132,7 +133,7 @@ router.post('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) =>
     res.status(201).json(savedRide);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to create ride' });
+    sendError(res, err, 'Failed to create ride');
   }
 });
 
@@ -157,7 +158,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: Request, res: Response)
     res.json(rides);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to fetch rides' });
+    sendError(res, err, 'Failed to fetch rides');
   }
 });
 

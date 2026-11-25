@@ -1,0 +1,2958 @@
+{
+ "url": "http://127.0.0.1:4180/?theme=light",
+ "at": "2026-11-14T14:53:40.336Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 9,
+   "filled": [
+    0.33,
+    0.47,
+    0.79,
+    0.45,
+    0.66,
+    0.67,
+    0.65,
+    0.64,
+    0.49
+   ],
+   "motion": {
+    "elements": 47,
+    "css": 3,
+    "transitions": 1,
+    "scripted": 43,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 7612,
+     "screens": 8.5,
+     "words": 965,
+     "img": 20,
+     "video": 0,
+     "canvas": 0,
+     "svg": 47,
+     "sections": 10,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 20,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "pmpml-bus-A2xcndgU.jpg",
+      "autos-pune-station-Bizmp2ZH.jpg",
+      "pune-traffic-R_-f2bo1.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg",
+      "pune-station-metro-dusk-D-r6NWOr.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "shaniwar-wada-night-DBGmSB0N.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Get anywhere in Pune by metro.",
+     "words": 6,
+     "chars": 30,
+     "lines": 3,
+     "size": 92,
+     "vw": 6.4,
+     "font": "Plus Jakarta Sans",
+     "weight": 800,
+     "tracking": -0.045,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.42,
+     "top": 208,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Get anywhere in Pune by metro.",
+     "words": 6,
+     "lines": 3,
+     "size": 92,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Get anywhere in Pune by metro.",
+      "words": 6,
+      "chars": 30,
+      "lines": 3,
+      "size": 92,
+      "vw": 6.4,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.045,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.42,
+      "top": 208,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "One plan for every way across Pune",
+      "words": 7,
+      "chars": 34,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.41,
+      "top": 1188,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Your commute shouldn't need four apps",
+      "words": 6,
+      "chars": 37,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.41,
+      "top": 2117,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "See a trip, before you take it",
+      "words": 7,
+      "chars": 30,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 2824,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 44,
+      "vw": 3.1,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.11,
+      "top": 2849,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 44,
+      "vw": 3.1,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.05,
+      "top": 2849,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Four steps, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.37,
+      "top": 3531,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "An app that changes colour with you",
+      "words": 7,
+      "chars": 35,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.47,
+      "top": 4373,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Rides with women, only",
+      "words": 4,
+      "chars": 22,
+      "lines": 1,
+      "size": 28,
+      "vw": 1.9,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.37,
+      "top": 4694,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Drive the routes you know",
+      "words": 5,
+      "chars": 25,
+      "lines": 1,
+      "size": 28,
+      "vw": 1.9,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.37,
+      "top": 4694,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Built around the city we ride every day",
+      "words": 8,
+      "chars": 39,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.47,
+      "top": 5358,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 2,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 6046,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Where are you headed today?",
+      "words": 5,
+      "chars": 27,
+      "lines": 2,
+      "size": 60,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.04,
+      "leading": 1.02,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 6655,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 3,
+     "over2Lines": 1,
+     "statements": 2,
+     "centered": 1,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      28,
+      44,
+      52,
+      60,
+      92
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 18,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 6.8
+     },
+     "measureChars": 66,
+     "max": {
+      "size": 92,
+      "vw": 6.4,
+      "font": "Plus Jakarta Sans",
+      "text": "Get anywhere in Pune by"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "Made for Pune & Pimpri-Chinchwad",
+      "above": "Get anywhere in Pune by metro.",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 155
+     },
+     {
+      "text": "Swargate to Civil Court",
+      "above": "19 min",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 2824
+     },
+     {
+      "text": "Best: metro",
+      "above": "₹20",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 2824
+     },
+     {
+      "text": "Women mode",
+      "above": "Rides with women, only",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 4646
+     },
+     {
+      "text": "Driver mode",
+      "above": "Drive the routes you know",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 4646
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#f5f5f7",
+       "top": 1969,
+       "hsl": {
+        "h": 240,
+        "s": 0.11,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#2f5bff",
+       "top": 6591,
+       "hsl": {
+        "h": 227,
+        "s": 1,
+        "l": 0.59
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#5a5a66",
+       "share": 0.62
+      },
+      {
+       "color": "#0b0b0f",
+       "share": 0.24
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.03
+      },
+      {
+       "color": "#665a2a",
+       "share": 0.02
+      },
+      {
+       "color": "#1c0a13",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#0b0b0f"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 10,
+     "inHero": 3,
+     "radius": "pill",
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Get started",
+      "Plan a trip",
+      "See how it works"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 12,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.overflow-hidden.rounded-[28px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 9,
+     "hairlineSamples": [
+      "section.border-y.border-line 1440px",
+      "li.flex.items-center 574px",
+      "li.flex.items-center 574px",
+      "div.border-b.border-rule 651px",
+      "div.border-b.border-rule 651px"
+     ],
+     "outlinedBoxes": 18,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 20,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 20,
+     "mediaRadius": 18,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1353
+      },
+      {
+       "count": 4,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 3589
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 0.18
+     }
+    ],
+    "nav": {
+     "links": 7,
+     "fixed": true,
+     "height": 65,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 7612,
+    "margins": {
+     "left": 80,
+     "right": 102
+    },
+    "sections": [
+     {
+      "sel": "section.relative.overflow-hidden",
+      "tag": "section",
+      "top": 65,
+      "height": 836,
+      "words": 77,
+      "media": 1,
+      "middle": 43,
+      "heading": {
+       "text": "Get anywhere in Pune by",
+       "size": 92,
+       "tag": "h1"
+      },
+      "left": 112,
+      "right": 125,
+      "textLeft": 112,
+      "textRight": 183,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.border-y.border-line",
+      "tag": "section",
+      "top": 901,
+      "height": 151,
+      "words": 25,
+      "media": 0,
+      "middle": 74,
+      "heading": null,
+      "left": 13,
+      "right": 0,
+      "textLeft": 13,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#what.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 1052,
+      "height": 917,
+      "words": 120,
+      "media": 3,
+      "middle": 0,
+      "heading": {
+       "text": "One plan for every way across Pune",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 113,
+      "textLeft": 112,
+      "textRight": 118,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-panel.py-24",
+      "tag": "section",
+      "top": 1969,
+      "height": 694,
+      "words": 67,
+      "media": 1,
+      "middle": 48,
+      "heading": {
+       "text": "Your commute shouldn't need four apps",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 113,
+      "textLeft": 136,
+      "textRight": 113,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.py-24.md:py-32",
+      "tag": "section",
+      "top": 2663,
+      "height": 713,
+      "words": 85,
+      "media": 0,
+      "middle": 81,
+      "heading": {
+       "text": "See a trip, before you take it",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 145,
+      "textLeft": 112,
+      "textRight": 145,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.scroll-mt-20.bg-panel",
+      "tag": "section",
+      "top": 3375,
+      "height": 870,
+      "words": 85,
+      "media": 1,
+      "middle": 132,
+      "heading": {
+       "text": "Say where you're going",
+       "size": 18,
+       "tag": "h3"
+      },
+      "left": 112,
+      "right": 228,
+      "textLeft": 112,
+      "textRight": 228,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 4245,
+      "height": 1001,
+      "words": 125,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "An app that changes colour with you",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 145,
+      "right": 161,
+      "textLeft": 145,
+      "textRight": 161,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.overflow-hidden.bg-panel",
+      "tag": "section",
+      "top": 5246,
+      "height": 672,
+      "words": 24,
+      "media": 14,
+      "middle": 3277,
+      "heading": {
+       "text": "Built around the city we ride every day",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 141,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 5918,
+      "height": 673,
+      "words": 65,
+      "media": 0,
+      "middle": 87,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 52,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 137,
+      "textLeft": 112,
+      "textRight": 152,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.px-4.pb-16",
+      "tag": "section",
+      "top": 6591,
+      "height": 653,
+      "words": 139,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Where are you headed today?",
+       "size": 60,
+       "tag": "h2"
+      },
+      "left": 80,
+      "right": 80,
+      "textLeft": 80,
+      "textRight": 85,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.mt-20.border-t",
+      "tag": "footer",
+      "top": 7324,
+      "height": 288,
+      "words": 48,
+      "media": 0,
+      "middle": 188,
+      "heading": null,
+      "left": 112,
+      "right": 112,
+      "textLeft": 112,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Get anywhere in Pune by metro.",
+      "size": 92,
+      "top": 208,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 112,
+      "n": 10
+     },
+     {
+      "x": 137,
+      "n": 6
+     },
+     {
+      "x": 652,
+      "n": 6
+     },
+     {
+      "x": 549,
+      "n": 2
+     },
+     {
+      "x": 736,
+      "n": 2
+     },
+     {
+      "x": 765,
+      "n": 2
+     },
+     {
+      "x": 961,
+      "n": 2
+     }
+    ],
+    "leftBlocks": 30,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.13,
+    "voidBox": {
+     "x": 0,
+     "y": 780,
+     "w": 1440,
+     "h": 120
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    0.57,
+    0.61,
+    0.87,
+    0.35,
+    0.8,
+    0.53,
+    0.8,
+    0.27,
+    0.86,
+    0.58
+   ],
+   "motion": {
+    "elements": 48,
+    "css": 3,
+    "transitions": 1,
+    "scripted": 44,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 9636,
+     "screens": 9.4,
+     "words": 965,
+     "img": 20,
+     "video": 0,
+     "canvas": 0,
+     "svg": 47,
+     "sections": 10,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 20,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "pmpml-bus-A2xcndgU.jpg",
+      "autos-pune-station-Bizmp2ZH.jpg",
+      "pune-traffic-R_-f2bo1.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg",
+      "pune-station-metro-dusk-D-r6NWOr.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "shaniwar-wada-night-DBGmSB0N.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Get anywhere in Pune by metro.",
+     "words": 6,
+     "chars": 30,
+     "lines": 1,
+     "size": 50.7,
+     "vw": 6.6,
+     "font": "Plus Jakarta Sans",
+     "weight": 800,
+     "tracking": -0.045,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.92,
+     "top": 159,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Get anywhere in Pune by metro.",
+     "words": 6,
+     "lines": 1,
+     "size": 50.7,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Get anywhere in Pune by metro.",
+      "words": 6,
+      "chars": 30,
+      "lines": 1,
+      "size": 50.7,
+      "vw": 6.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.045,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 159,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "One plan for every way across Pune",
+      "words": 7,
+      "chars": 34,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 1474,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Your commute shouldn't need four apps",
+      "words": 6,
+      "chars": 37,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 2927,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "See a trip, before you take it",
+      "words": 7,
+      "chars": 30,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3416,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 34,
+      "vw": 4.4,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.2,
+      "top": 3836,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 34,
+      "vw": 4.4,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.1,
+      "top": 3836,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Four steps, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 4480,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "An app that changes colour with you",
+      "words": 7,
+      "chars": 35,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 5880,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Rides with women, only",
+      "words": 4,
+      "chars": 22,
+      "lines": 2,
+      "size": 28,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 6124,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Drive the routes you know",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 28,
+      "vw": 3.6,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.36,
+      "top": 6124,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Built around the city we ride every day",
+      "words": 8,
+      "chars": 39,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 6917,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 7530,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Where are you headed today?",
+      "words": 5,
+      "chars": 27,
+      "lines": 1,
+      "size": 36,
+      "vw": 4.7,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.04,
+      "leading": 1.02,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.79,
+      "top": 8250,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 2,
+     "centered": 1,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      28,
+      32,
+      34,
+      36,
+      51
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 18,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 6.8
+     },
+     "measureChars": 78,
+     "max": {
+      "size": 50.7,
+      "vw": 6.6,
+      "font": "Plus Jakarta Sans",
+      "text": "Get anywhere in Pune by"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "Made for Pune & Pimpri-Chinchwad",
+      "above": "Get anywhere in Pune by metro.",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 105
+     },
+     {
+      "text": "A weekday on Pune's roads",
+      "above": "Your commute shouldn't need four apps",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 2836
+     },
+     {
+      "text": "Swargate to Civil Court",
+      "above": "19 min",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 3811
+     },
+     {
+      "text": "Best: metro",
+      "above": "₹20",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 3811
+     },
+     {
+      "text": "Women mode",
+      "above": "Rides with women, only",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 6077
+     },
+     {
+      "text": "Driver mode",
+      "above": "Drive the routes you know",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 6077
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#f5f5f7",
+       "top": 563,
+       "hsl": {
+        "h": 240,
+        "s": 0.11,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#2f5bff",
+       "top": 8202,
+       "hsl": {
+        "h": 227,
+        "s": 1,
+        "l": 0.59
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#5a5a66",
+       "share": 0.62
+      },
+      {
+       "color": "#0b0b0f",
+       "share": 0.24
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.03
+      },
+      {
+       "color": "#665a2a",
+       "share": 0.02
+      },
+      {
+       "color": "#1c0a13",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#0b0b0f"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 10,
+     "inHero": 3,
+     "radius": "pill",
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Get started",
+      "Plan a trip",
+      "See how it works"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 12,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.overflow-hidden.rounded-[28px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 9,
+     "hairlineSamples": [
+      "section.border-y.border-line 768px",
+      "li.flex.items-center 636px",
+      "li.flex.items-center 636px",
+      "div.border-b.border-rule 654px",
+      "div.border-b.border-rule 654px"
+     ],
+     "outlinedBoxes": 18,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 21,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 20,
+     "mediaRadius": 18,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1683
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 0.39
+     }
+    ],
+    "nav": {
+     "links": 7,
+     "fixed": true,
+     "height": 65,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 9636,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.relative.overflow-hidden",
+      "tag": "section",
+      "top": 65,
+      "height": 1130,
+      "words": 76,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Get anywhere in Pune by",
+       "size": 51,
+       "tag": "h1"
+      },
+      "left": 32,
+      "right": 45,
+      "textLeft": 32,
+      "textRight": 139,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.border-y.border-line",
+      "tag": "section",
+      "top": 1195,
+      "height": 151,
+      "words": 15,
+      "media": 0,
+      "middle": 49,
+      "heading": null,
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#what.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 1346,
+      "height": 877,
+      "words": 120,
+      "media": 3,
+      "middle": 0,
+      "heading": {
+       "text": "One plan for every way across Pune",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 33,
+      "textLeft": 32,
+      "textRight": 43,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-panel.py-24",
+      "tag": "section",
+      "top": 2223,
+      "height": 1065,
+      "words": 67,
+      "media": 1,
+      "middle": 0,
+      "heading": null,
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 77,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.py-24.md:py-32",
+      "tag": "section",
+      "top": 3288,
+      "height": 1064,
+      "words": 85,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "See a trip, before you take it",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.scroll-mt-20.bg-panel",
+      "tag": "section",
+      "top": 4352,
+      "height": 1400,
+      "words": 90,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Four steps, door to door",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 45,
+      "textLeft": 32,
+      "textRight": 94,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 5752,
+      "height": 1054,
+      "words": 125,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "An app that changes colour with you",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 58,
+      "right": 58,
+      "textLeft": 58,
+      "textRight": 58,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.overflow-hidden.bg-panel",
+      "tag": "section",
+      "top": 6805,
+      "height": 597,
+      "words": 19,
+      "media": 14,
+      "middle": 3910,
+      "heading": {
+       "text": "Built around the city we ride every day",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 7402,
+      "height": 800,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 57,
+      "textLeft": 32,
+      "textRight": 75,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.px-4.pb-16",
+      "tag": "section",
+      "top": 8202,
+      "height": 1048,
+      "words": 139,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Where are you headed today?",
+       "size": 36,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 49,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.mt-20.border-t",
+      "tag": "footer",
+      "top": 9329,
+      "height": 306,
+      "words": 48,
+      "media": 0,
+      "middle": 71,
+      "heading": null,
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Get anywhere in Pune by metro.",
+      "size": 51,
+      "top": 159,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 12
+     },
+     {
+      "x": 57,
+      "n": 10
+     },
+     {
+      "x": 80,
+      "n": 2
+     },
+     {
+      "x": 298,
+      "n": 2
+     },
+     {
+      "x": 429,
+      "n": 2
+     },
+     {
+      "x": 540,
+      "n": 2
+     }
+    ],
+    "leftBlocks": 30,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 12,
+   "filled": [
+    0.43,
+    0.6,
+    0.58,
+    0.69,
+    0.76,
+    0.34,
+    0.77,
+    0.59,
+    0.8,
+    0.78,
+    0.31,
+    0.92
+   ],
+   "motion": {
+    "elements": 48,
+    "css": 4,
+    "transitions": 1,
+    "scripted": 43,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 11159,
+     "screens": 13.2,
+     "words": 953,
+     "img": 20,
+     "video": 0,
+     "canvas": 0,
+     "svg": 47,
+     "sections": 10,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 20,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "pmpml-bus-A2xcndgU.jpg",
+      "autos-pune-station-Bizmp2ZH.jpg",
+      "pune-traffic-R_-f2bo1.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg",
+      "pune-station-metro-dusk-D-r6NWOr.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "shaniwar-wada-night-DBGmSB0N.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Get anywhere in Pune by bus.",
+     "words": 6,
+     "chars": 28,
+     "lines": 3,
+     "size": 44,
+     "vw": 11.3,
+     "font": "Plus Jakarta Sans",
+     "weight": 800,
+     "tracking": -0.045,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.92,
+     "top": 159,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Get anywhere in Pune by bus.",
+     "words": 6,
+     "lines": 3,
+     "size": 44,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Get anywhere in Pune by bus.",
+      "words": 6,
+      "chars": 28,
+      "lines": 3,
+      "size": 44,
+      "vw": 11.3,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.045,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 159,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "One plan for every way across Pune",
+      "words": 7,
+      "chars": 34,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 1257,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Your commute shouldn't need four apps",
+      "words": 6,
+      "chars": 37,
+      "lines": 3,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3488,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "See a trip, before you take it",
+      "words": 7,
+      "chars": 30,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4191,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 34,
+      "vw": 8.7,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.39,
+      "top": 4633,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 34,
+      "vw": 8.7,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.2,
+      "top": 4633,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Four steps, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 5266,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "An app that changes colour with you",
+      "words": 7,
+      "chars": 35,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 6492,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Rides with women, only",
+      "words": 4,
+      "chars": 22,
+      "lines": 2,
+      "size": 28,
+      "vw": 7.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 6818,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Drive the routes you know",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 28,
+      "vw": 7.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 7427,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Built around the city we ride every day",
+      "words": 8,
+      "chars": 39,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 8127,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.035,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 8671,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Where are you headed today?",
+      "words": 5,
+      "chars": 27,
+      "lines": 2,
+      "size": 36,
+      "vw": 9.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.04,
+      "leading": 1.02,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.75,
+      "top": 9393,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 3,
+     "over2Lines": 2,
+     "statements": 2,
+     "centered": 1,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      28,
+      32,
+      34,
+      36,
+      44
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 17,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 6.8
+     },
+     "measureChars": 42,
+     "max": {
+      "size": 44,
+      "vw": 11.3,
+      "font": "Plus Jakarta Sans",
+      "text": "Get anywhere in Pune by"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "Made for Pune & Pimpri-Chinchwad",
+      "above": "Get anywhere in Pune by bus.",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 105
+     },
+     {
+      "text": "A weekday on Pune's roads",
+      "above": "Your commute shouldn't need four apps",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 3397
+     },
+     {
+      "text": "Swargate to Civil Court",
+      "above": "19 min",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 4608
+     },
+     {
+      "text": "Best: metro",
+      "above": "₹20",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 4608
+     },
+     {
+      "text": "Women mode",
+      "above": "Rides with women, only",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 6771
+     },
+     {
+      "text": "Driver mode",
+      "above": "Drive the routes you know",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 13,
+      "top": 7380
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#f5f5f7",
+       "top": 654,
+       "hsl": {
+        "h": 240,
+        "s": 0.11,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#fff7fb",
+       "top": 6742,
+       "hsl": {
+        "h": 330,
+        "s": 1,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#fffdf4",
+       "top": 7351,
+       "hsl": {
+        "h": 49,
+        "s": 1,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#2f5bff",
+       "top": 9361,
+       "hsl": {
+        "h": 227,
+        "s": 1,
+        "l": 0.59
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#5a5a66",
+       "share": 0.62
+      },
+      {
+       "color": "#0b0b0f",
+       "share": 0.24
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.03
+      },
+      {
+       "color": "#665a2a",
+       "share": 0.02
+      },
+      {
+       "color": "#1c0a13",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#0b0b0f"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 9,
+     "inHero": 2,
+     "radius": "pill",
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Plan a trip",
+      "See how it works"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 12,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.overflow-hidden.rounded-[28px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+      "div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 9,
+     "hairlineSamples": [
+      "section.border-y.border-line 390px",
+      "li.flex.items-center 306px",
+      "li.flex.items-center 306px",
+      "div.border-b.border-rule 316px",
+      "div.border-b.border-rule 316px"
+     ],
+     "outlinedBoxes": 18,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 20,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 20,
+     "mediaRadius": 18,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 0.18
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 65,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 11159,
+    "margins": {
+     "left": 16,
+     "right": 16
+    },
+    "sections": [
+     {
+      "sel": "section.relative.overflow-hidden",
+      "tag": "section",
+      "top": 65,
+      "height": 945,
+      "words": 77,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Get anywhere in Pune by",
+       "size": 44,
+       "tag": "h1"
+      },
+      "left": 16,
+      "right": 20,
+      "textLeft": 16,
+      "textRight": 20,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.border-y.border-line",
+      "tag": "section",
+      "top": 1010,
+      "height": 151,
+      "words": 9,
+      "media": 0,
+      "middle": 27,
+      "heading": null,
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#what.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 1161,
+      "height": 1915,
+      "words": 120,
+      "media": 3,
+      "middle": 0,
+      "heading": {
+       "text": "One plan for every way across Pune",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 17,
+      "textLeft": 16,
+      "textRight": 20,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-panel.py-24",
+      "tag": "section",
+      "top": 3076,
+      "height": 991,
+      "words": 67,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Your commute shouldn't need four apps",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 16,
+      "textLeft": 16,
+      "textRight": 52,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.py-24.md:py-32",
+      "tag": "section",
+      "top": 4067,
+      "height": 1103,
+      "words": 78,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 16,
+      "right": 16,
+      "textLeft": 16,
+      "textRight": 41,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.scroll-mt-20.bg-panel",
+      "tag": "section",
+      "top": 5170,
+      "height": 1227,
+      "words": 90,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Four steps, door to door",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 18,
+      "textLeft": 16,
+      "textRight": 18,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 6396,
+      "height": 1635,
+      "words": 125,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "An app that changes colour with you",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 22,
+      "right": 22,
+      "textLeft": 22,
+      "textRight": 22,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.overflow-hidden.bg-panel",
+      "tag": "section",
+      "top": 8031,
+      "height": 543,
+      "words": 12,
+      "media": 14,
+      "middle": 3297,
+      "heading": {
+       "text": "Built around the city we ride every day",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": 68,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-20.py-24",
+      "tag": "section",
+      "top": 8575,
+      "height": 786,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 37,
+      "textLeft": 16,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.px-4.pb-16",
+      "tag": "section",
+      "top": 9361,
+      "height": 1007,
+      "words": 139,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Where are you headed today?",
+       "size": 36,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 16,
+      "textLeft": 16,
+      "textRight": 17,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.mt-20.border-t",
+      "tag": "footer",
+      "top": 10448,
+      "height": 711,
+      "words": 48,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 16,
+      "right": 62,
+      "textLeft": 16,
+      "textRight": 62,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Get anywhere in Pune by bus.",
+      "size": 44,
+      "top": 159,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 37,
+      "n": 16
+     },
+     {
+      "x": 16,
+      "n": 12
+     },
+     {
+      "x": 48,
+      "n": 2
+     }
+    ],
+    "leftBlocks": 30,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "headline-lines",
+   "width": 1440,
+   "message": "1 headline(s) wrap past two lines at 1440px: \"Get anywhere in Pune by metro.\" → 3 lines (6 words, 92px)",
+   "fix": "Cut words first (a headline is a title, not a sentence). Then give it a wider measure. Lower the size only as a last resort and never below the scale you chose. A real statement paragraph belongs in a <p> or <blockquote> at 36px or less."
+  },
+  {
+   "level": "FAIL",
+   "id": "eyebrow",
+   "width": 1440,
+   "message": "5 eyebrow/kicker label(s) above headings: \"Made for Pune & Pimpri-Chinchwad\" (pill) above \"Get anywhere in Pune by metro.\"; \"Swargate to Civil Court\" above \"19 min\"; \"Best: metro\" above \"₹20\"; \"Women mode\" (pill) above \"Rides with women, only\"; \"Driver mode\" (pill) above \"Drive the routes you know\"",
+   "fix": "Delete them. If the label carried real information, fold it into the headline or the supporting sentence.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "shadow",
+   "width": 1440,
+   "message": "12 box-shadow(s) on elements at rest: div.overflow-hidden.rounded-[28px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14 | div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14 | div.absolute.rounded-[14px] → rgba(10, 10, 20, 0.04) 0px 1px 2px 0px, rgba(10, 10, 20, 0.12) 0px 10px 30px -14",
+   "fix": "Remove. Separate surfaces with a tone step or space. Shadows are for things that really float (menus, dialogs, sticky bars).",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "hairline",
+   "width": 1440,
+   "message": "9 thin rule(s)/divider line(s): section.border-y.border-line 1440px | li.flex.items-center 574px | li.flex.items-center 574px | div.border-b.border-rule 651px",
+   "fix": "Delete. Separate with space, a tone change, or scale. Lines are only for real tables and form fields.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "outlined-box",
+   "width": 1440,
+   "message": "18 boxes drawn with a 1px outline.",
+   "fix": "Define a surface by its fill (one tone step from the page) or leave the content unboxed.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "icon-cards",
+   "width": 1440,
+   "message": "1 row(s) of identical cards each topped with a small icon (4 cards).",
+   "fix": "Replace with one composed section from the direction: a narrative split, a list set in large type, or real imagery per item."
+  },
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "13 different font sizes (12, 13, 14, 15, 16, 17, 18, 20, 28, 44, 52, 60, 92).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "grey-body",
+   "width": 1440,
+   "message": "The running text is a soft grey on its ground (6.8:1).",
+   "fix": "Set body copy in the full ink (7:1 or more). Keep the muted ink for secondary notes; pages read thin and unfinished when everything is grey.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "off-centre",
+   "width": 1440,
+   "message": "The margins differ: 80px on the left, 102px on the right, at 1440px.",
+   "fix": "Put the navigation and the content on one pair of margins; check for padding on one side only, a scrollbar gutter, or a header on another inset than the page."
+  },
+  {
+   "level": "WARN",
+   "id": "empty-middle",
+   "width": 1440,
+   "message": "1 section(s) have content at both edges and 3277px of nothing between: \"Built around the city we ride every day\"",
+   "fix": "Bring the two parts together on the grid, or put the picture or figure of the section in the middle. An empty middle third reads as a hole, the same as an empty half.",
+   "alsoAt": [
+    768
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "headline-lines",
+   "width": 390,
+   "message": "2 headline(s) wrap past two lines at 390px: \"Get anywhere in Pune by bus.\" → 3 lines (6 words, 44px); \"Your commute shouldn't need four apps\" → 3 lines (6 words, 32px)",
+   "fix": "Cut words first (a headline is a title, not a sentence). Then give it a wider measure. Lower the size only as a last resort and never below the scale you chose. A real statement paragraph belongs in a <p> or <blockquote> at 24px or less."
+  },
+  {
+   "level": "WARN",
+   "id": "palette-cream",
+   "width": 390,
+   "message": "Yellow-cream background (section #fffdf4).",
+   "fix": "Use the drawn palette. If you want warmth, take a low-chroma stone or bone, not a yellow cream."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\desktop-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\desktop-page-02.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\desktop-page-03.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\tablet-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\tablet-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\mobile-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\v3\\light\\mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

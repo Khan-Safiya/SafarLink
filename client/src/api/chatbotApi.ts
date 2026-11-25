@@ -2,10 +2,10 @@ import axios from 'axios';
 import type { Root } from '../types/chatbotRoute';
 import type { AppAssistantResponse } from '../types/appAssistant';
 import type { BookingRequest, BookingResult } from '../types/booking';
+import { CHATBOT_URL } from "../config";
 
 const chatbotAxios = axios.create({
-  // baseURL: 'http://[IP_ADDRESS]',
-  baseURL: 'http://localhost:8000',
+  baseURL: CHATBOT_URL,
 });
 
 /**

@@ -3,6 +3,7 @@ import { ClerkExpressRequireAuth, RequireAuthProp } from '@clerk/clerk-sdk-node'
 import RideRequest from '../models/RideRequest';
 import Ride from '../models/Ride';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 /**
@@ -98,7 +99,7 @@ router.post('/request', ClerkExpressRequireAuth({}), async (req: any, res: Respo
     res.status(201).json(savedRequest);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to create ride request' });
+    sendError(res, err, 'Failed to create ride request');
   }
 });
 
@@ -154,7 +155,7 @@ router.get('/grouped', ClerkExpressRequireAuth({}), async (req: Request, res: Re
         res.json(Object.values(groups));
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Failed to fetch grouped rides' });
+        sendError(res, err, 'Failed to fetch grouped rides');
     }
 });
 

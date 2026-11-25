@@ -6,7 +6,7 @@ import googlemaps
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_groq import ChatGroq
+from .llm import get_llm, structured
 from .weather import get_pune_weather, WeatherData
 
 load_dotenv()
@@ -20,11 +20,7 @@ gmaps = googlemaps.Client(key=os.getenv("GOOGLE_MAPS_API_KEY"))
 # )
 
 
-_llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
-    api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0
-)
+_llm = get_llm(temperature=0)
 
 
 def _strip_html(text: str) -> str:
@@ -86,7 +82,7 @@ class _LocationExtract(BaseModel):
     destination: str
 
 
-_location_extractor = _llm.with_structured_output(_LocationExtract)
+_location_extractor = structured(_llm, _LocationExtract)
 
 
 def _build_steps(leg: dict, mode: str, weather: Optional[WeatherData] = None) -> list[RouteStep]:

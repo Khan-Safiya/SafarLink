@@ -3,9 +3,11 @@ import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
 import PoolRide from '../models/PoolRide';
 import axios from 'axios';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 const WA_BOT_URL = process.env.WA_BOT_URL || 'http://localhost:3001';
+const notifyConfig = process.env.NOTIFY_TOKEN ? { headers: { 'x-notify-token': process.env.NOTIFY_TOKEN }, timeout: 10000 } : { timeout: 10000 };
 
 // ── GET /api/pool-rides ───────────────────────────────────────────────────────
 // Search for available pool rides
@@ -30,7 +32,7 @@ router.get('/', async (req: Request, res: Response) => {
         const rides = await PoolRide.find(query).sort({ departureTime: 1 });
         res.json(rides);
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 
@@ -42,6 +44,10 @@ router.post('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) =>
             hostName, hostPhone, vehicleType, vehicleDetails,
             from, to, departureTime, totalSeats, farePerSeat, paymentDetails
         } = req.body;
+
+        if (!hostPhone) {
+            return res.status(400).json({ error: 'A WhatsApp number is required so riders can reach you.' });
+        }
 
         const dep = new Date(departureTime);
         const now = new Date();
@@ -55,7 +61,7 @@ router.post('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) =>
         const ride = new PoolRide({
             hostId: req.auth.userId,
             hostName,
-            hostPhone: hostPhone || '+917385875052', // Default to requested host number if missing
+            hostPhone,
             vehicleType,
             vehicleDetails,
             from,
@@ -71,7 +77,7 @@ router.post('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) =>
         res.status(201).json(ride);
     } catch (err: any) {
         console.error(err);
-        res.status(500).json({ error: 'Failed to create pool ride' });
+        sendError(res, err, 'Failed to create pool ride');
     }
 });
 
@@ -91,7 +97,8 @@ router.post('/:id/book', async (req: Request, res: Response) => {
 
         const advanceAmount = auto.farePerSeat * 0.10; // 10% advance
 
-        const passengerNumber = userPhone || '+917058395184';
+        if (!userPhone) return res.status(400).json({ error: 'A WhatsApp number is required to book a seat.' });
+        const passengerNumber = userPhone;
         const hostNumber = auto.hostPhone;
 
         auto.riders.push({
@@ -125,7 +132,7 @@ router.post('/:id/book', async (req: Request, res: Response) => {
                 + `To Pay Host: ₹${(auto.farePerSeat - advanceAmount).toFixed(2)}\n\n`
                 + `Have a safe journey! 🙏`;
 
-            await axios.post(`${WA_BOT_URL}/notify`, { phone: passengerNumber, message: riderMsg });
+            await axios.post(`${WA_BOT_URL}/notify`, { phone: passengerNumber, message: riderMsg }, notifyConfig);
 
             // 2. Notify the Host
             const hostMsg = `🎉 *New Seat Booked in Your SafarLink Pool!*\n\n`
@@ -135,7 +142,7 @@ router.post('/:id/book', async (req: Request, res: Response) => {
                 + `Rider has paid 10% advance (₹${advanceAmount.toFixed(2)}). Collect ₹${(auto.farePerSeat - advanceAmount).toFixed(2)} during the ride.\n\n`
                 + `*Remaining Seats:* ${auto.availableSeats}`;
 
-            await axios.post(`${WA_BOT_URL}/notify`, { phone: hostNumber, message: hostMsg });
+            await axios.post(`${WA_BOT_URL}/notify`, { phone: hostNumber, message: hostMsg }, notifyConfig);
 
         } catch (botErr: any) {
             console.error("Failed to deliver WhatsApp notifications:", botErr.message);
@@ -144,7 +151,7 @@ router.post('/:id/book', async (req: Request, res: Response) => {
 
         res.json({ ride: auto, advancePaid: advanceAmount });
     } catch (err: any) {
-        res.status(500).json({ error: err.message });
+        sendError(res, err);
     }
 });
 

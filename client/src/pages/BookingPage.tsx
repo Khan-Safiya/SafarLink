@@ -1,11 +1,18 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-    MapPin, ArrowRight, Bus, Train, Car, CheckCircle2, Clock, IndianRupee,
-    Ruler, AlertTriangle, Ticket, Download, Shield, ArrowLeft, Loader2,
+    ArrowLeft, ArrowRight, Bus, Train, Car, PersonStanding, CheckCircle2, AlertTriangle,
+    Star, Download, Loader2, Send, type LucideIcon,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
+import PageHeader, { Screen } from "../components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import { bookJourney } from "../api/chatbotApi";
 import type { BookingResult, BookingSegment } from "../types/booking";
 import type { Root } from "../types/chatbotRoute";
@@ -14,6 +21,7 @@ import type { Root } from "../types/chatbotRoute";
 
 type BookingPhase = "idle" | "processing" | "done";
 type AutoPhase = "idle" | "confirming" | "searching" | "found" | "timeout";
+type Tab = "metro" | "bus" | "auto";
 
 // Mock driver pool
 const MOCK_DRIVERS = [
@@ -22,104 +30,171 @@ const MOCK_DRIVERS = [
     { name: "Anil Shinde", rating: 4.8, vehicle: "Piaggio Ape", plate: "MH 12 XY 2211", eta: 3 },
 ];
 
-// ── E-Ticket Card (consistent with AppAssistantChat) ──────────────────────────
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
-function ETicketCard({ result }: { result: BookingResult }) {
-    const modeIcon: Record<string, string> = {
-        bus: "🚌", "metro / subway": "🚇", metro: "🚇",
-        "auto / cab": "🛺", auto: "🛺", driving: "🛺",
-        walking: "🚶",
-    };
+const TAB_META: Record<Tab, { label: string; Icon: LucideIcon; color: string }> = {
+    bus: { label: "Bus", Icon: Bus, color: "text-bus" },
+    metro: { label: "Metro", Icon: Train, color: "text-metro" },
+    auto: { label: "Auto", Icon: Car, color: "text-auto" },
+};
+
+/** Map a booking segment's free-text mode to a display label, icon and mode colour. */
+function segmentMode(mode: string): { label: string; Icon: LucideIcon; color: string } {
+    const m = mode.toLowerCase();
+    if (m.includes("metro") || m.includes("subway")) return TAB_META.metro;
+    if (m.includes("bus")) return TAB_META.bus;
+    if (m.includes("auto") || m.includes("cab") || m.includes("driving")) return TAB_META.auto;
+    if (m.includes("walk")) return { label: "Walk", Icon: PersonStanding, color: "text-walk" };
+    return { label: mode, Icon: ArrowRight, color: "text-muted" };
+}
+
+// ── Shared bits ───────────────────────────────────────────────────────────────
+
+function Processing({ detail }: { detail: string }) {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-br from-[#635BFF]/5 via-white to-[#00D4FF]/5 dark:from-indigo-900/20 dark:via-black/40 dark:to-[#00D4FF]/10 border-2 border-[#635BFF]/20 dark:border-[#635BFF]/40 rounded-3xl overflow-hidden"
-        >
-            {/* Header */}
-            <div className="bg-[#111439] px-5 py-4 flex items-center gap-3">
-                <CheckCircle2 className="w-6 h-6 text-[#00D4FF]" />
-                <div className="flex-1">
-                    <p className="text-white font-bold">Booking Confirmed!</p>
-                    <p className="text-[#00D4FF]/80 text-xs">SafarLink E-Ticket</p>
-                </div>
-                <div className="text-right">
-                    <p className="text-white font-mono font-bold text-2xl tracking-widest">{result.pnr}</p>
-                    <p className="text-[#00D4FF] text-xs">PNR</p>
-                </div>
+        <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] bg-panel px-5 py-10 text-center" role="status" aria-live="polite">
+            <Loader2 className="size-6 animate-spin text-muted" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+                <p className="text-[15px] font-semibold text-ink">Confirming your booking…</p>
+                <p className="text-[13px] text-muted">{detail}</p>
             </div>
-
-            <div className="p-5 space-y-4">
-                {/* Route */}
-                <div className="flex items-center gap-2 text-sm">
-                    <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span className="font-semibold text-gray-800 dark:text-gray-100 truncate">{result.origin}</span>
-                    <ArrowRight className="w-4 h-4 text-gray-400 shrink-0" />
-                    <MapPin className="w-4 h-4 text-[#635BFF] shrink-0" />
-                    <span className="font-semibold text-gray-800 dark:text-gray-100 truncate">{result.destination}</span>
-                </div>
-
-                {/* Segments */}
-                {result.segments.map((seg, i) => (
-                    <div key={i} className="flex items-center gap-3 bg-white/60 dark:bg-white/5 rounded-2xl px-4 py-3 border border-gray-100 dark:border-white/10">
-                        <span className="text-2xl">{modeIcon[seg.mode.toLowerCase()] ?? "🚦"}</span>
-                        <div className="flex-1 min-w-0">
-                            <p className="font-bold text-gray-800 dark:text-gray-100">{seg.line_name}</p>
-                            <p className="text-sm text-gray-500">{seg.from_stop} → {seg.to_stop} · {seg.num_stops} stops</p>
-                        </div>
-                        <span className="font-bold text-[#111439] dark:text-[#00D4FF] flex items-center text-lg">
-                            <IndianRupee className="w-4 h-4" />{seg.fare_inr.toFixed(0)}
-                        </span>
-                    </div>
-                ))}
-
-                {/* Payment */}
-                <div className="border-t border-[#635BFF]/10 dark:border-white/10 pt-3 grid grid-cols-2 gap-2 text-sm">
-                    <div>
-                        <p className="text-xs text-gray-400">Total Paid</p>
-                        <p className="font-bold text-xl text-[#111439] dark:text-[#00D4FF] flex items-center">
-                            <IndianRupee className="w-5 h-5" />{result.total_fare_inr.toFixed(0)}
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-xs text-gray-400">Payment ID</p>
-                        <p className="font-mono text-xs text-gray-500">{result.payment_id}</p>
-                        <p className="text-xs text-gray-400 mt-1">Booked at</p>
-                        <p className="text-xs text-gray-500">{result.booking_time}</p>
-                    </div>
-                </div>
-
-                {/* Metro QR */}
-                {result.qr_data && (
-                    <div className="bg-white dark:bg-white/5 border border-[#635BFF]/20 dark:border-[#635BFF]/40 rounded-2xl p-4 flex flex-col items-center gap-2">
-                        <p className="text-xs font-bold text-[#635BFF] dark:text-indigo-400 uppercase tracking-wider">
-                            🚇 Metro QR Ticket — Scan at Entry Gate
-                        </p>
-                        <div className="bg-white p-2 rounded-xl shadow-sm border border-gray-100">
-                            <img src={result.qr_data} alt={`QR ${result.pnr}`} width={160} height={160} className="rounded-lg" />
-                        </div>
-                        <p className="font-mono text-sm tracking-widest text-[#111439] dark:text-white">{result.pnr}</p>
-                        <p className="text-xs text-[#635BFF]/80">Valid for single journey · Non-transferable</p>
-                    </div>
-                )}
-
-                {/* Download */}
-                <button className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#111439] dark:text-white border border-dashed border-gray-300 dark:border-white/20 rounded-2xl py-3 hover:bg-[#635BFF]/5 dark:hover:bg-white/10 transition-colors">
-                    <Download className="w-4 h-4" />
-                    Download Ticket (PDF)
-                </button>
-            </div>
-        </motion.div>
+        </div>
     );
 }
 
-// ── Auto Booking Panel ─────────────────────────────────────────────────────────
+function ErrorNote({ children }: { children: ReactNode }) {
+    return (
+        <p role="alert" className="flex items-start gap-2 rounded-[var(--radius-sm)] bg-danger-soft px-3 py-2 text-[13px] text-danger">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{children}</span>
+        </p>
+    );
+}
+
+// ── E-ticket ──────────────────────────────────────────────────────────────────
+
+function ETicketCard({ result }: { result: BookingResult }) {
+    const whatsappText = [
+        `SafarLink e-ticket · PNR ${result.pnr}`,
+        `${result.origin} → ${result.destination}`,
+        ...result.segments.map(s => `${segmentMode(s.mode).label}: ${s.line_name}, ${s.from_stop} → ${s.to_stop}`),
+        `Total paid: ${inr.format(result.total_fare_inr)}`,
+        `Booked: ${result.booking_time}`,
+    ].join("\n");
+
+    return (
+        <motion.article
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            aria-labelledby="ticket-title"
+            className="overflow-hidden rounded-[var(--radius)] border border-line bg-raised"
+        >
+            {/* Header: status + PNR */}
+            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                    <Badge variant="success" size="lg">
+                        <CheckCircle2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                        Booking confirmed
+                    </Badge>
+                    <h2 id="ticket-title" className="mt-3 flex flex-wrap items-center gap-x-2 text-[18px] font-semibold text-ink">
+                        <span className="break-words">{result.origin}</span>
+                        <ArrowRight className="size-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="sr-only">to</span>
+                        <span className="break-words">{result.destination}</span>
+                    </h2>
+                    <p className="mt-0.5 text-[13px] capitalize text-muted">{result.route_type} route · SafarLink e-ticket</p>
+                </div>
+                <div className="shrink-0 sm:text-right">
+                    <p className="text-[13px] text-muted">PNR</p>
+                    <p className="text-[28px] font-semibold leading-tight tracking-wider text-ink tabular">{result.pnr}</p>
+                </div>
+            </div>
+
+            {/* Segments */}
+            <div className="border-t border-dashed border-line">
+                <h3 className="sr-only">Journey segments</h3>
+                <ul className="divide-y divide-rule">
+                    {result.segments.map((seg, i) => {
+                        const { label, Icon, color } = segmentMode(seg.mode);
+                        return (
+                            <li key={i} className="flex items-start gap-4 px-5 py-4">
+                                <div className="min-w-0 flex-1">
+                                    <p className={`flex items-center gap-1.5 text-[13px] font-medium ${color}`}>
+                                        <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                                        {label}
+                                    </p>
+                                    <p className="mt-0.5 text-[15px] font-semibold text-ink">{seg.line_name}</p>
+                                    <p className="text-[15px] text-muted">
+                                        {seg.from_stop} → {seg.to_stop}
+                                        <span className="tabular"> · {seg.num_stops} stops</span>
+                                    </p>
+                                </div>
+                                <p className="shrink-0 text-[15px] font-semibold text-ink tabular">{inr.format(seg.fare_inr)}</p>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+
+            {/* Fare + details */}
+            <div className="grid grid-cols-1 gap-4 border-t border-dashed border-line p-5 sm:grid-cols-2">
+                <div>
+                    <p className="text-[13px] text-muted">Total paid</p>
+                    <p className="text-[32px] font-semibold leading-tight text-ink tabular">{inr.format(result.total_fare_inr)}</p>
+                </div>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] sm:justify-self-end">
+                    <dt className="text-muted">Passenger</dt>
+                    <dd className="text-ink">{result.passenger_name || "—"}</dd>
+                    <dt className="text-muted">Booked</dt>
+                    <dd className="text-ink tabular">{result.booking_time || "—"}</dd>
+                    <dt className="text-muted">Payment ID</dt>
+                    <dd className="break-all text-ink tabular">{result.payment_id || "—"}</dd>
+                    <dt className="text-muted">Payment</dt>
+                    <dd className="capitalize text-ink">{result.payment_status || "—"}</dd>
+                </dl>
+            </div>
+
+            {/* Metro QR */}
+            {result.qr_data && (
+                <div className="flex flex-col items-center gap-2 border-t border-dashed border-line p-5 text-center">
+                    <p className="text-[15px] font-semibold text-ink">Scan this QR code at the metro entry gate</p>
+                    <img
+                        src={result.qr_data}
+                        alt={`Metro ticket QR code for PNR ${result.pnr}`}
+                        width={176}
+                        height={176}
+                        className="rounded-[var(--radius-sm)] border border-line"
+                    />
+                    <p className="text-[13px] text-muted">Valid for one trip. Not transferable.</p>
+                </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex flex-col gap-2 border-t border-line bg-panel p-4 sm:flex-row">
+                <Button className="sm:flex-1" onClick={() => window.print()}>
+                    <Download strokeWidth={1.75} aria-hidden="true" />
+                    Download PDF
+                </Button>
+                <Button asChild variant="secondary" className="sm:flex-1">
+                    <a href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">
+                        <Send strokeWidth={1.75} aria-hidden="true" />
+                        Send to WhatsApp
+                    </a>
+                </Button>
+            </div>
+        </motion.article>
+    );
+}
+
+// ── Auto booking panel ────────────────────────────────────────────────────────
 
 function AutoBookingPanel({ fareInr }: { fareInr: number }) {
     const [phase, setPhase] = useState<AutoPhase>("idle");
     const [timeLeft, setTimeLeft] = useState(120);
     const [driver, setDriver] = useState<typeof MOCK_DRIVERS[0] | null>(null);
     const [cancelled, setCancelled] = useState(false);
+    const [confirmCancel, setConfirmCancel] = useState(false);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const matchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -161,176 +236,147 @@ function AutoBookingPanel({ fareInr }: { fareInr: number }) {
     const timerPct = (timeLeft / 120) * 100;
 
     return (
-        <div className="space-y-4">
-            {/* Idle — confirm tile */}
+        <div aria-live="polite">
+            {/* Idle: fare and rules */}
             {phase === "idle" && (
-                <motion.div
-                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                    className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border border-amber-200 dark:border-amber-700/40 space-y-4"
-                >
-                    <div className="flex items-center gap-3">
-                        <span className="text-3xl">🛺</span>
+                <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="auto-title">
+                    <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="font-bold text-gray-900 dark:text-white">Book Auto / Rickshaw</p>
-                            <p className="text-sm text-gray-500">Requesting nearby drivers in 1 km radius</p>
+                            <h2 id="auto-title" className="text-[18px] font-semibold text-ink">Book an auto</h2>
+                            <p className="text-[15px] text-muted">We'll ask drivers within 1 km of you.</p>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-[13px] text-muted">Estimated fare</p>
+                            <p className="text-[28px] font-semibold leading-tight text-ink tabular">{inr.format(fareInr)}</p>
                         </div>
                     </div>
-                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4">
-                        <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold mb-1">Predicted Cost</p>
-                        <p className="text-3xl font-bold text-[#111439] dark:text-[#00D4FF] flex items-center">
-                            <IndianRupee className="w-7 h-7" />{fareInr}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">Fare may vary slightly based on actual route</p>
+                    <p className="text-[13px] text-muted">The final fare can change slightly with the actual route.</p>
+                    <div className="flex items-start gap-2 rounded-[var(--radius-sm)] bg-warn-soft px-3 py-2 text-[13px] text-ink">
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Once a driver accepts, cancelling costs a ₹50 penalty.</span>
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-xl px-3 py-2">
-                        <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span>Once accepted, ride cannot be cancelled from either end. ₹50 penalty applies on cancellation.</span>
-                    </div>
-                    <button
-                        onClick={() => setPhase("confirming")}
-                        className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition-colors shadow-sm"
-                    >
-                        Confirm Ride Request
-                    </button>
-                </motion.div>
+                    <Button size="lg" className="w-full" onClick={() => setPhase("confirming")}>
+                        Request an auto
+                    </Button>
+                </section>
             )}
 
             {/* Confirming */}
             {phase === "confirming" && (
-                <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border border-amber-200 dark:border-amber-700/40 space-y-4"
-                >
-                    <p className="font-bold text-[#111439] dark:text-white text-center">Ready to find a driver?</p>
-                    <p className="text-sm text-gray-500 text-center">Drivers within 1 km of your location will be notified.</p>
-                    <div className="grid grid-cols-2 gap-3">
-                        <button
-                            onClick={startSearch}
-                            className="bg-[#111439] hover:bg-[#1a1f5c] text-white font-bold py-3 rounded-xl transition-colors shadow-sm"
-                        >
-                            Yes, Find Driver
-                        </button>
-                        <button
-                            onClick={() => setPhase("idle")}
-                            className="border border-gray-200 dark:border-white/10 text-[#111439] dark:text-gray-300 font-semibold py-3 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
-                        >
-                            Cancel
-                        </button>
+                <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="auto-confirm-title">
+                    <div>
+                        <h2 id="auto-confirm-title" className="text-[18px] font-semibold text-ink">Find a driver now?</h2>
+                        <p className="text-[15px] text-muted">Drivers within 1 km of you will get your request.</p>
                     </div>
-                </motion.div>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button size="lg" className="sm:flex-1" onClick={startSearch}>Find a driver</Button>
+                        <Button size="lg" variant="secondary" className="sm:flex-1" onClick={() => setPhase("idle")}>Go back</Button>
+                    </div>
+                </section>
             )}
 
-            {/* Searching + timer */}
+            {/* Searching + countdown */}
             {phase === "searching" && (
-                <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-6 border border-blue-200 dark:border-blue-700/40 space-y-5 text-center"
-                >
-                    <div className="flex justify-center">
-                        <div className="relative w-24 h-24">
-                            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
-                                <circle cx="48" cy="48" r="40" fill="none" stroke="#e5e7eb" strokeWidth="8" />
-                                <circle
-                                    cx="48" cy="48" r="40" fill="none"
-                                    stroke="#635BFF" strokeWidth="8"
-                                    strokeDasharray={`${2 * Math.PI * 40}`}
-                                    strokeDashoffset={`${2 * Math.PI * 40 * (1 - timerPct / 100)}`}
-                                    className="transition-all duration-1000"
-                                />
-                            </svg>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-xl font-bold font-mono text-[#635BFF]">{mins}:{secs}</span>
-                            </div>
-                        </div>
+                <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="auto-search-title">
+                    <div className="flex items-center gap-3">
+                        <Loader2 className="size-5 shrink-0 animate-spin text-muted" strokeWidth={1.75} aria-hidden="true" />
+                        <h2 id="auto-search-title" className="text-[18px] font-semibold text-ink">Looking for nearby drivers…</h2>
                     </div>
                     <div>
-                        <p className="font-bold text-[#111439] dark:text-white">Searching for nearby drivers…</p>
-                        <p className="text-sm text-gray-500">Request will expire if no driver accepts within 2 minutes</p>
+                        <div className="flex items-baseline justify-between text-[13px] text-muted">
+                            <span>Request expires in</span>
+                            <span className="text-[15px] font-semibold text-ink tabular" aria-hidden="true">{mins}:{secs}</span>
+                        </div>
+                        <div
+                            className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-control"
+                            role="progressbar"
+                            aria-label="Time left for a driver to accept"
+                            aria-valuemin={0}
+                            aria-valuemax={120}
+                            aria-valuenow={timeLeft}
+                            aria-valuetext={`${Math.floor(timeLeft / 60)} min ${timeLeft % 60} s left`}
+                        >
+                            <div className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-linear" style={{ width: `${timerPct}%` }} />
+                        </div>
                     </div>
-                    <div className="flex justify-center gap-2">
-                        {[0, 1, 2].map(i => (
-                            <span key={i} className="w-2 h-2 rounded-full bg-[#635BFF] animate-bounce"
-                                style={{ animationDelay: `${i * 150}ms` }} />
-                        ))}
-                    </div>
-                </motion.div>
+                    <p className="text-[13px] text-muted">If no one accepts within 2 minutes, the request ends and you can try again.</p>
+                </section>
             )}
 
             {/* Driver found */}
             {phase === "found" && driver && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                    className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border-2 border-[#635BFF] space-y-4 shadow-lg shadow-[#635BFF]/10"
-                >
-                    <div className="flex items-center gap-2 text-[#635BFF] dark:text-indigo-400">
-                        <CheckCircle2 className="w-5 h-5 cursor-default" />
-                        <p className="font-bold cursor-default">Driver Found!</p>
+                <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="auto-found-title">
+                    <div className="flex items-center gap-2">
+                        <CheckCircle2 className="size-5 text-ok" strokeWidth={1.75} aria-hidden="true" />
+                        <h2 id="auto-found-title" className="text-[18px] font-semibold text-ink">Driver on the way</h2>
                     </div>
-                    <div className="bg-[#635BFF]/5 dark:bg-[#635BFF]/10 rounded-xl p-4 flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-[#111439] flex items-center justify-center text-2xl shadow-inner">
-                            🛺
-                        </div>
-                        <div className="flex-1">
-                            <p className="font-bold text-[#111439] dark:text-white">{driver.name}</p>
-                            <p className="text-sm text-gray-500">{driver.vehicle} · {driver.plate}</p>
-                            <div className="flex items-center gap-3 mt-1 text-sm">
-                                <span className="flex items-center gap-1 text-amber-500 font-semibold"><Star className="w-3 h-3 fill-amber-400" /> {driver.rating}</span>
-                                <span className="text-gray-400">·</span>
-                                <span className="text-[#635BFF] font-semibold">{driver.eta} min away</span>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-2xl font-bold text-[#111439] dark:text-[#00D4FF] flex items-center">
-                                <IndianRupee className="w-5 h-5" />{fareInr}
+                    <div className="flex items-start gap-4 rounded-[var(--radius-sm)] border border-line bg-raised p-4">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[15px] font-semibold text-ink">{driver.name}</p>
+                            <p className="text-[15px] text-muted">{driver.vehicle}</p>
+                            <p className="mt-1 inline-block rounded-[var(--radius-sm)] border border-line px-2 text-[13px] font-medium tracking-wide text-ink">{driver.plate}</p>
+                            <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[13px] text-muted">
+                                <span className="flex items-center gap-1">
+                                    <Star className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                                    <span className="tabular">{driver.rating}</span> rating
+                                </span>
+                                <span className="font-medium text-ink tabular">{driver.eta} min away</span>
                             </p>
-                            <p className="text-xs text-gray-400">Mock paid</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                            <p className="text-[24px] font-semibold leading-tight text-ink tabular">{inr.format(fareInr)}</p>
+                            <p className="text-[13px] text-muted">Paid (demo)</p>
                         </div>
                     </div>
                     {!cancelled ? (
-                        <div className="space-y-2">
-                            <div className="flex items-start gap-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-xl px-3 py-2 border border-red-100 dark:border-red-900/30">
-                                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                                <span>Ride accepted. Cancellation will incur a <strong>₹50 penalty</strong>.</span>
-                            </div>
-                            <button
-                                onClick={() => setCancelled(true)}
-                                className="w-full border-2 border-red-200 dark:border-red-800/40 text-red-500 font-bold py-2.5 rounded-xl text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                            >
-                                Cancel Ride (₹50 Penalty)
-                            </button>
+                        <div className="flex flex-col gap-2">
+                            <p className="text-[13px] text-muted">Cancelling now costs a ₹50 penalty.</p>
+                            <Button variant="outline" className="w-full text-danger" onClick={() => setConfirmCancel(true)}>
+                                Cancel ride
+                            </Button>
                         </div>
                     ) : (
-                        <div className="bg-red-50 dark:bg-red-900/20 rounded-xl px-4 py-3 text-sm text-red-700 dark:text-red-300 font-semibold text-center border border-red-200 dark:border-red-800/40">
-                            ❌ Ride Cancelled · ₹50 penalty charged (mock)
-                        </div>
+                        <p role="status" className="rounded-[var(--radius-sm)] bg-danger-soft px-3 py-2 text-[15px] text-danger">
+                            Ride cancelled. A ₹50 penalty was charged (demo).
+                        </p>
                     )}
-                </motion.div>
+
+                    <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+                        <DialogContent className="sm:max-w-sm">
+                            <DialogHeader className="text-left">
+                                <DialogTitle className="text-[18px] text-ink">Cancel this ride?</DialogTitle>
+                                <DialogDescription className="text-[15px] text-muted">
+                                    {driver.name} has already accepted. You'll be charged a ₹50 penalty.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter className="gap-2">
+                                <Button variant="secondary" onClick={() => setConfirmCancel(false)}>Keep ride</Button>
+                                <Button variant="destructive" onClick={() => { setCancelled(true); setConfirmCancel(false); }}>
+                                    Cancel and pay ₹50
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </section>
             )}
 
             {/* Timeout */}
             {phase === "timeout" && (
-                <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border border-orange-200 dark:border-orange-700/40 space-y-3 text-center"
-                >
-                    <span className="text-4xl">😔</span>
-                    <p className="font-bold text-[#111439] dark:text-white">No Autos Available Nearby</p>
-                    <p className="text-sm text-gray-500">No driver accepted within 2 minutes. Please try again in a few minutes.</p>
-                    <button
-                        onClick={() => { setPhase("idle"); setTimeLeft(120); }}
-                        className="mt-2 bg-[#635BFF] hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl transition-colors shadow-md"
-                    >
-                        Try Again
-                    </button>
-                </motion.div>
+                <section className="flex flex-col items-start gap-3 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="auto-timeout-title">
+                    <h2 id="auto-timeout-title" className="text-[18px] font-semibold text-ink">No autos available nearby</h2>
+                    <p className="text-[15px] text-muted">No driver accepted within 2 minutes. Try again in a few minutes.</p>
+                    <Button onClick={() => { setPhase("idle"); setTimeLeft(120); }}>Try again</Button>
+                </section>
             )}
         </div>
     );
 }
 
-// ── Main Booking Page ──────────────────────────────────────────────────────────
+// ── Main booking page ─────────────────────────────────────────────────────────
 
 export default function BookingPage() {
+    const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
+    const [isDriverMode, setIsDriverMode] = useDriverMode();
     const navigate = useNavigate();
     const location = useLocation();
     const state = location.state as {
@@ -346,7 +392,8 @@ export default function BookingPage() {
     const [busPhase, setBusPhase] = useState<BookingPhase>("idle");
     const [metroTicket, setMetroTicket] = useState<BookingResult | null>(null);
     const [busTicket, setBusTicket] = useState<BookingResult | null>(null);
-    const [activeTab, setActiveTab] = useState<"metro" | "bus" | "auto">("metro");
+    const [activeTab, setActiveTab] = useState<Tab>("metro");
+    const [bookError, setBookError] = useState<Partial<Record<"metro" | "bus", boolean>>>({});
 
     const origin = state?.origin ?? state?.routeData?.routes?.origin ?? "Origin";
     const destination = state?.destination ?? state?.routeData?.routes?.destination ?? "Destination";
@@ -364,24 +411,46 @@ export default function BookingPage() {
     const showBus = hasBus || (!hasMetro && !hasAuto);
     const showAuto = hasAuto;
 
+    const shownTabs: Tab[] = [
+        ...(showBus ? ["bus" as const] : []),
+        ...(showMetro ? ["metro" as const] : []),
+        ...(showAuto ? ["auto" as const] : []),
+    ];
+    // Fallback: show all tabs if no segment info
+    const tabs: Tab[] = shownTabs.length ? shownTabs : ["bus", "metro", "auto"];
+    // The default "metro" tab may not exist for this journey (e.g. a bus-only route): fall back to the first shown tab
+    const currentTab: Tab = tabs.includes(activeTab) ? activeTab : tabs[0];
+
+    // Segments of this journey for a ticket type, and the fare to charge for it
+    const isMetroSeg = (s: BookingSegment) => /metro|subway/i.test(s.mode);
+    const isBusSeg = (s: BookingSegment) => s.mode.toLowerCase() === "bus";
+    const segsFor = (mode: "metro" | "bus") => segments.filter(mode === "metro" ? isMetroSeg : isBusSeg);
+    const fareFor = (mode: "metro" | "bus") => {
+        const known = segsFor(mode).reduce((sum, s) => sum + (Number(s.fare_inr) || 0), 0);
+        return known > 0 ? known : mode === "metro" ? 35 : 20;
+    };
+    const metroFare = fareFor("metro");
+    const busFare = fareFor("bus");
+
     const bookTicket = async (
         mode: "metro" | "bus",
         setPhase: (p: BookingPhase) => void,
         setTicket: (r: BookingResult) => void
     ) => {
         setPhase("processing");
+        setBookError(e => ({ ...e, [mode]: false }));
         const modeLabel = mode === "metro" ? "Metro / Subway" : "Bus";
-        const fareKey = mode === "metro" ? "subway" : "bus";
-        const baseFare = mode === "metro" ? 35 : 20;
 
-        const seg: BookingSegment = {
+        // Use the journey's real legs when the route provided them; otherwise one origin→destination ticket
+        const journeySegs = segsFor(mode).map(s => ({ ...s, mode: modeLabel }));
+        const transitSegments: BookingSegment[] = journeySegs.length ? journeySegs : [{
             mode: modeLabel,
-            line_name: mode === "metro" ? "Pune Metro Purple Line" : "PMPML City Bus",
+            line_name: mode === "metro" ? "Pune Metro" : "PMPML City Bus",
             from_stop: origin,
             to_stop: destination,
-            num_stops: mode === "metro" ? 5 : 8,
+            num_stops: 0,
             fare_inr: 0,
-        };
+        }];
 
         try {
             await new Promise(res => setTimeout(res, 1800)); // mock payment delay
@@ -389,170 +458,124 @@ export default function BookingPage() {
                 origin,
                 destination,
                 route_type: routeType,
-                transit_segments: [seg],
+                transit_segments: transitSegments,
                 passenger_name: "SafarLink User",
-                estimated_fare_inr: baseFare,
+                estimated_fare_inr: fareFor(mode),
             });
             setTicket(result);
             setPhase("done");
         } catch {
             setPhase("idle");
+            setBookError(e => ({ ...e, [mode]: true }));
         }
     };
 
     return (
-        <div className="relative min-h-screen bg-[#F8F8F9] dark:bg-background font-sans overflow-x-hidden">
-            {/* Stripe Gradient Blobs */}
-            <div className="absolute top-[-5%] right-[-5%] w-[400px] h-[400px] bg-[#635BFF] rounded-full blur-[140px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
-            <div className="absolute bottom-[20%] left-[-10%] w-[350px] h-[350px] bg-[#00D4FF] rounded-full blur-[120px] opacity-20 mix-blend-multiply z-0 pointer-events-none"></div>
+        <div className="min-h-screen bg-ground">
+            <Navbar isWomenOnly={isWomenOnly} setIsWomenOnly={setIsWomenOnly} isDriverMode={isDriverMode} setIsDriverMode={setIsDriverMode} />
 
-            <Navbar isWomenOnly={false} setIsWomenOnly={() => { }} isDriverMode={false} setIsDriverMode={() => { }} />
+            <Screen>
+                <div className="mx-auto max-w-[720px]">
+                    <Button variant="ghost" size="sm" className="-ml-3 mb-3 text-muted" onClick={() => navigate(-1)}>
+                        <ArrowLeft strokeWidth={1.75} aria-hidden="true" />
+                        Back
+                    </Button>
 
-            <main className="max-w-2xl mx-auto px-4 py-8 space-y-6 relative z-10">
+                    <PageHeader
+                        title="Book tickets"
+                        subtitle={
+                            <>
+                                {origin} → {destination}
+                                <span className="text-muted"> · <span className="capitalize">{routeType}</span> route · estimated <span className="tabular">{inr.format(fareInr)}</span></span>
+                            </>
+                        }
+                    />
 
-                {/* Back button */}
-                <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm text-gray-500 hover:text-[#111439] dark:hover:text-white transition-colors">
-                    <ArrowLeft className="w-4 h-4" /> Back
-                </button>
-
-                {/* Header */}
-                <div className="bg-white/80 backdrop-blur-md dark:bg-card rounded-3xl p-5 border border-gray-100 dark:border-white/10 shadow-sm">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#111439] dark:text-gray-100">
-                        <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
-                        <span className="truncate">{origin}</span>
-                        <ArrowRight className="w-4 h-4 text-gray-400 shrink-0" />
-                        <MapPin className="w-4 h-4 text-[#635BFF] shrink-0" />
-                        <span className="truncate">{destination}</span>
+                    {/* Mode tabs */}
+                    <div role="tablist" aria-label="Ticket type" className="mt-6 flex gap-1 rounded-[var(--radius-sm)] bg-control p-1">
+                        {tabs.map(tab => {
+                            const { label, Icon, color } = TAB_META[tab];
+                            const selected = currentTab === tab;
+                            return (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    role="tab"
+                                    id={`tab-${tab}`}
+                                    aria-selected={selected}
+                                    aria-controls={`panel-${tab}`}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-[6px] text-sm font-semibold transition-colors ${selected ? "bg-raised text-ink" : "text-muted hover:text-ink"}`}
+                                >
+                                    <Icon className={`size-4 ${selected ? color : ""}`} strokeWidth={1.75} aria-hidden="true" />
+                                    {label}
+                                </button>
+                            );
+                        })}
                     </div>
-                    <div className="flex gap-3 mt-3 text-xs text-gray-500">
-                        <span className="capitalize bg-[#635BFF]/10 dark:bg-[#635BFF]/30 text-[#635BFF] dark:text-indigo-400 font-semibold px-3 py-1 rounded-full">
-                            {routeType} route
-                        </span>
-                        <span className="flex items-center gap-1 font-semibold text-[#111439] dark:text-[#00D4FF]">
-                            <IndianRupee className="w-3 h-3" />
-                            Est. ₹{fareInr}
-                        </span>
+
+                    <div className="mt-6">
+                        {/* BUS */}
+                        {currentTab === "bus" && (
+                            <div role="tabpanel" id="panel-bus" aria-labelledby="tab-bus" className="flex flex-col gap-4">
+                                {busPhase === "idle" && (
+                                    <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="bus-title">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="flex items-center gap-1.5 text-[13px] font-medium text-bus">
+                                                    <Bus className="size-4" strokeWidth={1.75} aria-hidden="true" /> Bus
+                                                </p>
+                                                <h2 id="bus-title" className="mt-0.5 text-[18px] font-semibold text-ink">PMPML bus ticket</h2>
+                                                <p className="text-[15px] text-muted">Fixed fare. Valid for one trip.</p>
+                                            </div>
+                                            <p className="text-[28px] font-semibold leading-tight text-ink tabular">{inr.format(busFare)}</p>
+                                        </div>
+                                        {bookError.bus && <ErrorNote>We couldn't book your ticket. Check your connection and try again.</ErrorNote>}
+                                        <Button size="lg" className="w-full" onClick={() => bookTicket("bus", setBusPhase, setBusTicket)}>
+                                            Pay {inr.format(busFare)} and get ticket
+                                        </Button>
+                                    </section>
+                                )}
+                                {busPhase === "processing" && <Processing detail="Booking your bus ticket" />}
+                                {busPhase === "done" && busTicket && <ETicketCard result={busTicket} />}
+                            </div>
+                        )}
+
+                        {/* METRO */}
+                        {currentTab === "metro" && (
+                            <div role="tabpanel" id="panel-metro" aria-labelledby="tab-metro" className="flex flex-col gap-4">
+                                {metroPhase === "idle" && (
+                                    <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-panel p-5" aria-labelledby="metro-title">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="flex items-center gap-1.5 text-[13px] font-medium text-metro">
+                                                    <Train className="size-4" strokeWidth={1.75} aria-hidden="true" /> Metro
+                                                </p>
+                                                <h2 id="metro-title" className="mt-0.5 text-[18px] font-semibold text-ink">Pune Metro ticket</h2>
+                                                <p className="text-[15px] text-muted">You'll get a QR code to scan at the entry gate.</p>
+                                            </div>
+                                            <p className="text-[28px] font-semibold leading-tight text-ink tabular">{inr.format(metroFare)}</p>
+                                        </div>
+                                        {bookError.metro && <ErrorNote>We couldn't book your ticket. Check your connection and try again.</ErrorNote>}
+                                        <Button size="lg" className="w-full" onClick={() => bookTicket("metro", setMetroPhase, setMetroTicket)}>
+                                            Pay {inr.format(metroFare)} and get QR ticket
+                                        </Button>
+                                    </section>
+                                )}
+                                {metroPhase === "processing" && <Processing detail="Generating your metro QR ticket" />}
+                                {metroPhase === "done" && metroTicket && <ETicketCard result={metroTicket} />}
+                            </div>
+                        )}
+
+                        {/* AUTO */}
+                        {currentTab === "auto" && (
+                            <div role="tabpanel" id="panel-auto" aria-labelledby="tab-auto">
+                                <AutoBookingPanel fareInr={Math.round(fareInr * 0.6)} />
+                            </div>
+                        )}
                     </div>
                 </div>
-
-                {/* Tab selector */}
-                <div className="flex gap-2 bg-white/80 backdrop-blur-md dark:bg-card rounded-2xl p-1.5 border border-gray-100 dark:border-white/10 shadow-sm">
-                    {showBus && (
-                        <button
-                            onClick={() => setActiveTab("bus")}
-                            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "bus" ? "bg-red-600 text-white shadow-sm" : "text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"}`}
-                        >
-                            <Bus className="w-4 h-4" /> Book Bus
-                        </button>
-                    )}
-                    {showMetro && (
-                        <button
-                            onClick={() => setActiveTab("metro")}
-                            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "metro" ? "bg-purple-600 text-white shadow-sm" : "text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"}`}
-                        >
-                            <Train className="w-4 h-4" /> Book Metro
-                        </button>
-                    )}
-                    {showAuto && (
-                        <button
-                            onClick={() => setActiveTab("auto")}
-                            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "auto" ? "bg-amber-500 text-white shadow-sm" : "text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"}`}
-                        >
-                            <Car className="w-4 h-4" /> Book Auto
-                        </button>
-                    )}
-                    {/* Fallback: show all tabs if no segment info */}
-                    {!showBus && !showMetro && !showAuto && (
-                        <>
-                            <button onClick={() => setActiveTab("bus")} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "bus" ? "bg-red-600 text-white" : "text-gray-500"}`}><Bus className="w-4 h-4" /> Bus</button>
-                            <button onClick={() => setActiveTab("metro")} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "metro" ? "bg-purple-600 text-white" : "text-gray-500"}`}><Train className="w-4 h-4" /> Metro</button>
-                            <button onClick={() => setActiveTab("auto")} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "auto" ? "bg-amber-500 text-white" : "text-gray-500"}`}><Car className="w-4 h-4" /> Auto</button>
-                        </>
-                    )}
-                </div>
-
-                {/* Tab content */}
-                <AnimatePresence mode="wait">
-                    {/* BUS */}
-                    {activeTab === "bus" && (
-                        <motion.div key="bus" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="space-y-4">
-                            {busPhase === "idle" && (
-                                <div className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border border-red-100 dark:border-red-900/30 space-y-3 shadow-sm">
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-3xl">🚌</span>
-                                        <div>
-                                            <p className="font-bold text-[#111439] dark:text-white">Book PMPML Bus Ticket</p>
-                                            <p className="text-sm text-gray-500">Fixed fare · Valid for 1 journey</p>
-                                        </div>
-                                        <span className="ml-auto text-2xl font-bold text-red-600 dark:text-red-400 flex items-center">
-                                            <IndianRupee className="w-5 h-5" />20
-                                        </span>
-                                    </div>
-                                    <button
-                                        onClick={() => bookTicket("bus", setBusPhase, setBusTicket)}
-                                        className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
-                                    >
-                                        <Ticket className="w-4 h-4" /> Pay ₹20 & Get Ticket
-                                    </button>
-                                </div>
-                            )}
-                            {busPhase === "processing" && (
-                                <div className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-8 border border-gray-100 dark:border-white/10 text-center space-y-3 shadow-sm">
-                                    <Loader2 className="w-10 h-10 animate-spin text-red-600 mx-auto" />
-                                    <p className="font-semibold text-[#111439] dark:text-gray-200">Processing payment…</p>
-                                    <p className="text-sm text-gray-400">Booking your bus ticket</p>
-                                </div>
-                            )}
-                            {busPhase === "done" && busTicket && <ETicketCard result={busTicket} />}
-                        </motion.div>
-                    )}
-
-                    {/* METRO */}
-                    {activeTab === "metro" && (
-                        <motion.div key="metro" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="space-y-4">
-                            {metroPhase === "idle" && (
-                                <div className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-5 border border-purple-100 dark:border-purple-900/30 space-y-3 shadow-sm">
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-3xl">🚇</span>
-                                        <div>
-                                            <p className="font-bold text-[#111439] dark:text-white">Book Pune Metro Ticket</p>
-                                            <p className="text-sm text-gray-500">QR ticket · Scan at entry gate</p>
-                                        </div>
-                                        <span className="ml-auto text-2xl font-bold text-purple-600 dark:text-purple-400 flex items-center">
-                                            <IndianRupee className="w-5 h-5" />35
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-xs text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 rounded-xl px-3 py-2">
-                                        <Shield className="w-3.5 h-3.5" />
-                                        A QR code will be generated for scanner at platform gates
-                                    </div>
-                                    <button
-                                        onClick={() => bookTicket("metro", setMetroPhase, setMetroTicket)}
-                                        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
-                                    >
-                                        <Ticket className="w-4 h-4" /> Pay ₹35 & Get QR Ticket
-                                    </button>
-                                </div>
-                            )}
-                            {metroPhase === "processing" && (
-                                <div className="bg-white/80 backdrop-blur-sm dark:bg-card rounded-2xl p-8 border border-gray-100 dark:border-white/10 text-center space-y-3 shadow-sm">
-                                    <Loader2 className="w-10 h-10 animate-spin text-purple-600 mx-auto" />
-                                    <p className="font-semibold text-[#111439] dark:text-gray-200">Processing payment…</p>
-                                    <p className="text-sm text-gray-400">Generating your Metro QR ticket</p>
-                                </div>
-                            )}
-                            {metroPhase === "done" && metroTicket && <ETicketCard result={metroTicket} />}
-                        </motion.div>
-                    )}
-
-                    {/* AUTO */}
-                    {activeTab === "auto" && (
-                        <motion.div key="auto" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
-                            <AutoBookingPanel fareInr={Math.round(fareInr * 0.6)} />
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </main>
+            </Screen>
         </div>
     );
 }

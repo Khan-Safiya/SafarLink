@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, X, CheckCircle2, Send } from "lucide-react";
+import { AlertTriangle, CarFront, CheckCircle2, Construction, Droplet, Send, ShieldAlert, Waves, type LucideIcon } from "lucide-react";
+import { SERVER_URL } from "../config";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export type IncidentType =
     | "road_blocked"
@@ -22,13 +26,13 @@ export interface Incident {
     createdAt: string;
 }
 
-const INCIDENT_TYPES: { key: IncidentType; label: string; emoji: string }[] = [
-    { key: "road_blocked", label: "Road Blocked", emoji: "🚧" },
-    { key: "accident", label: "Accident", emoji: "💥" },
-    { key: "waterlogging", label: "Waterlogging", emoji: "🌊" },
-    { key: "police_naka", label: "Police Naka", emoji: "🚔" },
-    { key: "oil_spill", label: "Oil Spill", emoji: "🛢️" },
-    { key: "other", label: "Other", emoji: "⚠️" },
+const INCIDENT_TYPES: { key: IncidentType; label: string; icon: LucideIcon }[] = [
+    { key: "road_blocked", label: "Road blocked", icon: Construction },
+    { key: "accident", label: "Accident", icon: CarFront },
+    { key: "waterlogging", label: "Waterlogging", icon: Waves },
+    { key: "police_naka", label: "Police check", icon: ShieldAlert },
+    { key: "oil_spill", label: "Oil spill", icon: Droplet },
+    { key: "other", label: "Other", icon: AlertTriangle },
 ];
 
 interface Props {
@@ -61,7 +65,7 @@ export default function IncidentReporter({ routeId, userLat, userLng, onReport }
 
         // POST to backend
         try {
-            await fetch("http://localhost:5000/api/incidents", {
+            await fetch(`${SERVER_URL}/api/incidents`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(incident),
@@ -80,95 +84,82 @@ export default function IncidentReporter({ routeId, userLat, userLng, onReport }
 
     return (
         <>
-            {/* Trigger button */}
-            <button
-                onClick={() => setOpen(true)}
-                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors shadow-md shadow-orange-500/20"
-            >
-                <AlertTriangle className="w-4 h-4" />
-                Report Incident
-            </button>
+            <Button variant="secondary" onClick={() => setOpen(true)}>
+                <AlertTriangle className="text-warn" strokeWidth={1.75} aria-hidden="true" />
+                Report an incident
+            </Button>
 
-            {/* Modal */}
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[999] bg-black/50 flex items-end sm:items-center justify-center p-4"
-                        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
-                    >
-                        <motion.div
-                            initial={{ y: 60, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: 60, opacity: 0 }}
-                            className="bg-white dark:bg-[#1a1a2e] rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl"
-                        >
-                            {submitted ? (
-                                <div className="flex flex-col items-center gap-3 py-6">
-                                    <CheckCircle2 className="w-14 h-14 text-emerald-500" />
-                                    <p className="font-bold text-gray-900 dark:text-white text-lg">Reported!</p>
-                                    <p className="text-sm text-gray-500 text-center">
-                                        All users on this route have been alerted.
-                                    </p>
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <AlertTriangle className="w-5 h-5 text-orange-500" />
-                                            <p className="font-bold text-gray-900 dark:text-white">Report Incident</p>
-                                        </div>
-                                        <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600">
-                                            <X className="w-5 h-5" />
-                                        </button>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-md">
+                    <div aria-live="polite">
+                        {submitted ? (
+                            <div className="flex flex-col items-center gap-2 py-6 text-center">
+                                <CheckCircle2 className="h-8 w-8 text-ok" strokeWidth={1.75} aria-hidden="true" />
+                                <DialogTitle className="text-[18px]">Incident reported</DialogTitle>
+                                <DialogDescription className="text-[15px]">
+                                    Riders on this route have been alerted.
+                                </DialogDescription>
+                            </div>
+                        ) : (
+                            <form
+                                className="flex flex-col gap-5"
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    handleSubmit();
+                                }}
+                            >
+                                <DialogHeader className="pr-8">
+                                    <DialogTitle className="text-[18px]">Report an incident</DialogTitle>
+                                    <DialogDescription className="text-[15px]">
+                                        Choose what's ahead. Everyone on this route will see it on their map.
+                                    </DialogDescription>
+                                </DialogHeader>
+
+                                <fieldset>
+                                    <legend className="mb-2 text-[13px] font-medium text-ink">What's happening?</legend>
+                                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                        {INCIDENT_TYPES.map(({ key, label, icon: Icon }) => {
+                                            const isOn = selected === key;
+                                            return (
+                                                <button
+                                                    key={key}
+                                                    type="button"
+                                                    aria-pressed={isOn}
+                                                    onClick={() => setSelected(key)}
+                                                    className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border p-3 text-[13px] font-medium transition-colors ${isOn
+                                                        ? "border-accent bg-accent-soft text-ink"
+                                                        : "border-line bg-raised text-ink hover:border-faint"
+                                                        }`}
+                                                >
+                                                    <Icon className={`h-5 w-5 ${isOn ? "text-accent" : "text-muted"}`} strokeWidth={1.75} aria-hidden="true" />
+                                                    <span className="text-center leading-tight">{label}</span>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
+                                </fieldset>
 
-                                    <p className="text-xs text-gray-400">
-                                        Select the type of issue ahead. All users on this route will be alerted instantly.
-                                    </p>
-
-                                    {/* Type grid */}
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {INCIDENT_TYPES.map(({ key, label, emoji }) => (
-                                            <button
-                                                key={key}
-                                                onClick={() => setSelected(key)}
-                                                className={`flex flex-col items-center gap-1 p-3 rounded-2xl border text-xs font-semibold transition-all ${selected === key
-                                                    ? "bg-orange-500 border-orange-500 text-white"
-                                                    : "bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-orange-300"
-                                                    }`}
-                                            >
-                                                <span className="text-2xl">{emoji}</span>
-                                                <span className="text-center leading-tight">{label}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-
-                                    {/* Optional description */}
-                                    <input
-                                        type="text"
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="incident-note">Note (optional)</Label>
+                                    <Input
+                                        id="incident-note"
+                                        name="incident-note"
+                                        autoComplete="off"
                                         value={description}
                                         onChange={(e) => setDescription(e.target.value)}
-                                        placeholder="Add a note (optional)..."
-                                        className="w-full text-sm bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2.5 outline-none focus:border-orange-400 dark:text-white placeholder-gray-400"
+                                        placeholder="For example, left lane closed near the flyover"
                                     />
+                                </div>
 
-                                    <button
-                                        onClick={handleSubmit}
-                                        disabled={!selected}
-                                        className="w-full flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-2xl transition-colors"
-                                    >
-                                        <Send className="w-4 h-4" />
-                                        Alert All Users on This Route
-                                    </button>
-                                </>
-                            )}
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                <Button type="submit" disabled={!selected} className="w-full">
+                                    <Send strokeWidth={1.75} aria-hidden="true" />
+                                    Alert riders on this route
+                                </Button>
+                            </form>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

@@ -1,5 +1,19 @@
 import os
-from fastapi import FastAPI, HTTPException
+import re
+from dotenv import load_dotenv
+
+load_dotenv()
+
+_REQUIRED_ENV = ("GOOGLE_MAPS_API_KEY", "GROQ_API_KEY")
+_missing = [k for k in _REQUIRED_ENV if not os.getenv(k)]
+if _missing:
+    raise RuntimeError(
+        f"Missing required environment variables: {', '.join(_missing)}. "
+        "Copy chatbot/.env.example to chatbot/.env and fill them in."
+    )
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,6 +31,12 @@ from bot import router as whatsapp_router, send_whatsapp_message
 app = FastAPI(title="Maps Buddy API")
 
 app.include_router(whatsapp_router)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    # Upstream failures (Groq / Google Maps) shouldn't leak as bare-text 500s.
+    return JSONResponse(status_code=502, content={"detail": f"Upstream service error: {type(exc).__name__}"})
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,7 +71,8 @@ async def export_route_pdf(body: RouteQuery):
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query must not be empty.")
     route_output = run_route_agent(body.query)
-    filename = "_".join(body.query.lower().split())[:60] + ".pdf"
+    slug = re.sub(r"[^a-z0-9]+", "_", body.query.lower()).strip("_")[:60] or "route"
+    filename = slug + ".pdf"
     filepath = os.path.join(EXPORT_DIR, filename)
     generate_pdf(route_output, filepath)
     return FileResponse(filepath, media_type="application/pdf", filename=filename)

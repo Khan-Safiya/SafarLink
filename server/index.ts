@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import cors from 'cors';
@@ -7,7 +7,7 @@ import { Server } from 'socket.io';
 import { swaggerUi, specs } from './config/swagger';
 import { setupSocket } from './socket';
 
-dotenv.config({ override: true });
+dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
@@ -56,7 +56,21 @@ app.get('/', (req: Request, res: Response) => {
   res.send('Last Mile Connectivity API is running');
 });
 
-mongoose.connect(process.env.MONGO_URI as string)
+app.get('/health', (req: Request, res: Response) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({ status: dbUp ? 'ok' : 'degraded', db: dbUp ? 'connected' : 'disconnected' });
+});
+
+// Central error handler — Clerk throws "Unauthenticated" for missing/invalid tokens.
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  if (err?.message === 'Unauthenticated') {
+    return res.status(401).json({ error: 'Unauthenticated' });
+  }
+  console.error(err);
+  res.status(err?.status || 500).json({ error: err?.message || 'Internal Server Error' });
+});
+
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/safarlink')
   .then(() => console.log('MongoDB connected'))
   .catch((err) => console.log('MongoDB connection error:', err));
 

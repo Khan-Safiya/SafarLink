@@ -1,4 +1,5 @@
-import { CheckCircle2, Circle, Clock, ShieldCheck } from "lucide-react";
+import { Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface Step {
     id: string;
@@ -7,58 +8,80 @@ interface Step {
 }
 
 const steps: Step[] = [
-    { id: '1', label: 'Identity Verification', status: 'completed' },
-    { id: '2', label: 'Vehicle Inspection', status: 'completed' },
-    { id: '3', label: 'Background Check', status: 'current' },
-    { id: '4', label: 'Training Module', status: 'pending' },
+    { id: '1', label: 'Identity verification', status: 'completed' },
+    { id: '2', label: 'Vehicle inspection', status: 'completed' },
+    { id: '3', label: 'Background check', status: 'current' },
+    { id: '4', label: 'Training module', status: 'pending' },
 ];
 
+const STATUS_TEXT: Record<Step["status"], string> = {
+    completed: "Done",
+    current: "In progress",
+    pending: "Not started",
+};
+
 export default function VerificationStatusStepper() {
+    const doneCount = steps.filter((s) => s.status === 'completed').length;
+    const allDone = doneCount === steps.length;
+
     return (
-        <div className="bg-white dark:bg-card p-6 rounded-2xl border border-gray-100 dark:border-white/5 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
+        <section aria-labelledby="verification-title" className="rounded-[var(--radius)] bg-panel p-5">
+            <div className="flex items-start justify-between gap-3">
                 <div>
-                    <h3 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                        <ShieldCheck className="w-5 h-5 text-[#635BFF]" />
-                        Verification Status
-                    </h3>
-                    <p className="text-sm text-gray-500">Complete all steps to start earning.</p>
+                    <h2 id="verification-title" className="text-[18px] font-semibold text-ink">Verification</h2>
+                    <p className="mt-1 text-[13px] text-muted">
+                        {allDone ? "You're verified and can take rides." : "Finish every step to start taking rides."}
+                    </p>
                 </div>
-                <div className="text-right">
-                    <span className="text-2xl font-bold text-[#635BFF]">75%</span>
-                </div>
+                <Badge variant={allDone ? "success" : "warning"} className="text-[13px]">
+                    {allDone ? "Verified" : "Pending"}
+                </Badge>
             </div>
 
-            <div className="relative">
-                {/* Connecting Line */}
-                <div className="absolute left-[15px] top-2 bottom-2 w-0.5 bg-gray-100 dark:bg-white/10 -z-10"></div>
+            <p className="mt-4 text-[13px] text-muted">
+                <span className="tabular font-medium text-ink">{doneCount} of {steps.length}</span> steps done
+            </p>
 
-                <div className="space-y-6">
-                    {steps.map((step) => (
-                        <div key={step.id} className="flex items-center gap-4">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 ${step.status === 'completed' ? 'bg-[#635BFF]/10 border-[#635BFF] text-[#635BFF]' :
-                                step.status === 'current' ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-[#00D4FF] animate-pulse' :
-                                    'bg-gray-50 border-gray-200 text-gray-300'
-                                }`}>
-                                {step.status === 'completed' ? <CheckCircle2 className="w-5 h-5" /> :
-                                    step.status === 'current' ? <Clock className="w-5 h-5" /> :
-                                        <Circle className="w-5 h-5" />}
+            <ol className="mt-4">
+                {steps.map((step, i) => {
+                    const isLast = i === steps.length - 1;
+                    return (
+                        <li
+                            key={step.id}
+                            aria-current={step.status === 'current' ? 'step' : undefined}
+                            className="relative flex gap-3 pb-5 last:pb-0"
+                        >
+                            {/* Connector to the next step */}
+                            {!isLast && (
+                                <span
+                                    aria-hidden="true"
+                                    className={`absolute left-[11px] top-7 bottom-1 w-px ${step.status === 'completed' ? 'bg-ok' : 'bg-line'}`}
+                                />
+                            )}
+                            <span
+                                aria-hidden="true"
+                                className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular ${step.status === 'completed'
+                                    ? 'bg-ok text-on-accent'
+                                    : step.status === 'current'
+                                        ? 'border-2 border-accent bg-raised text-accent'
+                                        : 'border border-line bg-raised text-muted'
+                                    }`}
+                            >
+                                {step.status === 'completed' ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : i + 1}
+                            </span>
+                            <div className="min-w-0 pt-0.5">
+                                <p className={`text-[15px] leading-tight ${step.status === 'pending' ? 'text-muted' : 'font-medium text-ink'}`}>
+                                    {step.label}
+                                </p>
+                                <p className={`mt-1 text-[13px] ${step.status === 'current' ? 'text-accent' : 'text-muted'}`}>
+                                    {STATUS_TEXT[step.status]}
+                                    {step.status === 'current' && " · usually takes 24–48 hours"}
+                                </p>
                             </div>
-                            <div>
-                                <p className={`font-medium ${step.status === 'completed' ? 'text-gray-900 dark:text-white' :
-                                    step.status === 'current' ? 'text-[#00D4FF] font-bold' :
-                                        'text-gray-400'
-                                    }`}>{step.label}</p>
-                                {step.status === 'current' && (
-                                    <p className="text-xs text-[#00D4FF] mt-1">
-                                        In progress... usually takes 24-48 hours.
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
+                        </li>
+                    );
+                })}
+            </ol>
+        </section>
     );
 }

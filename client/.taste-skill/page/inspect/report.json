@@ -1,0 +1,2162 @@
+{
+ "url": "http://localhost:4173/",
+ "at": "2026-11-14T09:41:35.823Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 8,
+   "filled": [
+    1,
+    0.48,
+    0.67,
+    0.99,
+    0.87,
+    0.34,
+    0.87,
+    0.93
+   ],
+   "motion": {
+    "elements": 21,
+    "css": 0,
+    "transitions": 21,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 6912,
+     "screens": 7.7,
+     "words": 575,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "anand-nagar-sign-YxkVxAuV.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "chars": 24,
+     "lines": 2,
+     "size": 76,
+     "vw": 5.3,
+     "font": "Figtree",
+     "weight": 700,
+     "tracking": -0.03,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.38,
+     "top": 224,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "lines": 2,
+     "size": 76,
+     "font": "Figtree"
+    },
+    "headings": [
+     {
+      "text": "One ticket, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 2,
+      "size": 76,
+      "vw": 5.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.38,
+      "top": 224,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.11,
+      "top": 734,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.06,
+      "top": 734,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Above the traffic",
+      "words": 3,
+      "chars": 17,
+      "lines": 1,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.37,
+      "top": 1576,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "What's on board",
+      "words": 3,
+      "chars": 15,
+      "lines": 1,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 2396,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "From your door to theirs",
+      "words": 5,
+      "chars": 24,
+      "lines": 2,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 3632,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 48,
+      "vw": 3.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.57,
+      "top": 4546,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every leg, one ticket.",
+      "words": 4,
+      "chars": 22,
+      "lines": 2,
+      "size": 144,
+      "vw": 10,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.83,
+      "top": 5614,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SafarLink",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 129.6,
+      "vw": 9,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 6675,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 9,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 3,
+     "centered": 2,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Figtree",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      48,
+      76,
+      130,
+      144
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Figtree",
+      "size": 17,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.2
+     },
+     "measureChars": 49,
+     "max": {
+      "size": 144,
+      "vw": 10,
+      "font": "Figtree",
+      "text": "Every leg,one ticket."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.07,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0e1413",
+     "bodyBgHsl": {
+      "h": 170,
+      "s": 0.18,
+      "l": 0.07
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0e1413",
+       "top": 0,
+       "hsl": {
+        "h": 170,
+        "s": 0.18,
+        "l": 0.07
+       }
+      },
+      {
+       "color": "#123430",
+       "top": 0,
+       "hsl": {
+        "h": 173,
+        "s": 0.49,
+        "l": 0.14
+       }
+      },
+      {
+       "color": "#1b2523",
+       "top": 168,
+       "hsl": {
+        "h": 168,
+        "s": 0.16,
+        "l": 0.13
+       }
+      },
+      {
+       "color": "#151d1b",
+       "top": 2180,
+       "hsl": {
+        "h": 165,
+        "s": 0.16,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#e6edea",
+       "top": 5494,
+       "hsl": {
+        "h": 154,
+        "s": 0.16,
+        "l": 0.92
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#e6edea",
+       "share": 0.47
+      },
+      {
+       "color": "#9aaba6",
+       "share": 0.45
+      },
+      {
+       "color": "#0e1413",
+       "share": 0.07
+      },
+      {
+       "color": "#04201c",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#e6edea",
+      "hsl": {
+       "h": 154,
+       "s": 0.16,
+       "l": 0.92
+      },
+      "fg": "#0e1413"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 8,
+     "height": 40,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Plan a trip",
+      "Swargate → Civil Court",
+      "Vanaz, Kothrud → Pune Station",
+      "PCMC → Hinjewadi Phase 1"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 7,
+     "boxRadius": 8,
+     "squareMedia": 4,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": false,
+     "height": 72,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "figtree"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 6912,
+    "margins": {
+     "left": 120,
+     "right": 72
+    },
+    "sections": [
+     {
+      "sel": "section.landing.bg-[var(--field)]",
+      "tag": "section",
+      "top": 0,
+      "height": 1158,
+      "words": 106,
+      "media": 0,
+      "middle": 179,
+      "heading": {
+       "text": "One ticket,",
+       "size": 76,
+       "tag": "h1"
+      },
+      "left": 194,
+      "right": 168,
+      "textLeft": 194,
+      "textRight": 168,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 1158,
+      "height": 1022,
+      "words": 42,
+      "media": 1,
+      "middle": 64,
+      "heading": {
+       "text": "Above the traffic",
+       "size": 48,
+       "tag": "h2"
+      },
+      "left": 152,
+      "right": 209,
+      "textLeft": 152,
+      "textRight": 209,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#features.bg-panel.py-[120px]",
+      "tag": "section",
+      "top": 2180,
+      "height": 1291,
+      "words": 143,
+      "media": 2,
+      "middle": 160,
+      "heading": {
+       "text": "What's on board",
+       "size": 48,
+       "tag": "h2"
+      },
+      "left": 200,
+      "right": 152,
+      "textLeft": 200,
+      "textRight": 183,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.landing.scroll-mt-4",
+      "tag": "section",
+      "top": 3472,
+      "height": 914,
+      "words": 93,
+      "media": 1,
+      "middle": 256,
+      "heading": {
+       "text": "From your door to theirs",
+       "size": 48,
+       "tag": "h2"
+      },
+      "left": 152,
+      "right": 188,
+      "textLeft": 152,
+      "textRight": 188,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 4386,
+      "height": 1108,
+      "words": 62,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 48,
+       "tag": "h2"
+      },
+      "left": 310,
+      "right": 310,
+      "textLeft": 310,
+      "textRight": 450,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.flex.min-h-[80svh]",
+      "tag": "section",
+      "top": 5494,
+      "height": 720,
+      "words": 23,
+      "media": 0,
+      "middle": 439,
+      "heading": {
+       "text": "Every leg,",
+       "size": 144,
+       "tag": "h2"
+      },
+      "left": 120,
+      "right": 152,
+      "textLeft": 120,
+      "textRight": 152,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-ground.p-2",
+      "tag": "footer",
+      "top": 6214,
+      "height": 698,
+      "words": 101,
+      "media": 0,
+      "middle": 126,
+      "heading": {
+       "text": "SafarLink",
+       "size": 130,
+       "tag": "p"
+      },
+      "left": 36,
+      "right": 36,
+      "textLeft": 36,
+      "textRight": 43,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [
+     {
+      "top": 1976,
+      "height": 364
+     },
+     {
+      "top": 3312,
+      "height": 312
+     },
+     {
+      "top": 4212,
+      "height": 328
+     }
+    ],
+    "h1s": [
+     {
+      "text": "One ticket, door to door",
+      "size": 76,
+      "top": 224,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 120,
+      "n": 3
+     },
+     {
+      "x": 200,
+      "n": 3
+     },
+     {
+      "x": 860,
+      "n": 3
+     },
+     {
+      "x": 152,
+      "n": 2
+     },
+     {
+      "x": 752,
+      "n": 2
+     },
+     {
+      "x": 310,
+      "n": 1
+     },
+     {
+      "x": 446,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 15,
+    "bodySize": 14,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.25,
+    "voidBox": {
+     "x": 0,
+     "y": 120,
+     "w": 420,
+     "h": 780
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 9,
+   "filled": [
+    1,
+    0.3,
+    0.8,
+    1,
+    1,
+    1,
+    0.53,
+    0.87,
+    1
+   ],
+   "motion": {
+    "elements": 21,
+    "css": 0,
+    "transitions": 21,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 9142,
+     "screens": 8.9,
+     "words": 575,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "anand-nagar-sign-YxkVxAuV.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "chars": 24,
+     "lines": 2,
+     "size": 64.5,
+     "vw": 8.4,
+     "font": "Figtree",
+     "weight": 700,
+     "tracking": -0.03,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.71,
+     "top": 224,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "lines": 2,
+     "size": 64.5,
+     "font": "Figtree"
+    },
+    "headings": [
+     {
+      "text": "One ticket, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 2,
+      "size": 64.5,
+      "vw": 8.4,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.71,
+      "top": 224,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.13,
+      "top": 712,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.08,
+      "top": 712,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Above the traffic",
+      "words": 3,
+      "chars": 17,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.42,
+      "top": 1594,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "What's on board",
+      "words": 3,
+      "chars": 15,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.79,
+      "top": 2454,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "From your door to theirs",
+      "words": 5,
+      "chars": 24,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4743,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 32,
+      "vw": 4.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 6355,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every leg, one ticket.",
+      "words": 4,
+      "chars": 22,
+      "lines": 2,
+      "size": 76.8,
+      "vw": 10,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 7406,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SafarLink",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 69.1,
+      "vw": 9,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.36,
+      "top": 8163,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 9,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 3,
+     "centered": 2,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Figtree",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      32,
+      65,
+      69,
+      77
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Figtree",
+      "size": 17,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.2
+     },
+     "measureChars": 38,
+     "max": {
+      "size": 76.8,
+      "vw": 10,
+      "font": "Figtree",
+      "text": "Every leg,one ticket."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.07,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0e1413",
+     "bodyBgHsl": {
+      "h": 170,
+      "s": 0.18,
+      "l": 0.07
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0e1413",
+       "top": 0,
+       "hsl": {
+        "h": 170,
+        "s": 0.18,
+        "l": 0.07
+       }
+      },
+      {
+       "color": "#123430",
+       "top": 0,
+       "hsl": {
+        "h": 173,
+        "s": 0.49,
+        "l": 0.14
+       }
+      },
+      {
+       "color": "#1b2523",
+       "top": 168,
+       "hsl": {
+        "h": 168,
+        "s": 0.16,
+        "l": 0.13
+       }
+      },
+      {
+       "color": "#151d1b",
+       "top": 2238,
+       "hsl": {
+        "h": 165,
+        "s": 0.16,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#e6edea",
+       "top": 7286,
+       "hsl": {
+        "h": 154,
+        "s": 0.16,
+        "l": 0.92
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#e6edea",
+       "share": 0.47
+      },
+      {
+       "color": "#9aaba6",
+       "share": 0.45
+      },
+      {
+       "color": "#0e1413",
+       "share": 0.07
+      },
+      {
+       "color": "#04201c",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#e6edea",
+      "hsl": {
+       "h": 154,
+       "s": 0.16,
+       "l": 0.92
+      },
+      "fg": "#0e1413"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 8,
+     "height": 40,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Plan a trip",
+      "Swargate → Civil Court",
+      "Vanaz, Kothrud → Pune Station",
+      "PCMC → Hinjewadi Phase 1"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 7,
+     "boxRadius": 8,
+     "squareMedia": 4,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": false,
+     "height": 72,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "figtree"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 9142,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.landing.bg-[var(--field)]",
+      "tag": "section",
+      "top": 0,
+      "height": 1120,
+      "words": 106,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "One ticket,",
+       "size": 65,
+       "tag": "h1"
+      },
+      "left": 74,
+      "right": 48,
+      "textLeft": 74,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 1120,
+      "height": 1119,
+      "words": 42,
+      "media": 1,
+      "middle": 64,
+      "heading": {
+       "text": "Above the traffic",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 33,
+      "textLeft": 32,
+      "textRight": 33,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#features.bg-panel.py-[120px]",
+      "tag": "section",
+      "top": 2238,
+      "height": 2345,
+      "words": 143,
+      "media": 2,
+      "middle": 0,
+      "heading": {
+       "text": "What's on board",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 80,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.landing.scroll-mt-4",
+      "tag": "section",
+      "top": 4583,
+      "height": 1612,
+      "words": 93,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "From your door to theirs",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 44,
+      "textLeft": 32,
+      "textRight": 68,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 6195,
+      "height": 1091,
+      "words": 62,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 106,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.flex.min-h-[80svh]",
+      "tag": "section",
+      "top": 7286,
+      "height": 819,
+      "words": 23,
+      "media": 0,
+      "middle": 158,
+      "heading": {
+       "text": "Every leg,",
+       "size": 77,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 64,
+      "textLeft": 32,
+      "textRight": 64,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-ground.p-2",
+      "tag": "footer",
+      "top": 8105,
+      "height": 1037,
+      "words": 101,
+      "media": 0,
+      "middle": 149,
+      "heading": {
+       "text": "SafarLink",
+       "size": 69,
+       "tag": "p"
+      },
+      "left": 36,
+      "right": 36,
+      "textLeft": 36,
+      "textRight": 233,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [
+     {
+      "top": 2032,
+      "height": 416
+     },
+     {
+      "top": 4424,
+      "height": 316
+     },
+     {
+      "top": 5976,
+      "height": 376
+     },
+     {
+      "top": 7560,
+      "height": 448
+     }
+    ],
+    "h1s": [
+     {
+      "text": "One ticket, door to door",
+      "size": 65,
+      "top": 224,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 6
+     },
+     {
+      "x": 68,
+      "n": 3
+     },
+     {
+      "x": 80,
+      "n": 3
+     },
+     {
+      "x": 416,
+      "n": 2
+     },
+     {
+      "x": 110,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 15,
+    "bodySize": 14,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    1,
+    0.74,
+    0.63,
+    1,
+    1,
+    1,
+    0.74,
+    0.71,
+    0.97,
+    0.96
+   ],
+   "motion": {
+    "elements": 21,
+    "css": 0,
+    "transitions": 21,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 392,
+     "h": 849
+    },
+    "page": {
+     "height": 8253,
+     "screens": 9.7,
+     "words": 566,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "metro-window-ByqOBOB5.jpg",
+      "civil-court-station-B2AjfY8N.jpg",
+      "anand-nagar-sign-YxkVxAuV.jpg",
+      "pune-metro-map-DbtQn-Yf.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "chars": 24,
+     "lines": 2,
+     "size": 44,
+     "vw": 11.2,
+     "font": "Figtree",
+     "weight": 700,
+     "tracking": -0.03,
+     "leading": 0.98,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.81,
+     "top": 160,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "One ticket, door to door",
+     "words": 5,
+     "lines": 2,
+     "size": 44,
+     "font": "Figtree"
+    },
+    "headings": [
+     {
+      "text": "One ticket, door to door",
+      "words": 5,
+      "chars": 24,
+      "lines": 2,
+      "size": 44,
+      "vw": 11.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 0.98,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.81,
+      "top": 160,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "19 min",
+      "words": 2,
+      "chars": 6,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.26,
+      "top": 683,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "₹20",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.15,
+      "top": 683,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Above the traffic",
+      "words": 3,
+      "chars": 17,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.91,
+      "top": 1745,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "What's on board",
+      "words": 3,
+      "chars": 15,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.81,
+      "top": 2370,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "From your door to theirs",
+      "words": 5,
+      "chars": 24,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.91,
+      "top": 4187,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Questions riders ask",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.91,
+      "top": 5512,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every leg, one ticket.",
+      "words": 4,
+      "chars": 22,
+      "lines": 2,
+      "size": 56,
+      "vw": 14.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.91,
+      "top": 6558,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SafarLink",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 56,
+      "vw": 14.3,
+      "font": "Figtree",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.57,
+      "top": 7173,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 9,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 3,
+     "centered": 2,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Figtree",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      32,
+      44,
+      56
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": {
+      "font": "Figtree",
+      "size": 17,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.2
+     },
+     "measureChars": 42,
+     "max": {
+      "size": 56,
+      "vw": 14.3,
+      "font": "Figtree",
+      "text": "Every leg,one ticket."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.07,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0e1413",
+     "bodyBgHsl": {
+      "h": 170,
+      "s": 0.18,
+      "l": 0.07
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0e1413",
+       "top": 0,
+       "hsl": {
+        "h": 170,
+        "s": 0.18,
+        "l": 0.07
+       }
+      },
+      {
+       "color": "#123430",
+       "top": 0,
+       "hsl": {
+        "h": 173,
+        "s": 0.49,
+        "l": 0.14
+       }
+      },
+      {
+       "color": "#1b2523",
+       "top": 112,
+       "hsl": {
+        "h": 168,
+        "s": 0.16,
+        "l": 0.13
+       }
+      },
+      {
+       "color": "#151d1b",
+       "top": 2194,
+       "hsl": {
+        "h": 165,
+        "s": 0.16,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#e6edea",
+       "top": 6438,
+       "hsl": {
+        "h": 154,
+        "s": 0.16,
+        "l": 0.92
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#e6edea",
+       "share": 0.46
+      },
+      {
+       "color": "#9aaba6",
+       "share": 0.45
+      },
+      {
+       "color": "#0e1413",
+       "share": 0.07
+      },
+      {
+       "color": "#04201c",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#e6edea",
+      "hsl": {
+       "h": 154,
+       "s": 0.16,
+       "l": 0.92
+      },
+      "fg": "#0e1413"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 8,
+     "height": 40,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Plan a trip",
+      "Swargate → Civil Court",
+      "Vanaz, Kothrud → Pune Station",
+      "PCMC → Hinjewadi Phase 1"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 7,
+     "boxRadius": 8,
+     "squareMedia": 4,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 2,
+     "fixed": false,
+     "height": 72,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "figtree"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 392,
+     "h": 849
+    },
+    "pageH": 8253,
+    "margins": {
+     "left": 16,
+     "right": 18
+    },
+    "sections": [
+     {
+      "sel": "section.landing.bg-[var(--field)]",
+      "tag": "section",
+      "top": 0,
+      "height": 1112,
+      "words": 97,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "One ticket,",
+       "size": 44,
+       "tag": "h1"
+      },
+      "left": 36,
+      "right": 34,
+      "textLeft": 36,
+      "textRight": 34,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#modes.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 1112,
+      "height": 1081,
+      "words": 42,
+      "media": 1,
+      "middle": 0,
+      "heading": null,
+      "left": 16,
+      "right": 18,
+      "textLeft": 16,
+      "textRight": 19,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#features.bg-panel.py-[120px]",
+      "tag": "section",
+      "top": 2194,
+      "height": 1873,
+      "words": 143,
+      "media": 2,
+      "middle": 0,
+      "heading": {
+       "text": "What's on board",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 18,
+      "textLeft": 16,
+      "textRight": 38,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#how.landing.scroll-mt-4",
+      "tag": "section",
+      "top": 4067,
+      "height": 1325,
+      "words": 93,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "From your door to theirs",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 19,
+      "textLeft": 16,
+      "textRight": 19,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.scroll-mt-4.bg-ground",
+      "tag": "section",
+      "top": 5392,
+      "height": 1045,
+      "words": 62,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Questions riders ask",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 18,
+      "textLeft": 16,
+      "textRight": 64,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.flex.min-h-[80svh]",
+      "tag": "section",
+      "top": 6438,
+      "height": 675,
+      "words": 23,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Every leg,",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 20,
+      "textLeft": 16,
+      "textRight": 20,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-ground.p-2",
+      "tag": "footer",
+      "top": 7113,
+      "height": 1141,
+      "words": 101,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "SafarLink",
+       "size": 56,
+       "tag": "p"
+      },
+      "left": 32,
+      "right": 34,
+      "textLeft": 32,
+      "textRight": 43,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [
+     {
+      "top": 2052,
+      "height": 312
+     },
+     {
+      "top": 5212,
+      "height": 296
+     }
+    ],
+    "h1s": [
+     {
+      "text": "One ticket, door to door",
+      "size": 44,
+      "top": 160,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 16,
+      "n": 8
+     },
+     {
+      "x": 36,
+      "n": 7
+     }
+    ],
+    "leftBlocks": 15,
+    "bodySize": 14,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "10 different font sizes (13, 14, 16, 17, 18, 20, 48, 76, 130, 144).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "off-centre",
+   "width": 1440,
+   "message": "The margins differ: 120px on the left, 72px on the right, at 1440px.",
+   "fix": "Put the navigation and the content on one pair of margins; check for padding on one side only, a scrollbar gutter, or a header on another inset than the page."
+  },
+  {
+   "level": "WARN",
+   "id": "blank-gap",
+   "width": 768,
+   "message": "A 448px stretch at 7560px holds nothing.",
+   "fix": "Check that it is a deliberate rest (once per page at most); otherwise close it to the normal section gap."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\desktop-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\desktop-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\tablet-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\tablet-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\mobile-page-01.jpg",
+    "C:\\Users\\nonst\\Personal-projects\\SafarLink\\client\\.taste-skill\\page\\inspect\\mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

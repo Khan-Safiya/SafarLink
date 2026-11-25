@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import JourneyFeedback from '../models/JourneyFeedback';
 import UserFeedbackStats, { LOYALTY_MILESTONES, MILESTONE_DISCOUNT_PCT } from '../models/UserFeedbackStats';
 
+import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -86,7 +87,7 @@ router.post('/journey', async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     console.error(err);
-    return res.status(500).json({ error: err.message });
+    return sendError(res, err);
   }
 });
 
@@ -125,7 +126,7 @@ router.get('/stats/:userId', async (req: Request, res: Response) => {
       }
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return sendError(res, err);
   }
 });
 
@@ -156,7 +157,7 @@ router.get('/route-accuracy', async (req: Request, res: Response) => {
     ]);
     return res.json(agg);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return sendError(res, err);
   }
 });
 
@@ -180,7 +181,7 @@ router.post('/use-coupon', async (req: Request, res: Response) => {
 
     return res.json({ success: true, discountPct: coupon.discountPct });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return sendError(res, err);
   }
 });
 
@@ -192,7 +193,7 @@ router.get('/history/:userId', async (req: Request, res: Response) => {
       .limit(20);
     return res.json(feedbacks);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return sendError(res, err);
   }
 });
 

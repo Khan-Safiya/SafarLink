@@ -2,9 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SafarLink: Metro, bus and auto trips in Pune</title>
+    <meta name="description" content="Plan door-to-door trips across Pune Metro, PMPML buses and shared autos. Compare fares, book seats and track your ride." />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      // Apply the saved or system theme before first paint (prevents a light flash in dark mode).
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search); // preview overrides: ?theme=dark&vibe=women (not saved)
+          var t = q.get('theme') || localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.classList.add(t);
+          if (q.get('vibe') === 'women' || q.get('vibe') === 'driver') document.documentElement.setAttribute('data-vibe', q.get('vibe'));
+          else if (localStorage.getItem('safarlink.driverMode') === '1') document.documentElement.setAttribute('data-vibe', 'driver');
+          else if (localStorage.getItem('safarlink.womenOnly') === '1') document.documentElement.setAttribute('data-vibe', 'women');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

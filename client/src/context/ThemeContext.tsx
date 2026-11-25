@@ -12,7 +12,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [theme, setTheme] = useState<Theme>(() => {
         // Check localStorage or system preference
-        const savedTheme = localStorage.getItem('theme');
+        let savedTheme: string | null = new URLSearchParams(window.location.search).get('theme');
+        if (!savedTheme) { try { savedTheme = localStorage.getItem('theme'); } catch { /* storage blocked */ } }
         if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme;
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     });
@@ -21,7 +22,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const root = window.document.documentElement;
         root.classList.remove('light', 'dark');
         root.classList.add(theme);
-        localStorage.setItem('theme', theme);
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) =>
+            m.setAttribute('content', theme === 'dark' ? '#000000' : '#FFFFFF'));
+        try { localStorage.setItem('theme', theme); } catch { /* storage blocked */ }
     }, [theme]);
 
     const toggleTheme = () => {

@@ -1,8 +1,12 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Star, X, ChevronRight, CheckCircle2, Gift, Clock, Banknote, Route, ThumbsUp, ThumbsDown, User } from "lucide-react";
+import { useId, useState } from "react";
+import { Star, CheckCircle2, ThumbsUp, ThumbsDown } from "lucide-react";
+import { SERVER_URL } from "../config";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-const SERVER = "http://localhost:5000";
+const SERVER = SERVER_URL;
 
 interface FeedbackModalProps {
     userId: string;
@@ -18,50 +22,53 @@ interface FeedbackModalProps {
     onClose: () => void;
 }
 
-function StarRating({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function StarRating({ label, hint, value, onChange }: { label: string; hint?: string; value: number; onChange: (v: number) => void }) {
     const [hover, setHover] = useState(0);
+    const id = useId();
     return (
-        <div className="space-y-2">
-            <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">{label}</p>
-            <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map(s => (
-                    <button
-                        key={s}
-                        onClick={() => onChange(s)}
-                        onMouseEnter={() => setHover(s)}
-                        onMouseLeave={() => setHover(0)}
-                        className="transition-transform hover:scale-110"
-                    >
-                        <Star
-                            className={`w-7 h-7 ${s <= (hover || value)
-                                ? "fill-amber-400 text-amber-400"
-                                : "text-gray-300 dark:text-gray-600"} transition-colors`}
-                        />
-                    </button>
-                ))}
+        <div role="group" aria-labelledby={`${id}-label`} aria-describedby={hint ? `${id}-hint` : undefined}>
+            <p id={`${id}-label`} className="text-[15px] font-medium text-ink">{label}</p>
+            {hint && <p id={`${id}-hint`} className="text-[13px] text-muted">{hint}</p>}
+            <div className="mt-1.5 flex gap-1" onMouseLeave={() => setHover(0)}>
+                {[1, 2, 3, 4, 5].map(s => {
+                    const filled = s <= (hover || value);
+                    return (
+                        <button
+                            key={s}
+                            type="button"
+                            onClick={() => onChange(s)}
+                            onMouseEnter={() => setHover(s)}
+                            aria-label={`Rate ${s} out of 5`}
+                            aria-pressed={value === s}
+                            className="flex size-10 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-control"
+                        >
+                            <Star
+                                className={`size-6 transition-colors ${filled ? "fill-accent text-accent" : "text-faint"}`}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                        </button>
+                    );
+                })}
             </div>
         </div>
     );
 }
 
-function BoolPick({ label, icon, value, onChange }: { label: string; icon: React.ReactNode; value: boolean | null; onChange: (v: boolean) => void }) {
+function BoolPick({ label, value, onChange }: { label: string; value: boolean | null; onChange: (v: boolean) => void }) {
+    const id = useId();
+    const base = "flex h-10 flex-1 items-center justify-center gap-2 rounded-[var(--radius-sm)] border text-sm font-semibold transition-colors";
+    const on = "border-accent bg-accent-soft text-accent";
+    const off = "border-line bg-raised text-ink hover:border-faint";
     return (
-        <div className="space-y-2">
-            <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">{icon}{label}</p>
-            <div className="flex gap-3">
-                <button
-                    onClick={() => onChange(true)}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl border text-sm font-bold transition-all
-                    ${value === true ? "bg-emerald-500 border-emerald-500 text-white" : "border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:border-emerald-400"}`}
-                >
-                    <ThumbsUp className="w-4 h-4" /> Yes
+        <div role="group" aria-labelledby={id}>
+            <p id={id} className="text-[15px] font-medium text-ink">{label}</p>
+            <div className="mt-1.5 flex gap-2">
+                <button type="button" aria-pressed={value === true} onClick={() => onChange(true)} className={`${base} ${value === true ? on : off}`}>
+                    <ThumbsUp className="size-4" strokeWidth={1.75} aria-hidden="true" /> Yes
                 </button>
-                <button
-                    onClick={() => onChange(false)}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl border text-sm font-bold transition-all
-                    ${value === false ? "bg-red-500 border-red-500 text-white" : "border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:border-red-400"}`}
-                >
-                    <ThumbsDown className="w-4 h-4" /> No
+                <button type="button" aria-pressed={value === false} onClick={() => onChange(false)} className={`${base} ${value === false ? on : off}`}>
+                    <ThumbsDown className="size-4" strokeWidth={1.75} aria-hidden="true" /> No
                 </button>
             </div>
         </div>
@@ -78,6 +85,7 @@ export default function JourneyFeedbackModal({
 
     const [step, setStep] = useState(1);
     const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
     const [result, setResult] = useState<{ totalFeedbacks: number; newMilestone: any; nextMilestone: number | null; feedbacksUntilNext: number } | null>(null);
 
     // Journey ratings
@@ -102,6 +110,7 @@ export default function JourneyFeedbackModal({
 
     const handleSubmit = async () => {
         setSubmitting(true);
+        setSubmitError(null);
         try {
             const payload = {
                 userId, journeyId, journeyType, origin, destination,
@@ -123,187 +132,173 @@ export default function JourneyFeedbackModal({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
-            const data = await r.json();
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) {
+                setSubmitError(data?.error ? `Couldn't send your feedback: ${data.error}` : "Couldn't send your feedback. Try again.");
+                return;
+            }
             setResult(data);
             setStep(totalSteps + 1); // done step
         } catch {
             setResult(null);
+            setSubmitError("Couldn't send your feedback. Check your connection and try again.");
         } finally {
             setSubmitting(false);
         }
     };
 
+    const done = step === totalSteps + 1;
+    const formSteps = hasDriver ? 2 : 1;
     const progressPct = Math.min((step / (totalSteps + 1)) * 100, 95);
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[999] flex items-end sm:items-center justify-center p-4">
-            <motion.div
-                initial={{ opacity: 0, y: 60 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 60 }}
-                className="w-full max-w-md bg-white dark:bg-[#111439] rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-white/10"
-            >
-                {/* Header */}
-                <div className="bg-gradient-to-r from-[#635BFF] to-[#00D4FF] px-6 py-4 flex items-center justify-between">
-                    <div>
-                        <p className="text-white font-bold text-lg">Rate Your Journey</p>
-                        <p className="text-white/80 text-xs">{origin} → {destination}</p>
-                    </div>
-                    <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
+        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+            <DialogContent className="gap-0 p-0 sm:max-w-md">
+                <DialogHeader className="px-6 pb-4 pt-6 text-left">
+                    <DialogTitle className="pr-8 text-[18px] text-ink">Rate your trip</DialogTitle>
+                    <DialogDescription className="text-[15px] text-muted">
+                        {origin || "Start"} → {destination || "Destination"}
+                    </DialogDescription>
+                    {!done && (
+                        <div className="pt-2">
+                            <p className="text-[13px] text-muted tabular">Step {Math.min(step, formSteps)} of {formSteps}</p>
+                            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-control" aria-hidden="true">
+                                <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${progressPct}%` }} />
+                            </div>
+                        </div>
+                    )}
+                </DialogHeader>
 
-                {/* Progress bar */}
-                <div className="h-1 bg-gray-100 dark:bg-white/10">
-                    <motion.div
-                        className="h-full bg-gradient-to-r from-[#635BFF] to-[#00D4FF]"
-                        animate={{ width: `${progressPct}%` }}
-                        transition={{ duration: 0.4 }}
-                    />
-                </div>
-
-                <div className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
-                    <AnimatePresence mode="wait">
-
-                        {/* ── Step 1: Journey Feedback ── */}
-                        {step === 1 && (
-                            <motion.div key="journey" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-5">
-                                <p className="text-sm font-bold text-[#111439] dark:text-white flex items-center gap-2">
-                                    <Route className="w-4 h-4 text-[#635BFF]" /> Journey Quality
-                                </p>
-                                <StarRating label="Route Accuracy — Was the route suggestion correct?" value={routeAccuracy} onChange={setRouteAccuracy} />
-                                <StarRating label="Comfort — How comfortable was the journey?" value={comfortRating} onChange={setComfortRating} />
-                                <StarRating label="Wait Time — Did the vehicle arrive as expected?" value={waitTimeRating} onChange={setWaitTimeRating} />
-                                <StarRating label="Overall Rating" value={overallRating} onChange={setOverallRating} />
-                                <BoolPick label="Did journey time match the estimate?" icon={<Clock className="w-4 h-4 text-blue-500" />} value={journeyTimeMatch} onChange={setJourneyTimeMatch} />
-                                <BoolPick label="Did the fare match the estimate?" icon={<Banknote className="w-4 h-4 text-emerald-500" />} value={fareMatch} onChange={setFareMatch} />
-                                {fareMatch === false && (
-                                    <div>
-                                        <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">Actual Fare Paid (₹)</label>
-                                        <input
-                                            type="number" value={actualFare} onChange={e => setActualFare(e.target.value)}
-                                            placeholder="e.g. 45"
-                                            className="mt-1 w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-[#635BFF]"
-                                        />
-                                    </div>
-                                )}
-                                <div>
-                                    <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">Additional comments (optional)</label>
-                                    <textarea
-                                        value={comment} onChange={e => setComment(e.target.value)} rows={2}
-                                        placeholder="Anything to improve?"
-                                        className="mt-1 w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-2 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-[#635BFF] resize-none"
+                <div className="border-t border-rule px-6 py-5">
+                    {submitError && !done && (
+                        <p role="alert" className="mb-4 rounded-[var(--radius-sm)] bg-danger-soft px-3 py-2 text-[13px] text-danger">
+                            {submitError}
+                        </p>
+                    )}
+                    {/* Step 1: journey */}
+                    {step === 1 && (
+                        <div className="flex flex-col gap-5">
+                            <StarRating label="Route accuracy" hint="Was the suggested route right?" value={routeAccuracy} onChange={setRouteAccuracy} />
+                            <StarRating label="Comfort" hint="How comfortable was the trip?" value={comfortRating} onChange={setComfortRating} />
+                            <StarRating label="Wait time" hint="Did the vehicle arrive when expected?" value={waitTimeRating} onChange={setWaitTimeRating} />
+                            <StarRating label="Overall" value={overallRating} onChange={setOverallRating} />
+                            <BoolPick label="Did the trip take as long as estimated?" value={journeyTimeMatch} onChange={setJourneyTimeMatch} />
+                            <BoolPick label="Did the fare match the estimate?" value={fareMatch} onChange={setFareMatch} />
+                            {fareMatch === false && (
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="actual-fare">Fare you paid (₹)</Label>
+                                    <Input
+                                        id="actual-fare"
+                                        name="actual-fare"
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        autoComplete="off"
+                                        value={actualFare}
+                                        onChange={e => setActualFare(e.target.value)}
+                                        placeholder="45"
                                     />
                                 </div>
-                                <button
-                                    disabled={!journeyValid}
-                                    onClick={() => hasDriver ? setStep(2) : handleSubmit()}
-                                    className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#111439] dark:bg-[#635BFF] text-white font-bold disabled:opacity-40 hover:opacity-90 transition-all"
-                                >
-                                    {hasDriver ? "Next: Rate Driver" : (submitting ? "Submitting…" : "Submit Feedback")}
-                                    <ChevronRight className="w-4 h-4" />
-                                </button>
-                            </motion.div>
-                        )}
+                            )}
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="feedback-comment">Comments (optional)</Label>
+                                <textarea
+                                    id="feedback-comment"
+                                    name="comment"
+                                    value={comment}
+                                    onChange={e => setComment(e.target.value)}
+                                    rows={3}
+                                    placeholder="What could be better?"
+                                    className="w-full resize-none rounded-[var(--radius-sm)] border border-line bg-raised px-3 py-2 text-[15px] text-ink transition-[border-color] placeholder:text-faint hover:border-faint focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
+                                />
+                            </div>
+                            <Button
+                                size="lg"
+                                className="w-full"
+                                disabled={!journeyValid || submitting}
+                                onClick={() => hasDriver ? setStep(2) : handleSubmit()}
+                            >
+                                {hasDriver ? "Next: rate your driver" : (submitting ? "Sending…" : "Send feedback")}
+                            </Button>
+                            {!journeyValid && (
+                                <p className="-mt-3 text-center text-[13px] text-muted">Answer every question to continue.</p>
+                            )}
+                        </div>
+                    )}
 
-                        {/* ── Step 2: Driver Feedback (auto/pool only) ── */}
-                        {step === 2 && hasDriver && (
-                            <motion.div key="driver" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-5">
-                                <div className="flex items-center gap-3 p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl">
-                                    <div className="w-10 h-10 bg-[#635BFF] rounded-full flex items-center justify-center text-white">
-                                        <User className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-[#111439] dark:text-white text-sm">{driverName ?? "Your Driver"}</p>
-                                        <p className="text-xs text-indigo-500">{journeyType === "pool" ? "Pool Ride Driver" : "Auto Driver"}</p>
-                                    </div>
-                                </div>
-                                <StarRating label="Punctuality — Was the driver on time?" value={driverPunctuality} onChange={setDriverPunctuality} />
-                                <StarRating label="Behaviour — Was the driver courteous?" value={driverBehavior} onChange={setDriverBehavior} />
-                                <StarRating label="Vehicle Condition — Cleanliness & safety?" value={vehicleCondition} onChange={setVehicleCondition} />
-                                <StarRating label="Overall Driver Rating" value={driverOverallRating} onChange={setDriverOverallRating} />
-                                <div className="flex gap-3">
-                                    <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-2xl border border-gray-200 dark:border-white/10 text-sm font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all">
-                                        Back
-                                    </button>
-                                    <button
-                                        disabled={!driverValid || submitting}
-                                        onClick={handleSubmit}
-                                        className="flex-1 py-3 rounded-2xl bg-[#111439] dark:bg-[#635BFF] text-white font-bold disabled:opacity-40 hover:opacity-90 transition-all"
-                                    >
-                                        {submitting ? "Submitting…" : "Submit"}
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )}
+                    {/* Step 2: driver (auto/pool only) */}
+                    {step === 2 && hasDriver && (
+                        <div className="flex flex-col gap-5">
+                            <div className="rounded-[var(--radius-sm)] border border-line bg-panel px-4 py-3">
+                                <p className="text-[15px] font-semibold text-ink">{driverName ?? "Your driver"}</p>
+                                <p className="text-[13px] text-muted">{journeyType === "pool" ? "Car pool driver" : "Auto driver"}</p>
+                            </div>
+                            <StarRating label="Punctuality" hint="Was the driver on time?" value={driverPunctuality} onChange={setDriverPunctuality} />
+                            <StarRating label="Behaviour" hint="Was the driver courteous?" value={driverBehavior} onChange={setDriverBehavior} />
+                            <StarRating label="Vehicle condition" hint="Clean and safe?" value={vehicleCondition} onChange={setVehicleCondition} />
+                            <StarRating label="Overall" value={driverOverallRating} onChange={setDriverOverallRating} />
+                            <div className="flex gap-2">
+                                <Button variant="secondary" size="lg" className="flex-1" onClick={() => setStep(1)}>
+                                    Back
+                                </Button>
+                                <Button size="lg" className="flex-1" disabled={!driverValid || submitting} onClick={handleSubmit}>
+                                    {submitting ? "Sending…" : "Send feedback"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
-                        {/* ── Done / Reward ── */}
-                        {step === totalSteps + 1 && (
-                            <motion.div key="done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-4 py-4">
-                                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
-                                    <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-                                </div>
+                    {/* Done */}
+                    {done && (
+                        <div className="flex flex-col gap-4" aria-live="polite">
+                            <div className="flex items-start gap-3">
+                                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-ok" strokeWidth={1.75} aria-hidden="true" />
                                 <div>
-                                    <p className="text-xl font-bold text-[#111439] dark:text-white">Thank you! 🎉</p>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Your feedback helps improve routes for everyone.</p>
+                                    <p className="text-[15px] font-semibold text-ink">Thanks, your feedback was sent</p>
+                                    <p className="text-[15px] text-muted">We use it to improve route suggestions.</p>
                                 </div>
+                            </div>
 
-                                {result && (
-                                    <>
-                                        {/* Milestone unlocked! */}
-                                        {result.newMilestone && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                                                className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl p-4 text-white text-left shadow-lg"
-                                            >
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <Gift className="w-5 h-5" />
-                                                    <span className="font-bold">Milestone Unlocked! 🎁</span>
-                                                </div>
-                                                <p className="text-sm text-white/90">
-                                                    You've completed <strong>{result.newMilestone.milestone}</strong> feedbacks!
-                                                    Enjoy <strong>25% off</strong> your next ride.
-                                                </p>
-                                                <div className="mt-2 bg-white/20 rounded-xl px-3 py-2 font-mono text-sm font-bold tracking-widest">
-                                                    {result.newMilestone.coupon.code}
-                                                </div>
-                                                <p className="text-[10px] text-white/70 mt-1">Valid for 3 months.</p>
-                                            </motion.div>
-                                        )}
+                            {result?.newMilestone && (
+                                <div className="rounded-[var(--radius-sm)] bg-ok-soft p-4">
+                                    <p className="text-[15px] font-semibold text-ink">
+                                        You've sent {result.newMilestone.milestone} reviews: 25% off your next ride
+                                    </p>
+                                    <p className="mt-2 text-[13px] text-muted">Coupon code</p>
+                                    <p className="text-[18px] font-semibold tracking-wider text-ink tabular">{result.newMilestone.coupon.code}</p>
+                                    <p className="mt-1 text-[13px] text-muted">Valid for 3 months.</p>
+                                </div>
+                            )}
 
-                                        {/* Progress to next milestone */}
-                                        {!result.newMilestone && result.nextMilestone && (
-                                            <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-4 text-left">
-                                                <div className="flex items-center gap-2 mb-2">
-                                                    <Gift className="w-4 h-4 text-indigo-500" />
-                                                    <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">Earn a Reward!</span>
-                                                </div>
-                                                <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-2">
-                                                    <strong>{result.feedbacksUntilNext}</strong> more feedbacks for <strong>25% off</strong> your next ride ({result.nextMilestone} total)
-                                                </p>
-                                                <div className="w-full h-2 bg-indigo-100 dark:bg-indigo-900/50 rounded-full overflow-hidden">
-                                                    <motion.div
-                                                        className="h-full bg-gradient-to-r from-[#635BFF] to-[#00D4FF] rounded-full"
-                                                        initial={{ width: 0 }}
-                                                        animate={{ width: `${Math.round((result.totalFeedbacks / result.nextMilestone) * 100)}%` }}
-                                                        transition={{ duration: 1, delay: 0.3 }}
-                                                    />
-                                                </div>
-                                                <p className="text-[10px] text-indigo-500 mt-1">{result.totalFeedbacks} / {result.nextMilestone} feedbacks</p>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
+                            {result && !result.newMilestone && result.nextMilestone && (
+                                <div className="rounded-[var(--radius-sm)] bg-panel p-4">
+                                    <p className="text-[15px] text-ink">
+                                        <span className="font-semibold tabular">{result.feedbacksUntilNext}</span> more reviews to get 25% off your next ride.
+                                    </p>
+                                    <div
+                                        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-control"
+                                        role="progressbar"
+                                        aria-label="Reviews towards your next reward"
+                                        aria-valuemin={0}
+                                        aria-valuemax={result.nextMilestone}
+                                        aria-valuenow={result.totalFeedbacks}
+                                    >
+                                        <div
+                                            className="h-full rounded-full bg-accent"
+                                            style={{ width: `${Math.min(100, Math.round((result.totalFeedbacks / result.nextMilestone) * 100))}%` }}
+                                        />
+                                    </div>
+                                    <p className="mt-1 text-[13px] text-muted tabular">{result.totalFeedbacks} of {result.nextMilestone}</p>
+                                </div>
+                            )}
 
-                                <button onClick={onClose} className="w-full py-3 rounded-2xl bg-[#111439] dark:bg-[#635BFF] text-white font-bold hover:opacity-90 transition-all">
-                                    Close
-                                </button>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                            <Button size="lg" className="w-full" onClick={onClose}>
+                                Done
+                            </Button>
+                        </div>
+                    )}
                 </div>
-            </motion.div>
-        </div>
+            </DialogContent>
+        </Dialog>
     );
 }

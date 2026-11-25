@@ -1,60 +1,110 @@
 import { useState } from 'react';
-import { AlertTriangle, PhoneCall, ShieldAlert, X } from 'lucide-react';
+import { PhoneCall, ShieldAlert } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+    EMERGENCY_NUMBER, callNumber, formatIndianMobile, getEmergencyContact, setEmergencyContact, toIndianMobile,
+} from '@/lib/emergencyContact';
 
+/**
+ * Clearly labelled SOS action. Opening it never calls anyone by itself:
+ * the dialog is the confirm step, and you choose who to call.
+ * The emergency contact is the rider's own, saved on this device.
+ */
 export default function SOSButton() {
     const [isOpen, setIsOpen] = useState(false);
+    const [contact, setContact] = useState<string | null>(() => getEmergencyContact());
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState('');
+    const [error, setError] = useState<string | null>(null);
 
-    const handleCall = (phoneNumber: string) => {
-        // Place the call in real life
-        window.location.href = `tel:${phoneNumber}`;
+    const call = (phone: string) => {
+        callNumber(phone);
         setIsOpen(false);
     };
 
+    const saveContact = (e: React.FormEvent) => {
+        e.preventDefault();
+        const phone = toIndianMobile(draft);
+        if (!phone) {
+            setError('Enter a 10-digit mobile number, for example 98765 43210.');
+            return;
+        }
+        setEmergencyContact(phone);
+        setContact(phone);
+        setEditing(false);
+        setError(null);
+    };
+
+    const showForm = !contact || editing;
+
     return (
-        <div className="fixed top-28 right-6 z-[100] flex flex-col-reverse items-end gap-4">
-            {/* SOS Menu Panel */}
-            {isOpen && (
-                <div className="bg-white dark:bg-[#1a1a1a] p-4 rounded-2xl shadow-2xl border border-red-100 dark:border-red-900/40 w-64 animate-in slide-in-from-top-5">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-red-600 dark:text-red-500 flex items-center gap-2">
-                            <ShieldAlert className="w-5 h-5" />
-                            EMERGENCY
-                        </h3>
-                        <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-100/50 p-1 rounded-full">
-                            <X className="w-4 h-4" />
-                        </button>
-                    </div>
+        <Dialog open={isOpen} onOpenChange={(o) => { setIsOpen(o); if (!o) { setEditing(false); setError(null); } }}>
+            <DialogTrigger asChild>
+                <Button variant="destructive" size="lg" className="w-full">
+                    <ShieldAlert className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    SOS — call for help
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle className="text-[18px] text-ink">Call for help?</DialogTitle>
+                    <DialogDescription className="text-[15px] text-muted">
+                        Choose who to call. Your phone opens the dialler with the number filled in.
+                    </DialogDescription>
+                </DialogHeader>
 
-                    <div className="space-y-3">
-                        <button
-                            onClick={() => handleCall('100')}
-                            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-between transition-colors shadow-lg shadow-red-600/20"
-                        >
-                            <span>Call Police</span>
-                            <PhoneCall className="w-5 h-5" />
-                        </button>
+                <div className="flex flex-col gap-2">
+                    <Button variant="destructive" size="lg" className="w-full justify-between" onClick={() => call(EMERGENCY_NUMBER)}>
+                        <span>Call emergency services ({EMERGENCY_NUMBER})</span>
+                        <PhoneCall className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    </Button>
+                    <Button variant="secondary" size="lg" className="w-full justify-between" onClick={() => call('100')}>
+                        <span>Call police (100)</span>
+                        <PhoneCall className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    </Button>
 
-                        <button
-                            onClick={() => handleCall('+917385875052')}
-                            className="w-full bg-gray-900 dark:bg-gray-800 hover:bg-black text-white font-bold py-3 px-4 rounded-xl flex items-center justify-between transition-colors"
-                        >
-                            <div className="text-left">
-                                <span className="block">Emergency Contact</span>
-                                <span className="text-xs text-gray-400">+91 73858 75052</span>
+                    {contact && !editing && (
+                        <div className="flex items-stretch gap-2">
+                            <Button variant="secondary" size="lg" className="h-auto flex-1 justify-between py-3" onClick={() => call(contact)}>
+                                <span className="text-left">
+                                    <span className="block">Call your emergency contact</span>
+                                    <span className="block text-[13px] font-normal text-muted tabular">{formatIndianMobile(contact)}</span>
+                                </span>
+                                <PhoneCall className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                            </Button>
+                            <Button variant="ghost" className="h-auto" onClick={() => { setDraft(contact.replace(/^\+91/, '')); setEditing(true); }}>
+                                Change
+                            </Button>
+                        </div>
+                    )}
+
+                    {showForm && (
+                        <form onSubmit={saveContact} className="mt-2 space-y-2 rounded-[var(--radius-sm)] bg-panel p-4" noValidate>
+                            <Label htmlFor="sos-contact">{contact ? 'Change emergency contact' : 'Add an emergency contact'}</Label>
+                            <div className="flex gap-2">
+                                <Input
+                                    id="sos-contact" name="tel" type="tel" inputMode="tel" autoComplete="tel"
+                                    value={draft} onChange={(e) => setDraft(e.target.value)}
+                                    placeholder="98765 43210" aria-describedby="sos-contact-hint" aria-invalid={!!error}
+                                />
+                                <Button type="submit" variant="secondary">Save</Button>
                             </div>
-                            <PhoneCall className="w-5 h-5" />
-                        </button>
-                    </div>
+                            <p id="sos-contact-hint" role={error ? 'alert' : undefined} className={`text-[13px] ${error ? 'text-danger' : 'text-muted'}`}>
+                                {error ?? 'Saved on this device only. You can call them from here in one tap.'}
+                            </p>
+                        </form>
+                    )}
                 </div>
-            )}
 
-            {/* Main Trigger Button */}
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={`rounded-full w-16 h-16 flex items-center justify-center shadow-2xl transition-all transform hover:scale-110 active:scale-95 ${isOpen ? 'bg-gray-800 rotate-12 scale-110' : 'bg-red-600 animate-pulse'}`}
-            >
-                {isOpen ? <X className="text-white w-8 h-8" /> : <AlertTriangle className="text-white w-8 h-8" />}
-            </button>
-        </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

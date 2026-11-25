@@ -1,4 +1,6 @@
-import { SignedIn, SignedOut, SignIn, SignUp, RedirectToSignIn } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
+import AuthPage from "./pages/AuthPage";
+import { VibeSync } from "./hooks/useWomenOnly";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SyncUser } from "./components/SyncUser";
 import Dashboard from "./pages/Dashboard";
@@ -18,6 +20,7 @@ import FeedbackWall from "./pages/FeedbackWall";
 function App() {
   return (
     <ThemeProvider>
+      <VibeSync />
       <SocketProvider>
         <BrowserRouter>
           <Routes>
@@ -27,14 +30,7 @@ function App() {
                 <Landing />
               }
             />
-            <Route
-              path="/sign-in/*"
-              element={
-                <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-                  <SignIn routing="path" path="/sign-in" />
-                </div>
-              }
-            />
+            <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
             <Route
               path="/dashboard"
               element={
@@ -153,14 +149,7 @@ function App() {
                 </>
               }
             />
-            <Route
-              path="/sign-up/*"
-              element={
-                <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-                  <SignUp routing="path" path="/sign-up" />
-                </div>
-              }
-            />
+            <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
           </Routes>
           {/* SafarLink App Assistant — available on every signed-in page */}
           <SignedIn>
