@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import { useNavigate } from "react-router-dom";
 import { CarTaxiFront, Loader2, Navigation, Phone, Star } from "lucide-react";
@@ -13,9 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "@clerk/clerk-react";
-import { SERVER_URL } from "../config";
-
-const SERVER = SERVER_URL;
+import { isAxiosError } from "axios";
+import api from "../api/axios";
 
 // The toast floats over content, so it gets the one soft overlay shadow.
 const TOAST_SHADOW = "shadow-[0_12px_32px_-12px_rgb(0_0_0/0.3)]"; // taste-skill-ignore
@@ -45,6 +44,16 @@ const STATUS_META: Record<SharedAuto["status"], { label: string; variant: "secon
     departed: { label: "Departed", variant: "secondary" },
     completed: { label: "Completed", variant: "secondary" },
 };
+
+/** The server's message for a failed request, or a fallback. */
+function apiError(err: unknown, fallback: string): string {
+    if (isAxiosError(err)) {
+        const data = err.response?.data as { error?: string; issues?: { message: string }[] } | undefined;
+        if (data) return data.issues?.[0]?.message ?? data.error ?? fallback;
+        return "Network error. Try again.";
+    }
+    return fallback;
+}
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
@@ -94,9 +103,7 @@ export default function SharedAutoPage() {
         setLoading(true);
         setLoadError(false);
         try {
-            const url = `${SERVER}/api/shared-autos/v2/available?from=${encodeURIComponent(searchFrom)}&to=${encodeURIComponent(searchTo)}`;
-            const res = await fetch(url);
-            const data = await res.json();
+            const { data } = await api.get<SharedAuto[]>("/shared-autos/available", { params: { from: searchFrom, to: searchTo } });
             setAutos(Array.isArray(data) ? data : []);
         } catch {
             setLoadError(true);
@@ -134,28 +141,36 @@ export default function SharedAutoPage() {
     }, [socket, autos.map(a => a._id).join(",")]);
 
     // ── Book ──────────────────────────────────────────────────────────────────
+    // One Idempotency-Key per auto until a booking succeeds, so a retry after a timeout replays the original
+    // answer instead of failing with "Already booked".
+    const bookingKeys = useRef(new Map<string, string>());
+
     const handleBook = async (autoId: string) => {
         if (!user) return showToast("Sign in to book a seat.", false);
         setActionLoading(autoId + "-book");
+        const key = bookingKeys.current.get(autoId) ?? crypto.randomUUID();
+        bookingKeys.current.set(autoId, key);
         try {
-            const res = await fetch(`${SERVER}/api/shared-autos/v2/${autoId}/book`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId: user.id, userName: user.fullName ?? user.firstName ?? "Passenger" }),
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error ?? "Booking failed. Try again.", false);
+            const { data } = await api.post<SharedAuto>(
+                `/shared-autos/${autoId}/book`,
+                { userName: user.fullName ?? user.firstName ?? "Passenger" },
+                { headers: { "Idempotency-Key": key } },
+            );
+            bookingKeys.current.delete(autoId);
 
-            // Update local state immediately
+            // Update local state immediately; the server pushes the change to everyone else.
             setAutos(prev => prev.map(a => a._id === autoId ? { ...a, ...data } : a));
-
-            // Broadcast to other users via socket
-            socket?.emit("auto_seat_update", { autoId, availableSeats: data.availableSeats, status: data.status, passengers: data.passengers });
 
             const driver = data.driverName ?? autos.find(a => a._id === autoId)?.driverName ?? "Your driver";
             showToast(`Seat booked for ${inr.format(Number(data.farePerSeat) || 0)}. ${driver} will pick you up shortly.`);
-        } catch {
-            showToast("Network error. Try again.", false);
+        } catch (err) {
+            if (isAxiosError(err) && err.response?.status === 409 && (err.response.data as { error?: string })?.error === "Already booked") {
+                bookingKeys.current.delete(autoId);
+                showToast("You already have a seat in this auto.");
+                fetchAutos();
+                return;
+            }
+            showToast(apiError(err, "Booking failed. Try again."), false);
         } finally {
             setActionLoading(null);
         }
@@ -166,34 +181,13 @@ export default function SharedAutoPage() {
         if (!user) return;
         setActionLoading(autoId + "-cancel");
         try {
-            const res = await fetch(`${SERVER}/api/shared-autos/v2/${autoId}/cancel`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId: user.id }),
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error ?? "Couldn't cancel. Try again.", false);
-
+            const { data } = await api.post<SharedAuto>(`/shared-autos/${autoId}/cancel`);
             setAutos(prev => prev.map(a => a._id === autoId ? { ...a, ...data } : a));
-            socket?.emit("auto_seat_update", { autoId, availableSeats: data.availableSeats, status: data.status, passengers: data.passengers });
-
             showToast("Booking cancelled. Your seat is free for others.");
-        } catch {
-            showToast("Network error. Try again.", false);
+        } catch (err) {
+            showToast(apiError(err, "Couldn't cancel. Try again."), false);
         } finally {
             setActionLoading(null);
-        }
-    };
-
-    // ── Reset (demo helper) ───────────────────────────────────────────────────
-    const handleReset = async () => {
-        try {
-            const res = await fetch(`${SERVER}/api/shared-autos/v2/reset-ramesh`, { method: "POST" });
-            if (!res.ok) return showToast("Couldn't reset the demo auto. Try again.", false);
-            await fetchAutos();
-            showToast("Demo auto reset.");
-        } catch {
-            showToast("Network error. Try again.", false);
         }
     };
 
@@ -377,12 +371,6 @@ export default function SharedAutoPage() {
                     )}
                 </div>
 
-                {/* Demo reset */}
-                <div className="mt-8 border-t border-rule pt-4">
-                    <Button variant="ghost" size="sm" className="text-muted" onClick={handleReset}>
-                        Reset demo auto
-                    </Button>
-                </div>
             </Screen>
 
             {/* Confirm cancel */}

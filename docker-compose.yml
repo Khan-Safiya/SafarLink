@@ -1,0 +1,118 @@
+# SafarLink local stack: `docker compose up --build` (or `make up`).
+# The WhatsApp bot is intentionally not here: it needs a phone to scan a QR code and a
+# real Chrome profile, so run it on the host (see README "Without Docker").
+#
+# Secrets: each service reads its own .env (copy the .env.example next to it).
+# Client build args: VITE_* variables from the root .env (copy .env.example).
+
+name: safarlink
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+    restart: unless-stopped
+    env_file:
+      - path: ./server/.env
+        required: false
+    # `environment` wins over env_file, so the container always talks to the Compose
+    # databases even if server/.env points at localhost or Atlas.
+    environment:
+      PORT: "5000"
+      MONGO_URI: mongodb://mongo:27017/safarlink
+      REDIS_URL: redis://redis:6379
+      # The WhatsApp bot runs on the host (it needs a browser and a linked phone), not in Compose.
+      WA_BOT_URL: ${WA_BOT_URL:-http://host.docker.internal:3001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # Linux; Docker Desktop resolves it already
+    ports:
+      - "5000:5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Healthcheck (GET /ready: MongoDB and Redis reachable) is defined in server/Dockerfile.
+
+  chatbot:
+    build:
+      context: ./chatbot
+    restart: unless-stopped
+    env_file:
+      - path: ./chatbot/.env
+        required: false
+    ports:
+      - "8000:8000"
+    volumes:
+      # The app assistant answers from the repo's docs (chatbot/assistant/corpus.py looks two levels above
+      # itself: /app/assistant → /docs). The image only contains chatbot/, so mount them read-only.
+      - ./docs:/docs:ro
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+        VITE_SERVER_URL: ${VITE_SERVER_URL:-http://localhost:5000}
+        VITE_CHATBOT_URL: ${VITE_CHATBOT_URL:-http://localhost:8000}
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+      - chatbot
+
+  # Optional: `docker compose --profile observability up` adds Prometheus (scrapes chatbot /metrics) and
+  # Grafana with a provisioned "SafarLink trip planner" dashboard at http://localhost:3000 (admin / admin).
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [observability]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - chatbot
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: [observability]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"  # local only: anonymous viewer access, default admin password
+    depends_on:
+      - prometheus
+
+volumes:
+  mongo-data:

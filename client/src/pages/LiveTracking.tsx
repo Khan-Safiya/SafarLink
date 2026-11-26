@@ -18,10 +18,8 @@ import PageHeader, { Screen } from "../components/PageHeader";
 import TripStrip, { parseMinutes, type Leg, type LegMode } from "../components/TripStrip";
 import { useWeather } from "../hooks/useWeather";
 import JourneyFeedbackModal from "../components/JourneyFeedbackModal";
-import { useUser } from "@clerk/clerk-react";
-import { SERVER_URL } from "../config";
+import api from "../api/axios";
 
-const SERVER = SERVER_URL;
 const libraries: ("places" | "geometry")[] = ["places", "geometry"];
 
 function buildRouteId(a: string, b: string) {
@@ -118,7 +116,6 @@ export default function LiveTracking() {
     // ── Monsoon-adaptive weather ──────────────────────────────────────────────
     const { weather } = useWeather();
     // ── Feedback modal state ──────────────────────────────────────────────────
-    const { user } = useUser();
     const [showFeedback, setShowFeedback] = useState(false);
 
     const [directions, setDirections] = useState<google.maps.DirectionsResult | null>(null);
@@ -206,15 +203,14 @@ export default function LiveTracking() {
     const [rerouteIncident, setRerouteIncident] = useState<Incident | null>(null);
     const [rerouteLoading, setRerouteLoading] = useState(false);
 
-    const { socket, joinRouteWatch, leaveRouteWatch, reportIncident } = useSocket();
+    const { socket, joinRouteWatch, leaveRouteWatch } = useSocket();
 
     const routeId = buildRouteId(originStr || origin || "A", destStr || destination || "B");
 
     // ── FETCH existing active incidents on mount (persists after reload) ──────
     useEffect(() => {
-        fetch(`${SERVER}/api/incidents?routeId=${encodeURIComponent(routeId)}`)
-            .then(r => r.json())
-            .then((data: any[]) => {
+        api.get<any[]>("/incidents", { params: { routeId } })
+            .then(({ data }) => {
                 const mapped: Incident[] = data.map(d => ({
                     id: d._id,
                     lat: d.lat,
@@ -294,13 +290,12 @@ export default function LiveTracking() {
     // ── Reporter callback — auto-reroute for the person who reported it ───────
     const handleReport = useCallback((incident: Incident) => {
         const enriched: Incident = { ...incident, routeId };
-        reportIncident(enriched);
-        setActiveIncidents(prev => [enriched, ...prev]);
+        setActiveIncidents(prev => prev.some(i => i.id === enriched.id) ? prev : [enriched, ...prev]);
         // AUTO-REROUTE immediately for the reporter
         if (["road_blocked", "accident"].includes(incident.type)) {
             doReroute();
         }
-    }, [routeId, reportIncident, doReroute]);
+    }, [routeId, doReroute]);
 
     // ── Directions initial fetch ──────────────────────────────────────────────
     useEffect(() => {
@@ -373,7 +368,6 @@ export default function LiveTracking() {
             {/* Feedback dialog */}
             {showFeedback && (
                 <JourneyFeedbackModal
-                    userId={user?.id ?? 'anonymous'}
                     journeyId={`${originStr ?? ''}-${destStr ?? ''}-${Date.now()}`}
                     journeyType={journeyFeedbackType}
                     origin={fromLabel || 'Current location'}

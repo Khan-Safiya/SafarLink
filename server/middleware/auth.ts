@@ -1,17 +1,33 @@
-import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
-import { Request, Response, NextFunction } from 'express';
+import type { RequestHandler } from 'express';
+import { clerkMiddleware, getAuth } from '@clerk/express';
 
-export const authMiddleware = ClerkExpressRequireAuth({});
-
-// Extend Request type to include auth property if needed in the future
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
-      auth: {
-        userId: string;
-        sessionId: string;
-        getToken: () => Promise<string | null>;
-      };
+      /** The verified user id. Set only by the app's `authenticate` middleware, never from client input. */
+      userId?: string;
     }
   }
 }
+
+/** Production authentication: verifies the Clerk session token and sets `req.userId`. Never rejects on its own. */
+export function clerkAuthenticate(): RequestHandler[] {
+  return [
+    clerkMiddleware(),
+    (req, _res, next) => {
+      const { userId } = getAuth(req);
+      if (userId) req.userId = userId;
+      next();
+    },
+  ];
+}
+
+/** Rejects the request with 401 unless an authenticated user is present. */
+export const requireUser: RequestHandler = (req, res, next) => {
+  if (!req.userId) {
+    res.status(401).json({ error: 'Unauthenticated' });
+    return;
+  }
+  next();
+};

@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "date": "2026-11-26",
+    "model": "openai/gpt-oss-120b",
+    "limit": "none",
+    "pause_s": 2.0,
+    "label": "planner",
+    "cassette": {
+      "mode": "record",
+      "path": "evals\\cassettes\\golden.json"
+    }
+  },
+  "summary": {
+    "resolution": {
+      "scored": 52,
+      "passed": 50
+    },
+    "n": 60,
+    "errors": 0,
+    "extraction": {
+      "overall": {
+        "scored": 52,
+        "passed": 51
+      },
+      "by_category": {
+        "simple": {
+          "scored": 30,
+          "passed": 29
+        },
+        "typo": {
+          "scored": 8,
+          "passed": 8
+        },
+        "ambiguous": {
+          "scored": 3,
+          "passed": 3
+        },
+        "time": {
+          "scored": 6,
+          "passed": 6
+        },
+        "preference": {
+          "scored": 5,
+          "passed": 5
+        }
+      },
+      "by_lang": {
+        "en": {
+          "scored": 47,
+          "passed": 47
+        },
+        "hinglish": {
+          "scored": 5,
+          "passed": 4
+        }
+      }
+    },
+    "clarify": {
+      "expected": 6,
+      "asked": 3
+    },
+    "scope": {
+      "out_of_scope": 5,
+      "handled": 5
+    },
+    "extraction_disagreements": 0,
+    "latency_s": {
+      "mean": 3.9833736966674524,
+      "p50": 4.142986099992413,
+      "p95": 5.889900999987731
+    },
+    "per_query": {
+      "llm_calls": 1.8333333333333333,
+      "prompt_tokens": 947.1333333333333,
+      "completion_tokens": 248.31666666666666,
+      "google_calls": 4.133333333333334
+    },
+    "google_totals": {
+      "places": 102,
+      "directions": 146
+    },
+    "cost_usd": {
+      "google_total": 3.994,
+      "google_per_query": 0.06656666666666668
+    },
+    "unneeded_clarify": 1,
+    "planner": {
+      "explanation_source": {
+        "llm": 50,
+        "llm_retry": 0,
+        "template": 0
+      },
+      "guard_retries": 0,
+      "per_node_ms": {
+        "parse": {
+          "mean": 972.5678333333333,
+          "cases": 60
+        },
+        "resolve_places": {
+          "mean": 1014.9587037037037,
+          "cases": 54
+        },
+        "fetch_candidates": {
+          "mean": 591.168,
+          "cases": 50
+        },
+        "enrich": {
+          "mean": 1041.894,
+          "cases": 50
+        },
+        "rank": {
+          "mean": 0.24778,
+          "cases": 50
+        },
+        "explain": {
+          "mean": 876.262,
+          "cases": 50
+        },
+        "refuse": {
+          "mean": 0.0,
+          "cases": 6
+        }
+      },
+      "llm_errors_absorbed": 0
+    }
+  }
+}

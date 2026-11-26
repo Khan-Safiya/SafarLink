@@ -1,0 +1,11 @@
+title = "SafarLink gitleaks config"
+
+# Start from gitleaks' built-in rules and only add exceptions below.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example env files hold placeholders, not real secrets"
+paths = [
+  '''(^|/)\.env\.example$''',
+]

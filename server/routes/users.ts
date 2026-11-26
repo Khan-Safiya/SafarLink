@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express';
-import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
+import { z } from 'zod';
+import { requireUser } from '../middleware/auth';
+import { validate } from '../middleware/validate';
 import { User } from '../models/User';
 
 import { sendError } from '../utils/httpError';
@@ -86,10 +88,15 @@ const router = express.Router();
  */
 
 // Sync user from Clerk to MongoDB
-router.post('/sync', ClerkExpressRequireAuth({}), async (req: any, res: Response) => {
+const syncBody = z.object({
+  email: z.string().email().max(254),
+  name: z.string().max(100).nullish(),
+});
+
+router.post('/sync', requireUser, validate({ body: syncBody }), async (req: any, res: Response) => {
   try {
-    const { userId } = req.auth;
-    const { email, name } = req.body;
+    const userId = req.userId!;
+    const { email, name } = req.body as z.infer<typeof syncBody>;
 
     let user = await User.findOne({ clerkId: userId });
 
@@ -109,15 +116,14 @@ router.post('/sync', ClerkExpressRequireAuth({}), async (req: any, res: Response
 
     res.json(user);
   } catch (error) {
-    console.error('Error syncing user:', error);
     sendError(res, error, 'Server error');
   }
 });
 
 // Get current user profile
-router.get('/me', ClerkExpressRequireAuth({}), async (req: any, res: Response) => {
+router.get('/me', requireUser, async (req: any, res: Response) => {
     try {
-        const { userId } = req.auth;
+        const userId = req.userId!;
         const user = await User.findOne({ clerkId: userId });
         if (!user) {
             return res.status(404).json({ error: 'User not found' });

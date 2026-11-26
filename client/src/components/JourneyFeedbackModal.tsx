@@ -1,15 +1,13 @@
 import { useId, useState } from "react";
 import { Star, CheckCircle2, ThumbsUp, ThumbsDown } from "lucide-react";
-import { SERVER_URL } from "../config";
+import api from "../api/axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-const SERVER = SERVER_URL;
 
 interface FeedbackModalProps {
-    userId: string;
     journeyId: string;
     journeyType: "bus" | "metro" | "auto" | "pool" | "walk";
     origin: string;
@@ -76,7 +74,7 @@ function BoolPick({ label, value, onChange }: { label: string; value: boolean | 
 }
 
 export default function JourneyFeedbackModal({
-    userId, journeyId, journeyType, origin, destination,
+    journeyId, journeyType, origin, destination,
     estimatedJourneyMinutes, estimatedFare,
     driverId, driverName, onClose,
 }: FeedbackModalProps) {
@@ -113,7 +111,7 @@ export default function JourneyFeedbackModal({
         setSubmitError(null);
         try {
             const payload = {
-                userId, journeyId, journeyType, origin, destination,
+                journeyId, journeyType, origin, destination,
                 routeAccuracy, comfortRating, waitTimeRating, overallRating,
                 journeyTimeMatch: journeyTimeMatch!,
                 fareMatch: fareMatch!,
@@ -127,14 +125,11 @@ export default function JourneyFeedbackModal({
                     driverPunctuality, driverBehavior, vehicleCondition, driverOverallRating,
                 }),
             };
-            const r = await fetch(`${SERVER}/api/feedback/journey`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            const data = await r.json().catch(() => ({}));
-            if (!r.ok) {
-                setSubmitError(data?.error ? `Couldn't send your feedback: ${data.error}` : "Couldn't send your feedback. Try again.");
+            const r = await api.post("/feedback/journey", payload, { validateStatus: () => true });
+            const data = r.data ?? {};
+            if (r.status >= 400) {
+                const reason = data?.issues?.[0]?.message ?? data?.error;
+                setSubmitError(reason ? `Couldn't send your feedback: ${reason}` : "Couldn't send your feedback. Try again.");
                 return;
             }
             setResult(data);

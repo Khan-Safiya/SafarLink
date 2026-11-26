@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Optional: a referrer-restricted Maps JavaScript API browser key. Left empty, the page works without the map. -->
+  <meta name="maps-browser-key" content="" />
   <title>Route Navigator</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -181,8 +183,13 @@
   const PALETTE = ['#e8e8e8', '#aaaaaa', '#777777', '#444444', '#ffffff'];
 
   async function initMap() {
-    const cfg = await fetch('/config').then(r => r.json()).catch(() => ({}));
-    mapsApiKey = cfg.maps_key || '';
+    // The server no longer hands out its Maps key (/config was removed). Without a browser key, skip the map.
+    mapsApiKey = document.querySelector('meta[name="maps-browser-key"]')?.content.trim() || '';
+    if (!mapsApiKey) {
+      document.getElementById('map').innerHTML =
+        '<div class="unavailable-msg">Map disabled: no browser Maps key set in this page.</div>';
+      return;
+    }
     await loadMapsScript(mapsApiKey);
   }
 
@@ -225,16 +232,17 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query }),
       });
+      if (!res.ok) throw new Error(res.status === 401 ? 'sign-in required (401)' : 'HTTP ' + res.status);
       routeData = await res.json();
       activeMode = 0; activeRoute = 0;
       renderTabs();
       renderRouteList();
       drawRoute();
+      hideStatus();
     } catch (err) {
       showStatus('Error: ' + err.message, 3000);
     } finally {
       document.getElementById('btn-search').textContent = 'Search Routes';
-      hideStatus();
     }
   }
 
@@ -248,6 +256,7 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query }),
       });
+      if (!res.ok) throw new Error(res.status === 401 ? 'sign-in required (401)' : 'HTTP ' + res.status);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

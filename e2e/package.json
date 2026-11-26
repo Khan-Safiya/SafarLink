@@ -1,0 +1,17 @@
+{
+  "name": "safarlink-e2e",
+  "private": true,
+  "description": "Playwright end-to-end smoke tests for SafarLink. See README.md.",
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@clerk/testing": "^2.3.8",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2"
+  }
+}

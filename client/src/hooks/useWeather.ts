@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
-import { CHATBOT_URL } from "../config";
-
-const CHATBOT_BASE = CHATBOT_URL;
+import { chatbotAxios } from "../api/chatbotApi";
 
 export interface WeatherData {
     temperature_c: number;
@@ -34,9 +32,9 @@ export function useWeather(enabled = true) {
         if (!enabled) return;
         let cancelled = false;
         setLoading(true);
-        fetch(`${CHATBOT_BASE}/weather`)
-            .then((r) => r.json())
-            .then((d) => { if (!cancelled) { setWeather(d); setLoading(false); } })
+        // chatbotAxios attaches the Clerk session token; the AI service rejects anonymous calls.
+        chatbotAxios.get<WeatherData>("/weather")
+            .then(({ data }) => { if (!cancelled) { setWeather(data); setLoading(false); } })
             .catch(() => { if (!cancelled) { setWeather(FALLBACK); setLoading(false); setError("Weather unavailable"); } });
         return () => { cancelled = true; };
     }, [enabled]);

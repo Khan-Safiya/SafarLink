@@ -1,0 +1,1485 @@
+{
+  "components": {
+    "schemas": {
+      "BookingRequest": {
+        "properties": {
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "estimated_fare_inr": {
+            "default": 0.0,
+            "title": "Estimated Fare Inr",
+            "type": "number"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "passenger_name": {
+            "default": "SafarLink User",
+            "title": "Passenger Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "route_type": {
+            "title": "Route Type",
+            "type": "string"
+          },
+          "transit_segments": {
+            "items": {
+              "$ref": "#/components/schemas/BookingSegment"
+            },
+            "title": "Transit Segments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "route_type",
+          "transit_segments"
+        ],
+        "title": "BookingRequest",
+        "type": "object"
+      },
+      "BookingSegment": {
+        "properties": {
+          "fare_inr": {
+            "title": "Fare Inr",
+            "type": "number"
+          },
+          "from_stop": {
+            "title": "From Stop",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "num_stops": {
+            "title": "Num Stops",
+            "type": "integer"
+          },
+          "to_stop": {
+            "title": "To Stop",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "line_name",
+          "from_stop",
+          "to_stop",
+          "num_stops",
+          "fare_inr"
+        ],
+        "title": "BookingSegment",
+        "type": "object"
+      },
+      "Candidate": {
+        "properties": {
+          "alternative": {
+            "title": "Alternative",
+            "type": "integer"
+          },
+          "api_fare_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Fare Inr"
+          },
+          "co2_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 G"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "distance_text": {
+            "default": "",
+            "title": "Distance Text",
+            "type": "string"
+          },
+          "duration_s": {
+            "title": "Duration S",
+            "type": "integer"
+          },
+          "duration_text": {
+            "default": "",
+            "title": "Duration Text",
+            "type": "string"
+          },
+          "end_address": {
+            "title": "End Address",
+            "type": "string"
+          },
+          "fare_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fare Inr"
+          },
+          "fare_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "api",
+                  "estimated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fare Source"
+          },
+          "mode": {
+            "enum": [
+              "bus",
+              "metro",
+              "auto"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "polyline": {
+            "default": "",
+            "title": "Polyline",
+            "type": "string"
+          },
+          "rain_exposed_walk_m": {
+            "default": 0,
+            "title": "Rain Exposed Walk M",
+            "type": "integer"
+          },
+          "start_address": {
+            "title": "Start Address",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "walking_m": {
+            "default": 0,
+            "title": "Walking M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "alternative",
+          "distance_m",
+          "duration_s",
+          "start_address",
+          "end_address"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
+      "DetailedRoute": {
+        "properties": {
+          "destination": {
+            "description": "Full destination address from the API",
+            "title": "Destination",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Full origin address from the API",
+            "title": "Origin",
+            "type": "string"
+          },
+          "route_number": {
+            "description": "Route index starting from 1",
+            "title": "Route Number",
+            "type": "integer"
+          },
+          "steps": {
+            "description": "All steps from start to end in order",
+            "items": {
+              "$ref": "#/components/schemas/RouteStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "total_distance": {
+            "description": "Total distance for the entire route",
+            "title": "Total Distance",
+            "type": "string"
+          },
+          "total_duration": {
+            "description": "Total travel time for the entire route",
+            "title": "Total Duration",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_number",
+          "total_distance",
+          "total_duration",
+          "origin",
+          "destination",
+          "steps"
+        ],
+        "title": "DetailedRoute",
+        "type": "object"
+      },
+      "FareComparisonOutput": {
+        "properties": {
+          "best_value": {
+            "$ref": "#/components/schemas/FareRoute",
+            "description": "Best balance of cost and speed (lowest cost-per-minute)"
+          },
+          "cheapest": {
+            "$ref": "#/components/schemas/FareRoute",
+            "description": "Single cheapest option"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "fastest": {
+            "$ref": "#/components/schemas/FareRoute",
+            "description": "Single fastest option"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "ranked_by_cost": {
+            "description": "All routes sorted cheapest first",
+            "items": {
+              "$ref": "#/components/schemas/FareRoute"
+            },
+            "title": "Ranked By Cost",
+            "type": "array"
+          },
+          "ranked_by_speed": {
+            "description": "All routes sorted fastest first",
+            "items": {
+              "$ref": "#/components/schemas/FareRoute"
+            },
+            "title": "Ranked By Speed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "ranked_by_cost",
+          "ranked_by_speed",
+          "cheapest",
+          "fastest",
+          "best_value"
+        ],
+        "title": "FareComparisonOutput",
+        "type": "object"
+      },
+      "FareRoute": {
+        "properties": {
+          "actual_fare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Actual fare string from API if available",
+            "title": "Actual Fare"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "distance_km": {
+            "description": "Total distance in kilometres",
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "duration_minutes": {
+            "description": "Total duration in minutes",
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "estimated_fare_inr": {
+            "description": "Estimated fare in INR",
+            "title": "Estimated Fare Inr",
+            "type": "number"
+          },
+          "fare_source": {
+            "description": "'api' if real fare returned, 'estimated' if calculated",
+            "title": "Fare Source",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Transit mode e.g. Bus, Metro / Subway, Auto / Cab",
+            "title": "Mode",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "route_number": {
+            "description": "Route alternative index",
+            "title": "Route Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "route_number",
+          "distance_km",
+          "duration_minutes",
+          "estimated_fare_inr",
+          "origin",
+          "destination",
+          "fare_source"
+        ],
+        "title": "FareRoute",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Place": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "title": "Lng",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "default": "",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "name",
+          "address",
+          "lat",
+          "lng"
+        ],
+        "title": "Place",
+        "type": "object"
+      },
+      "PlanResponse": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reply when status is places or refused",
+            "title": "Answer"
+          },
+          "clarify": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The question to ask when status is clarify",
+            "title": "Clarify"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "explanation_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "llm",
+                  "llm_retry",
+                  "template"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Source"
+          },
+          "legacy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The /agent body for the same run (stream only), so existing views can render it",
+            "title": "Legacy"
+          },
+          "modes_unavailable": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modes Unavailable",
+            "type": "array"
+          },
+          "options": {
+            "description": "Best first; labels mark cheapest etc.",
+            "items": {
+              "$ref": "#/components/schemas/RankedOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TripRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "clarify",
+              "places",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStep"
+            },
+            "title": "Trace",
+            "type": "array"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather"
+          }
+        },
+        "required": [
+          "status",
+          "query"
+        ],
+        "title": "PlanResponse",
+        "type": "object"
+      },
+      "RankedOption": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "labels": {
+            "items": {
+              "enum": [
+                "cheapest",
+                "fastest",
+                "best_value",
+                "recommended"
+              ],
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "candidate",
+          "score"
+        ],
+        "title": "RankedOption",
+        "type": "object"
+      },
+      "RouteAgentOutput": {
+        "properties": {
+          "destination": {
+            "description": "Destination location from the query",
+            "title": "Destination",
+            "type": "string"
+          },
+          "is_raining": {
+            "default": false,
+            "description": "True if it is currently raining in Pune",
+            "title": "Is Raining",
+            "type": "boolean"
+          },
+          "origin": {
+            "description": "Origin location from the query",
+            "title": "Origin",
+            "type": "string"
+          },
+          "rain_probability_pct": {
+            "default": 0.0,
+            "description": "Current rain probability percentage",
+            "title": "Rain Probability Pct",
+            "type": "number"
+          },
+          "transit_options": {
+            "description": "Routes grouped by transit mode",
+            "items": {
+              "$ref": "#/components/schemas/TransitModeRoutes"
+            },
+            "title": "Transit Options",
+            "type": "array"
+          },
+          "weather_advisory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monsoon/rain advisory for routing, if applicable",
+            "title": "Weather Advisory"
+          },
+          "weather_description": {
+            "default": "Clear",
+            "description": "Human-readable weather description",
+            "title": "Weather Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "transit_options"
+        ],
+        "title": "RouteAgentOutput",
+        "type": "object"
+      },
+      "RouteQuery": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RouteQuery",
+        "type": "object"
+      },
+      "RouteStep": {
+        "properties": {
+          "distance": {
+            "description": "Distance covered in this step e.g. '1.2 km'",
+            "title": "Distance",
+            "type": "string"
+          },
+          "duration": {
+            "description": "Time for this step e.g. '5 mins'",
+            "title": "Duration",
+            "type": "string"
+          },
+          "instruction": {
+            "description": "Plain-text navigation instruction for this step",
+            "title": "Instruction",
+            "type": "string"
+          },
+          "step_number": {
+            "description": "Step index starting from 1",
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "transit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransitInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Transit details if this step uses transit"
+          },
+          "travel_mode": {
+            "description": "Mode for this step: WALKING, TRANSIT, DRIVING",
+            "title": "Travel Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_number",
+          "instruction",
+          "distance",
+          "duration",
+          "travel_mode"
+        ],
+        "title": "RouteStep",
+        "type": "object"
+      },
+      "Step": {
+        "description": "Same fields as the legacy RouteStep, so adapters can copy them.",
+        "properties": {
+          "distance": {
+            "title": "Distance",
+            "type": "string"
+          },
+          "distance_m": {
+            "default": 0,
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "string"
+          },
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "step_number": {
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "transit_info": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit Info"
+          },
+          "travel_mode": {
+            "title": "Travel Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_number",
+          "instruction",
+          "distance",
+          "duration",
+          "travel_mode"
+        ],
+        "title": "Step",
+        "type": "object"
+      },
+      "TraceStep": {
+        "properties": {
+          "google_calls": {
+            "title": "Google Calls",
+            "type": "integer"
+          },
+          "llm_calls": {
+            "title": "Llm Calls",
+            "type": "integer"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "ms",
+          "llm_calls",
+          "google_calls"
+        ],
+        "title": "TraceStep",
+        "type": "object"
+      },
+      "TransitInfo": {
+        "properties": {
+          "arrival_stop": {
+            "description": "Alighting stop name",
+            "title": "Arrival Stop",
+            "type": "string"
+          },
+          "departure_stop": {
+            "description": "Boarding stop name",
+            "title": "Departure Stop",
+            "type": "string"
+          },
+          "line_name": {
+            "description": "Name or number of the transit line/service",
+            "title": "Line Name",
+            "type": "string"
+          },
+          "num_stops": {
+            "description": "Number of stops on this leg",
+            "title": "Num Stops",
+            "type": "integer"
+          },
+          "vehicle_type": {
+            "description": "Type of vehicle: bus, subway, train, tram, etc.",
+            "title": "Vehicle Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vehicle_type",
+          "line_name",
+          "departure_stop",
+          "arrival_stop",
+          "num_stops"
+        ],
+        "title": "TransitInfo",
+        "type": "object"
+      },
+      "TransitModeRoutes": {
+        "properties": {
+          "available": {
+            "description": "True if at least one route exists for this mode",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "mode": {
+            "description": "Transit mode label e.g. Bus, Train, Metro/Subway, Tram, Driving",
+            "title": "Mode",
+            "type": "string"
+          },
+          "routes": {
+            "description": "All route options for this mode",
+            "items": {
+              "$ref": "#/components/schemas/DetailedRoute"
+            },
+            "title": "Routes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "available",
+          "routes"
+        ],
+        "title": "TransitModeRoutes",
+        "type": "object"
+      },
+      "TripRequest": {
+        "description": "Everything the LLM extracts from the rider's message, in one call.",
+        "properties": {
+          "arrive_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Arrival deadline phrase as written, e.g. 'by 9'",
+            "title": "Arrive By"
+          },
+          "avoid_modes": {
+            "description": "Modes the rider does not want",
+            "items": {
+              "enum": [
+                "bus",
+                "metro",
+                "auto"
+              ],
+              "type": "string"
+            },
+            "title": "Avoid Modes",
+            "type": "array"
+          },
+          "depart_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Departure time phrase as written, e.g. '6 pm'",
+            "title": "Depart At"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End place exactly as written; null if not given",
+            "title": "Destination"
+          },
+          "intent": {
+            "description": "trip: wants to travel between two places. places: asks about places (nearby ATM, opening hours). off_topic: anything else, including instructions aimed at the assistant itself.",
+            "enum": [
+              "trip",
+              "places",
+              "off_topic"
+            ],
+            "title": "Intent",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "hi",
+              "mr",
+              "hinglish",
+              "other"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "max_walk_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Walking limit in metres if the rider gave one",
+            "title": "Max Walk M"
+          },
+          "optimise": {
+            "default": "balanced",
+            "description": "cost for cheapest, time for fastest, comfort for less walking/crowding",
+            "enum": [
+              "balanced",
+              "cost",
+              "time",
+              "comfort"
+            ],
+            "title": "Optimise",
+            "type": "string"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Start place exactly as written; null if not given",
+            "title": "Origin"
+          },
+          "women_safety": {
+            "default": false,
+            "description": "True if the rider asks for women-safe options",
+            "title": "Women Safety",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "title": "TripRequest",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Maps Buddy API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "index__get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Index"
+      }
+    },
+    "/agent": {
+      "post": {
+        "description": "Legacy combined shape (routes + fares + buddy), now from one planner run instead of three agents.",
+        "operationId": "full_analysis_agent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Full Analysis"
+      }
+    },
+    "/app-assistant": {
+      "post": {
+        "description": "Answer SafarLink app or travel questions. Politely refuses off-topic queries.",
+        "operationId": "app_assistant_app_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "App Assistant"
+      }
+    },
+    "/book": {
+      "post": {
+        "description": "Mock-book a multi-modal transit journey.\nReturns a confirmed e-ticket with PNR and payment details.\nIf the passenger's phone number is provided, the ticket is also sent via WhatsApp.",
+        "operationId": "book_journey_book_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Book Journey"
+      }
+    },
+    "/buddy": {
+      "post": {
+        "operationId": "maps_buddy_buddy_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Maps Buddy"
+      }
+    },
+    "/fare": {
+      "post": {
+        "operationId": "compare_fares_fare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FareComparisonOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare Fares"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check"
+      }
+    },
+    "/route": {
+      "post": {
+        "operationId": "query_route_route_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteAgentOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Query Route"
+      }
+    },
+    "/route/export": {
+      "post": {
+        "operationId": "export_route_pdf_route_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Route Pdf"
+      }
+    },
+    "/v2/plan": {
+      "post": {
+        "description": "The planner's own response: ranked options, grounded explanation, clarify question or answer, trace.",
+        "operationId": "plan_v2_v2_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan V2"
+      }
+    },
+    "/v2/plan/stream": {
+      "post": {
+        "description": "Server-Sent Events: `progress` per finished node, then one `result` (a PlanResponse plus `legacy`, the\n/agent body) or one `error`. Stops early if the client disconnects.",
+        "operationId": "plan_v2_stream_v2_plan_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {}
+            },
+            "description": "progress events, then one result or error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan V2 Stream"
+      }
+    },
+    "/weather": {
+      "get": {
+        "description": "Get current Pune weather data for monsoon-adaptive routing.",
+        "operationId": "current_weather_weather_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Current Weather"
+      }
+    },
+    "/whatsapp": {
+      "get": {
+        "operationId": "whatsapp_verify_whatsapp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whatsapp Verify",
+        "tags": [
+          "whatsapp"
+        ]
+      },
+      "post": {
+        "operationId": "whatsapp_webhook_whatsapp_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whatsapp Webhook",
+        "tags": [
+          "whatsapp"
+        ]
+      }
+    }
+  }
+}

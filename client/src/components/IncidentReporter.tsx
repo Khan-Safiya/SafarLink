@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, CarFront, CheckCircle2, Construction, Droplet, Send, ShieldAlert, Waves, type LucideIcon } from "lucide-react";
-import { SERVER_URL } from "../config";
+import api from "../api/axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,14 +63,18 @@ export default function IncidentReporter({ routeId, userLat, userLng, onReport }
             createdAt: new Date().toISOString(),
         };
 
-        // POST to backend
+        // The server stores it and alerts everyone watching this route.
         try {
-            await fetch(`${SERVER_URL}/api/incidents`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(incident),
+            const { data } = await api.post<{ _id: string }>("/incidents", {
+                lat: incident.lat,
+                lng: incident.lng,
+                type: incident.type,
+                description: incident.description,
+                routeId: incident.routeId,
+                severity: incident.severity,
             });
-        } catch { /* best-effort */ }
+            incident.id = data._id; // same id the live alert carries, so it isn't shown twice
+        } catch { /* best-effort: still shown locally */ }
 
         onReport(incident);
         setSubmitted(true);

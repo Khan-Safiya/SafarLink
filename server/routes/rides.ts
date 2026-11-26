@@ -1,10 +1,28 @@
 import express, { Request, Response } from 'express';
-import { ClerkExpressRequireAuth, RequireAuthProp } from '@clerk/clerk-sdk-node';
+import { z } from 'zod';
+import { requireUser } from '../middleware/auth';
+import { validate } from '../middleware/validate';
 import Ride from '../models/Ride';
 
 import { sendError } from '../utils/httpError';
+import { escapeRegex } from '../utils/text';
 const router = express.Router();
-console.log("Ride Routes Loaded");
+
+const listQuery = z.object({
+  to: z.string().max(200).optional(),
+  womenOnly: z.enum(['true', 'false']).optional(),
+});
+
+const rideBody = z.object({
+  driverName: z.string().min(1).max(100),
+  vehicleType: z.enum(['car', 'bike', 'scooter']),
+  from: z.string().min(1).max(200),
+  to: z.string().min(1).max(200),
+  departureTime: z.coerce.date(),
+  availableSeats: z.coerce.number().int().min(1).max(6),
+  costPerSeat: z.coerce.number().min(0).max(10_000).default(0),
+  womenOnly: z.boolean().default(false),
+});
 
 /**
  * @swagger
@@ -113,41 +131,25 @@ console.log("Ride Routes Loaded");
  */
 
 // Post a new ride (Driver)
-router.post('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => {
+router.post('/', requireUser, validate({ body: rideBody }), async (req: Request, res: Response) => {
   try {
-    const { driverName, vehicleType, from, to, departureTime, availableSeats, costPerSeat, womenOnly } = req.body;
-    
-    const newRide = new Ride({
-      driverId: req.auth.userId,
-      driverName,
-      vehicleType,
-      from,
-      to,
-      departureTime,
-      availableSeats,
-      costPerSeat,
-      womenOnly
-    });
-
-    const savedRide = await newRide.save();
+    const savedRide = await Ride.create({ ...(req.body as z.infer<typeof rideBody>), driverId: req.userId });
     res.status(201).json(savedRide);
   } catch (err) {
-    console.error(err);
     sendError(res, err, 'Failed to create ride');
   }
 });
 
 // Get available rides (Rider)
 // Filters: to (destination), womenOnly, minSeats
-router.get('/', ClerkExpressRequireAuth({}), async (req: Request, res: Response) => {
+router.get('/', requireUser, validate({ query: listQuery }), async (_req: Request, res: Response) => {
   try {
-    const { to, womenOnly } = req.query;
-    
-    let query: any = { status: 'active', availableSeats: { $gt: 0 } };
+    const { to, womenOnly } = res.locals.query as z.infer<typeof listQuery>;
+
+    const query: Record<string, unknown> = { status: 'active', availableSeats: { $gt: 0 } };
 
     if (to) {
-        // Simple case-insensitive match for demo
-        query.to = { $regex: to as string, $options: 'i' };
+        query.to = { $regex: escapeRegex(to), $options: 'i' };
     }
 
     if (womenOnly === 'true') {
@@ -157,7 +159,6 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: Request, res: Response)
     const rides = await Ride.find(query).sort({ departureTime: 1 });
     res.json(rides);
   } catch (err) {
-    console.error(err);
     sendError(res, err, 'Failed to fetch rides');
   }
 });

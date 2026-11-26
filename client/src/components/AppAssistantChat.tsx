@@ -6,8 +6,10 @@ import {
     Bus, Train, Car, Footprints, Navigation, CheckCircle2, Download,
 } from "lucide-react";
 import { fetchAppAssistant, fetchChatbotRoute, bookJourney } from "../api/chatbotApi";
+import { plannerReply } from "../lib/plannerReply";
 import type { Root, Route, Step } from "../types/chatbotRoute";
 import type { BookingRequest, BookingResult, BookingSegment } from "../types/booking";
+import type { AssistantSource } from "../types/appAssistant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +39,8 @@ interface Message {
     role: "user" | "assistant" | "system";
     content: string;
     topic_allowed?: boolean;
+    /** Doc chunks the answer cites as [n] (app Q&A only). */
+    sources?: AssistantSource[];
     timestamp: Date;
     /** Special rendered payloads */
     payload?: {
@@ -416,10 +420,31 @@ function MessageBubble({
                     </div>
                 )}
 
+                {!isUser && msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} />}
+
                 <span className="px-1 text-[13px] tabular text-muted">
                     {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
             </div>
+        </div>
+    );
+}
+
+// ── Sources under an answer ──────────────────────────────────────────────────────
+
+/** "Sources: 1. Booking a pool seat (FAQ)": the numbers match the [n] markers in the answer. */
+function SourceList({ sources }: { sources: AssistantSource[] }) {
+    return (
+        <div className="flex flex-col gap-0.5 px-1 text-[13px] text-muted">
+            <p className="font-medium">Sources</p>
+            <ol aria-label="Sources" className="flex flex-col gap-0.5">
+                {sources.map(s => (
+                    <li key={s.n}>
+                        <span className="tabular">{s.n}.</span>{" "}
+                        {s.heading === s.title ? s.title : `${s.heading} (${s.title})`}
+                    </li>
+                ))}
+            </ol>
         </div>
     );
 }
@@ -556,6 +581,13 @@ export default function AppAssistantChat() {
             addMessage({ role: "assistant", content: "Finding routes…" });
             try {
                 const data = await fetchChatbotRoute(q);
+                const instead = plannerReply(data);
+                if (instead) {
+                    // A question ("Which 'Station' do you mean…?"), a refusal or no routes: nothing to book.
+                    setPhase("idle");
+                    addMessage({ role: "assistant", content: instead });
+                    return;
+                }
                 setPhase("route_selection");
                 addMessage({
                     role: "assistant",
@@ -577,7 +609,7 @@ export default function AppAssistantChat() {
         setThinking(true);
         try {
             const resp = await fetchAppAssistant(q);
-            addMessage({ role: "assistant", content: resp.answer, topic_allowed: resp.topic_allowed });
+            addMessage({ role: "assistant", content: resp.answer, topic_allowed: resp.topic_allowed, sources: resp.sources });
         } catch {
             addMessage({
                 role: "assistant",

@@ -1,9 +1,12 @@
 import express, { Request, Response } from 'express';
-import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node';
+import { requireUser } from '../middleware/auth';
 import { Client, TravelMode, TransitMode } from "@googlemaps/google-maps-services-js";
-import { calculateAutoFare, calculateMetroFare, calculateBusFare, getSafetyScoreForRoute, calculateCO2, calculateCalories } from '../utils/routeCalculations';
+import { calculateAutoFare, calculateMetroFare, calculateBusFare, calculateCO2, calculateCalories } from '../utils/routeCalculations';
+import Incident from '../models/Incident';
+import { boundingBox, decodePolyline, safetyScore, type LatLng } from '../services/safety';
 
 import { sendError } from '../utils/httpError';
+import { logger } from '../infra/logger';
 const router = express.Router();
 
 /**
@@ -82,7 +85,7 @@ interface JourneyRoute {
   type: 'cheapest' | 'fastest' | 'safest';
   totalCost: number;
   totalDuration: number;
-  safetyScore: number; // 1-100
+  safetyScore: number | null; // 0-100 from reported incidents near the route; null when the area has no reports
   segments: SubRoute[];
   color: string;
   co2?: number;
@@ -91,9 +94,9 @@ interface JourneyRoute {
 
 const googleMapsClient = new Client({});
 
-router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => {
+router.get('/', requireUser, async (req: any, res: Response) => {
   const { from, to } = req.query;
-  
+
   if (!from || !to) {
       return res.status(400).json({ error: "From and To locations are required" });
   }
@@ -114,8 +117,8 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
                   departure_time: 'now',
                   key: apiKey
               }
-          }).catch((e: any) => { console.error("Driving Error:", e.response?.data || e.message); return null; }),
-          
+          }).catch((e: any) => { logger.warn({ err: e.response?.data ?? e.message }, "Directions (driving) failed"); return null; }),
+
           googleMapsClient.directions({
               params: {
                   origin: from as string,
@@ -125,7 +128,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
                   alternatives: true,
                   key: apiKey
               }
-          }).catch((e: any) => { console.error("Transit Error:", e.response?.data || e.message); return null; }),
+          }).catch((e: any) => { logger.warn({ err: e.response?.data ?? e.message }, "Directions (transit) failed"); return null; }),
 
           googleMapsClient.directions({
               params: {
@@ -135,8 +138,26 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
                   alternatives: true,
                   key: apiKey
               }
-          }).catch((e: any) => { console.error("Alternatives Error:", e.response?.data || e.message); return null; })
+          }).catch((e: any) => { logger.warn({ err: e.response?.data ?? e.message }, "Directions (alternatives) failed"); return null; })
       ]);
+
+      // Safety comes from real incident reports near each route (see services/safety.ts).
+      const allRoutes = [drivingRes, transitRes, alternativesRes].flatMap((r: any) => r?.data.routes ?? []);
+      const decoded = new Map<string, LatLng[]>(
+          allRoutes.map((r: any) => [r.overview_polyline.points, decodePolyline(r.overview_polyline.points)]),
+      );
+      const allPoints = [...decoded.values()].flat();
+      let areaIncidents: { lat: number; lng: number }[] = [];
+      if (allPoints.length) {
+          const box = boundingBox(allPoints, 2_000);
+          areaIncidents = await Incident.find({
+              active: true,
+              expiresAt: { $gt: new Date() },
+              lat: { $gte: box.minLat, $lte: box.maxLat },
+              lng: { $gte: box.minLng, $lte: box.maxLng },
+          }).select('lat lng').lean();
+      }
+      const scoreOf = (polyline: string) => safetyScore(decoded.get(polyline) ?? decodePolyline(polyline), areaIncidents);
 
       const isWomen = req.query.womenOnly === 'true';
       const routes: JourneyRoute[] = [];
@@ -205,7 +226,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
                   accAutoDur += dur;
               }
           });
-          
+
           flushAutoSegment();
 
           // Fallback if no specific steps generated
@@ -235,13 +256,13 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
           const route = drivingRes.data.routes[0];
           const leg = route.legs[0];
           const { segments, totalCost, totalMins, distAuto } = buildSegmentsFromLeg(leg, 'fastest');
-          
+
           routes.push({
               id: 'fastest',
               type: 'fastest',
               totalCost,
               totalDuration: totalMins,
-              safetyScore: getSafetyScoreForRoute(route.overview_polyline.points),
+              safetyScore: scoreOf(route.overview_polyline.points),
               color: '#3b82f6', // blue-500
               segments,
               co2: calculateCO2(distAuto, 'auto'),
@@ -260,7 +281,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
               type: 'cheapest',
               totalCost,
               totalDuration: totalMins,
-              safetyScore: getSafetyScoreForRoute(route.overview_polyline.points),
+              safetyScore: scoreOf(route.overview_polyline.points),
               color: '#2FCE65', // emerald-500
               segments,
               co2: calculateCO2(distTransit, 'bus'), // rough approx
@@ -272,21 +293,21 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
           const leg = route.legs[0];
           const distKm = leg.distance.value / 1000;
           const durationMins = Math.round(leg.duration.value / 60);
-          const sharedCost = Math.round(calculateAutoFare(distKm) * 0.4); 
-          
+          const sharedCost = Math.round(calculateAutoFare(distKm) * 0.4);
+
           routes.push({
               id: 'cheapest',
               type: 'cheapest',
               totalCost: sharedCost,
               totalDuration: durationMins + 10, // Wait time penalty
-              safetyScore: getSafetyScoreForRoute(route.overview_polyline.points),
+              safetyScore: scoreOf(route.overview_polyline.points),
               color: '#2FCE65',
               segments: [
-                  { 
-                      mode: 'shared-auto', 
-                      duration: durationMins + 10, 
-                      cost: sharedCost, 
-                      description: isWomen ? `Women Only Pooled Auto (${distKm.toFixed(1)} km)` : `Pooled Auto Ride (${distKm.toFixed(1)} km)` 
+                  {
+                      mode: 'shared-auto',
+                      duration: durationMins + 10,
+                      cost: sharedCost,
+                      description: isWomen ? `Women Only Pooled Auto (${distKm.toFixed(1)} km)` : `Pooled Auto Ride (${distKm.toFixed(1)} km)`
                   }
               ],
               co2: Math.round(calculateCO2(distKm, 'auto') / 3),
@@ -318,13 +339,13 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
           if (bestMetroRoute) {
               const leg = bestMetroRoute.legs[0];
               const { segments, totalCost, totalMins, distAuto } = buildSegmentsFromLeg(leg, 'safest', true);
-              
+
               routes.push({
                   id: 'safest',
                   type: 'safest',
                   totalCost,
                   totalDuration: totalMins + 2,
-                  safetyScore: 98, // Metro is inherently safest due to CCTVs and crowd security
+                  safetyScore: scoreOf(bestMetroRoute.overview_polyline.points),
                   color: '#f59e0b', // amber-500
                   segments,
                   co2: calculateCO2(maxMetroDist / 1000, 'bus') + calculateCO2(distAuto, 'auto'),
@@ -334,36 +355,33 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
           }
       }
 
-      // If no Metro exists, fallback to alternative driving route with highest spatial safety score
+      // If no Metro exists, fall back to the alternative driving route with the best safety score (unknown counts lowest)
       if (!safestRouteFound && alternativesRes?.data.routes.length) {
-          const options = alternativesRes.data.routes.length > 1 
-              ? alternativesRes.data.routes.slice(1) 
+          const options = alternativesRes.data.routes.length > 1
+              ? alternativesRes.data.routes.slice(1)
               : alternativesRes.data.routes;
 
           let safestRoute: any = options[0];
-          let maxSafety = 0;
-          
+          let bestScore: number | null = scoreOf(options[0].overview_polyline.points);
+
           options.forEach((r: any) => {
-              const score = getSafetyScoreForRoute(r.overview_polyline.points);
-              if (score > maxSafety) {
-                  maxSafety = score;
+              const score = scoreOf(r.overview_polyline.points);
+              if (score !== null && (bestScore === null || score > bestScore)) {
+                  bestScore = score;
                   safestRoute = r;
               }
           });
 
           const leg = safestRoute.legs[0];
           const { segments, totalCost, totalMins, distAuto } = buildSegmentsFromLeg(leg, 'safest');
-          
-          let finalSafety = maxSafety + 8; // Boost to justify it being "Safest" category
-          if (finalSafety > 99) finalSafety = 98; // Cap
 
           routes.push({
               id: 'safest',
               type: 'safest',
               totalCost,
-              totalDuration: totalMins + 2, 
-              safetyScore: finalSafety, 
-              color: '#f59e0b', 
+              totalDuration: totalMins + 2,
+              safetyScore: bestScore,
+              color: '#f59e0b',
               segments,
               co2: calculateCO2(distAuto, 'auto'),
               calories: 0
@@ -378,7 +396,7 @@ router.get('/', ClerkExpressRequireAuth({}), async (req: any, res: Response) => 
       res.json(routes);
 
   } catch (error) {
-      console.error("Google Maps API Error:", error);
+      logger.error({ err: error }, "Route planning failed");
       sendError(res, error, "Failed to calculate dynamic routes.");
   }
 });

@@ -29,19 +29,6 @@ export const calculateBusFare = (distanceKm: number): number => {
     return 30; // Max out at 30 for most city routes
 };
 
-// --- Safety Score Mock Data --- //
-export const getSafetyScoreForRoute = (polyline: string): number => {
-    // In a real app, we decode the polyline and check coordinates against a spatial DB.
-    // For now, we generate a consistent mock score between 60 - 99 based on the string length.
-    let hash = 0;
-    for (let i = 0; i < polyline.length; i++) {
-        hash = ((hash << 5) - hash) + polyline.charCodeAt(i);
-        hash |= 0; 
-    }
-    const score = 60 + (Math.abs(hash) % 40); // 60 to 99
-    return score;
-};
-
 // --- Emissions (CO2) Calculation --- //
 // Average CO2 emissions per km in grams
 const EMISSION_FACTORS: Record<string, number> = {

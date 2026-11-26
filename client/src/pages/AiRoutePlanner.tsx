@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import Markdown from "../components/Markdown";
 import {
@@ -11,7 +11,8 @@ import {
     ChevronRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { fetchChatbotRoute } from "../api/chatbotApi";
+import { streamPlan } from "../api/planStream";
+import { plannerReply } from "../lib/plannerReply";
 import type { Root, TransitOption, Route, FareOption } from "../types/chatbotRoute";
 import Navbar from "../components/Navbar";
 import PageHeader, { Screen } from "../components/PageHeader";
@@ -98,7 +99,7 @@ function RouteCard({ route, index, activeMode, fare }: { route: Route; index: nu
             price: fare?.estimated_fare_inr ?? 0,
             calories: 0,
             co2: 0,
-            safetyScore: 90,
+            safetyScore: null, // the AI planner has no incident data yet
             steps: adaptedSteps,
             // Keep raw chatbot route for reference
             chatbotRoute: route,
@@ -236,7 +237,7 @@ function FareSummary({ fares, routes }: { fares: Root["fares"]; routes: Root["ro
             price: fare.estimated_fare_inr,
             calories: 0,
             co2: 0,
-            safetyScore: 90,
+            safetyScore: null, // the AI planner has no incident data yet
             steps: adaptedSteps,
             chatbotRoute: rawRoute,
         };
@@ -358,8 +359,14 @@ export default function AiRoutePlanner() {
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
     const [result, setResult] = useState<Root | null>(null);
     const [activeTab, setActiveTab] = useState(0);
+    const [steps, setSteps] = useState<string[]>([]);
+    const [recommendation, setRecommendation] = useState<string | null>(null);
+    const inFlight = useRef<AbortController | null>(null);
+    // Leaving the page stops a plan that's still streaming.
+    useEffect(() => () => inFlight.current?.abort(), []);
 
     // ── Monsoon-adaptive weather ────────────────────
     const { weather } = useWeather();
@@ -367,22 +374,38 @@ export default function AiRoutePlanner() {
     const handleSearch = async () => {
         const q = query.trim();
         if (!q) return;
+        inFlight.current?.abort(); // a new search replaces one still running
+        const controller = new AbortController();
+        inFlight.current = controller;
         setLoading(true);
         setError(null);
+        setNotice(null);
         setResult(null);
+        setSteps([]);
+        setRecommendation(null);
         try {
-            const data = await fetchChatbotRoute(q);
+            const plan = await streamPlan(q, {
+                signal: controller.signal,
+                onProgress: (p) => setSteps((prev) => [...prev, p.label]),
+            });
+            const data = plan.legacy as unknown as Root;
+            const instead = plan.status === "ok" ? plannerReply(data) : (plan.clarify ?? plan.answer ?? plannerReply(data));
+            if (instead) {
+                setNotice(instead); // the planner's question, refusal or "no routes"
+                return;
+            }
             setResult(data);
+            setRecommendation(plan.explanation ?? null);
 
             // Default tab: first available mode
             const firstAvail = data.routes.transit_options.findIndex((t) => t.available);
             setActiveTab(firstAvail >= 0 ? firstAvail : 0);
-        } catch {
-            setError(
-                "We couldn't reach the route planner. Check that the AI service is running on port 8000, then try again."
-            );
+        } catch (err) {
+            if (controller.signal.aborted) return;
+            const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
+            setError(`We couldn't plan that trip right now${detail}. Try again in a moment.`);
         } finally {
-            setLoading(false);
+            if (inFlight.current === controller) setLoading(false);
         }
     };
 
@@ -445,6 +468,13 @@ export default function AiRoutePlanner() {
                 </p>
 
                 <div className="mt-8">
+                    {/* The planner asked which place you meant, or had nothing to plan */}
+                    {notice && (
+                        <p role="status" aria-live="polite" className="rounded-[var(--radius)] bg-panel p-5 text-[15px] text-ink">
+                            {notice}
+                        </p>
+                    )}
+
                     {/* Error */}
                     {error && (
                         <div role="alert" className="flex flex-col gap-3 rounded-[var(--radius)] bg-danger-soft p-5 text-danger sm:flex-row sm:items-center sm:justify-between">
@@ -458,13 +488,21 @@ export default function AiRoutePlanner() {
                         </div>
                     )}
 
-                    {/* Loading */}
+                    {/* Loading: each planning step as it finishes */}
                     {loading && (
                         <div>
-                            <p className="flex items-center gap-2 text-[15px] text-muted" aria-hidden="true">
-                                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
-                                Finding routes…
-                            </p>
+                            <ol aria-label="Planning progress" className="space-y-1.5">
+                                {steps.map((label) => (
+                                    <li key={label} className="flex items-center gap-2 text-[15px] text-ink">
+                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
+                                        {label}
+                                    </li>
+                                ))}
+                                <li className="flex items-center gap-2 text-[15px] text-muted">
+                                    <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                                    {steps.length ? "Working…" : "Finding routes…"}
+                                </li>
+                            </ol>
                             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-hidden="true">
                                 {[0, 1, 2].map((i) => (
                                     <div key={i} className="h-36 rounded-[var(--radius)] bg-control" />
@@ -477,6 +515,12 @@ export default function AiRoutePlanner() {
                     {/* Results */}
                     {result && !loading && (
                         <div className="flex flex-col gap-8">
+                            {recommendation && (
+                                <section aria-labelledby="recommendation-title" className="rounded-[var(--radius)] bg-panel p-5">
+                                    <h2 id="recommendation-title" className="text-[13px] font-medium text-muted">Recommendation</h2>
+                                    <p className="mt-1.5 text-[16px] text-ink">{recommendation}</p>
+                                </section>
+                            )}
                             <BuddyPanel buddy={result.buddy} />
 
                             <FareSummary fares={result.fares} routes={result.routes} />
@@ -526,7 +570,7 @@ export default function AiRoutePlanner() {
                     )}
 
                     {/* Empty state */}
-                    {!result && !loading && !error && (
+                    {!result && !loading && !error && !notice && (
                         <div className="rounded-[var(--radius)] border border-line p-5">
                             <h2 className="text-[15px] font-semibold text-ink">Type a start and an end point</h2>
                             <p className="mt-1 max-w-[60ch] text-[15px] text-muted">

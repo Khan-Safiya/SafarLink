@@ -70,4 +70,19 @@ function formatRoutes(routeData) {
     return text;
 }
 
-module.exports = { formatRoutes };
+/**
+ * When the planner did not return routes to book (it asked which place you meant, refused an off-topic
+ * message, answered a places question, or found nothing), the text to send instead. Null means "show
+ * the fare options as usual".
+ */
+function plannerReply(data) {
+    const buddy = data && data.buddy;
+    if (buddy && buddy.type !== 'route' && buddy.answer) return buddy.answer;
+    const cheapest = data && data.fares && data.fares.cheapest;
+    if (!cheapest || cheapest.mode === 'N/A') {
+        return "😕 I couldn't find bus, metro or auto routes between those places. Try a nearby landmark.";
+    }
+    return null;
+}
+
+module.exports = { formatRoutes, plannerReply };

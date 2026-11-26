@@ -1,6 +1,7 @@
 import { useUser, useAuth } from "@clerk/clerk-react";
 import { useEffect } from "react";
 import api, { setupInterceptors } from "../api/axios";
+import { setupChatbotInterceptors } from "../api/chatbotApi";
 
 export const SyncUser = () => {
     const { user, isLoaded } = useUser();
@@ -9,6 +10,7 @@ export const SyncUser = () => {
     useEffect(() => {
         if (isLoaded && user) {
             setupInterceptors(getToken);
+            setupChatbotInterceptors(getToken);
 
             const sync = async () => {
                 try {

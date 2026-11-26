@@ -26,6 +26,5 @@ These are documented trade-offs from the project's hackathon origins. See the [h
 | Socket.IO | No authentication; any client can broadcast incident alerts or seat changes to any room | Socket auth middleware; server-side emits only |
 | AI service (`chatbot/`) | Endpoints are unauthenticated with CORS `*`, so anyone can spend your Groq and Maps quota; `GET /config` returns the server Maps key | Add API-key or JWT auth, rate limiting and a CORS allow-list |
 | WhatsApp bot `/notify` | Unauthenticated; anyone who can reach it can send messages from the linked account | Keep it on a private network; require a shared-secret header |
-| Demo endpoint `POST /api/shared-autos/v2/reset-ramesh` | Unauthenticated data reset | Remove or protect it in production |
 | Google Maps browser key | Visible in the client bundle by design | Restrict it by HTTP referrer and API |
 | CORS on API server and Socket.IO | `*` | Restrict to the client origin |

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { MapPin } from "lucide-react";
 import VerificationStatusStepper from "../components/VerificationStatusStepper";
+import DriverAutoPanel from "../components/DriverAutoPanel";
 
 // Sample areas shown until live demand data is connected.
 const HEATMAP_ZONES = [
@@ -72,6 +73,8 @@ export default function DriverDashboard() {
                 <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12">
                     {/* Left: earnings and demand */}
                     <div className="space-y-4 lg:col-span-8">
+                        <DriverAutoPanel />
+
                         <section aria-labelledby="earnings-title" className="rounded-[var(--radius)] bg-panel p-5">
                             <h2 id="earnings-title" className="text-[18px] font-semibold text-ink">Earnings</h2>
                             <dl className="mt-4 grid grid-cols-3 gap-4">

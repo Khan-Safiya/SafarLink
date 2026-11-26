@@ -13,10 +13,12 @@ const qrcode = require('qrcode-terminal');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
-const { formatRoutes } = require('./formatter');
+const { formatRoutes, plannerReply } = require('./formatter');
 const { generateTicketPdf } = require('./ticketPdf');
+const { fromEnv: sessionStoreFromEnv } = require('./sessions');
 
 // ── Suppress whatsapp-web.js internal sendSeen crash (known WA Web API change) ──
 process.on('unhandledRejection', (reason) => {
@@ -25,11 +27,36 @@ process.on('unhandledRejection', (reason) => {
     console.error('Unhandled rejection:', msg);
 });
 
+// ── Required secrets: refuse to start without them ───────────────────────────
+const REQUIRED_ENV = ['NOTIFY_TOKEN', 'SERVICE_TOKEN'];
+const missingEnv = REQUIRED_ENV.filter((k) => !process.env[k] || !process.env[k].trim());
+if (missingEnv.length) {
+    console.error(
+        `Missing required environment variables: ${missingEnv.join(', ')}. ` +
+        'Copy "Whatsapp bot/.env.example" to .env and set them (NOTIFY_TOKEN must match the API server, ' +
+        'SERVICE_TOKEN must match the chatbot).'
+    );
+    process.exit(1);
+}
+const NOTIFY_TOKEN = process.env.NOTIFY_TOKEN.trim();
+const SERVICE_TOKEN = process.env.SERVICE_TOKEN.trim();
+
 const CHATBOT_URL = process.env.CHATBOT_URL || 'http://localhost:8000';
+
+// Every call to the chatbot authenticates as the internal service.
+const chatbot = axios.create({ baseURL: CHATBOT_URL, headers: { 'X-Service-Token': SERVICE_TOKEN } });
+
+/** Constant-time string comparison (hash first so lengths always match). */
+function safeEqual(a, b) {
+    const ha = crypto.createHash('sha256').update(String(a)).digest();
+    const hb = crypto.createHash('sha256').update(String(b)).digest();
+    return crypto.timingSafeEqual(ha, hb);
+}
 
 // ── Per-user session ──────────────────────────────────────────────────────────
 // phase: 'idle' | 'route_selection' | 'booking_confirm'
-const userSessions = {};
+// Stored in Redis when REDIS_URL is set (survives restarts), else in memory.
+const sessions = sessionStoreFromEnv();
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const GREETINGS = ['hi', 'hello', 'hey', 'hii', 'helo', 'start', 'namaste'];
@@ -101,7 +128,10 @@ client.on('auth_failure', () => {
  * Returns { text, options: [{label, fareData}] }
  */
 function formatFareOptions(fareData) {
-    const { origin, destination, fares } = fareData;
+    // /agent has no root origin/destination: they live under routes (resolved place names).
+    const { fares } = fareData;
+    const origin = fareData.routes?.origin ?? '';
+    const destination = fareData.routes?.destination ?? '';
     const modeEmoji = { 'Bus': '🚌', 'Metro / Subway': '🚇', 'Auto / Cab': '🛺' };
 
     const options = [
@@ -168,11 +198,11 @@ client.on('message', async (msg) => {
     const lower = text.toLowerCase();
     const userId = msg.from;
 
-    const session = userSessions[userId] || { phase: 'idle' };
+    const session = await sessions.get(userId);
 
     // ── Greeting ──────────────────────────────────────────────────────────────
     if (GREETINGS.includes(lower)) {
-        userSessions[userId] = { phase: 'idle' };
+        await sessions.set(userId, { phase: 'idle' });
         await msg.reply(WELCOME_MSG);
         return;
     }
@@ -185,7 +215,7 @@ client.on('message', async (msg) => {
 
     // ── Back — return to route selection ──────────────────────────────────────
     if (lower === 'back' && session.phase === 'booking_confirm') {
-        userSessions[userId] = { ...session, phase: 'route_selection' };
+        await sessions.set(userId, { ...session, phase: 'route_selection' });
         if (session.fareOptions) {
             await msg.reply(session.fareOptions.text + '\n\nReply *1*, *2*, or *3* to choose again.');
         }
@@ -205,7 +235,7 @@ client.on('message', async (msg) => {
         const labelMap = { fastest: '⚡ Fastest', cheapest: '💰 Cheapest', best_value: '🛡️ Best Value' };
         const modeEmoji = { 'Bus': '🚌', 'Metro / Subway': '🚇', 'Auto / Cab': '🛺' };
 
-        userSessions[userId] = { ...session, phase: 'booking_confirm', selectedOption: chosen };
+        await sessions.set(userId, { ...session, phase: 'booking_confirm', selectedOption: chosen });
 
         await msg.reply(
             `✅ *You selected: ${labelMap[chosen.label]}*\n\n` +
@@ -231,7 +261,7 @@ client.on('message', async (msg) => {
 
         try {
             const bookingReq = buildBookingRequest(selected.fare, userId.replace('@c.us', ''), selected.label);
-            const { data: result } = await axios.post(`${CHATBOT_URL}/book`, bookingReq, { timeout: 15000 });
+            const { data: result } = await chatbot.post('/book', bookingReq, { timeout: 15000 });
 
             // Payment success message
             await msg.reply(
@@ -255,7 +285,7 @@ client.on('message', async (msg) => {
             fs.unlinkSync(tmpPath); // cleanup
 
             // Reset session
-            userSessions[userId] = { phase: 'idle', lastQuery: session.lastQuery };
+            await sessions.set(userId, { phase: 'idle', lastQuery: session.lastQuery });
         } catch (err) {
             console.error('Booking error:', err.message);
             await msg.reply('❌ Booking failed. Please make sure the SafarLink server is running and try again.\n\nReply *back* to try again.');
@@ -271,8 +301,8 @@ client.on('message', async (msg) => {
         }
         await msg.reply('⏳ Generating your PDF itinerary, please wait...');
         try {
-            const response = await axios.post(
-                `${CHATBOT_URL}/route/export`,
+            const response = await chatbot.post(
+                '/route/export',
                 { query: session.lastQuery },
                 { responseType: 'arraybuffer', timeout: 60000 }
             );
@@ -299,14 +329,22 @@ client.on('message', async (msg) => {
 
     try {
         // Fetch fare comparison (uses /agent endpoint which returns full data including fares)
-        const { data } = await axios.post(`${CHATBOT_URL}/agent`, { query: text }, { timeout: 60000 });
+        const { data } = await chatbot.post('/agent', { query: text }, { timeout: 60000 });
 
-        userSessions[userId] = {
+        // A question ("Which 'Station'…?"), a refusal or a places answer: reply with it, nothing to book.
+        const instead = plannerReply(data);
+        if (instead) {
+            await sessions.set(userId, { phase: 'idle', lastQuery: text });
+            try { await msg.reply(instead); } catch (e) { await client.sendMessage(userId, instead); }
+            return;
+        }
+
+        await sessions.set(userId, {
             phase: 'route_selection',
             lastQuery: text,
             routeData: data,
             fareOptions: formatFareOptions(data),
-        };
+        });
 
         const fareText = formatFareOptions(data).text;
         try { await msg.reply(fareText); } catch (e) { await client.sendMessage(userId, fareText); }
@@ -317,7 +355,7 @@ client.on('message', async (msg) => {
         } else {
             await msg.reply('❌ Something went wrong while fetching routes. Please try again.');
         }
-        userSessions[userId] = { phase: 'idle' };
+        await sessions.set(userId, { phase: 'idle' });
     }
 });
 
@@ -327,9 +365,10 @@ app.use(cors());
 app.use(express.json());
 
 app.post('/notify', async (req, res) => {
-    // Optional shared secret: set NOTIFY_TOKEN here and on the API server.
-    if (process.env.NOTIFY_TOKEN && req.get('x-notify-token') !== process.env.NOTIFY_TOKEN) {
-        return res.status(401).json({ error: 'Unauthorized' });
+    // Shared secret with the API server (required at startup).
+    const presented = req.get('x-notify-token');
+    if (!presented || !safeEqual(presented, NOTIFY_TOKEN)) {
+        return res.status(401).json({ error: 'Unauthenticated' });
     }
     try {
         const { phone, message } = req.body;

@@ -13,6 +13,9 @@
         "**/*.ts"
     ],
     "exclude": [
+        "dist",
+        "test",
+        "vitest.config.mts",
         "node_modules"
     ]
 }

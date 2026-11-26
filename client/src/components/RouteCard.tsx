@@ -11,7 +11,7 @@ export interface RouteOption {
     price: number;
     calories: number;
     co2: number; // in grams
-    safetyScore: number; // 0-100
+    safetyScore: number | null; // 0-100, null when the area has no incident reports
     tags: string[];
     steps?: any[]; // For timeline
     segments?: any[];

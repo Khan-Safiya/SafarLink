@@ -3,7 +3,8 @@ interface KPIMetricsGridProps {
     distance: string;
     price: number;
     calories: number;
-    safetyScore: number;
+    /** 0–100 from reported incidents near the route; null when the area has no reports. */
+    safetyScore: number | null;
     co2: number;
 }
 
@@ -41,7 +42,11 @@ export default function KPIMetricsGrid({ duration, distance, price, calories, sa
                 </div>
                 <div className="flex gap-1.5">
                     <dt className="text-muted">Safety score</dt>
-                    <dd className={`tabular font-medium ${safetyScore > 80 ? "text-ok" : "text-warn"}`}>{safetyScore}/100</dd>
+                    {safetyScore === null ? (
+                        <dd className="tabular text-muted" title="No incidents have been reported near this route">—</dd>
+                    ) : (
+                        <dd className={`tabular font-medium ${safetyScore > 80 ? "text-ok" : "text-warn"}`}>{safetyScore}/100</dd>
+                    )}
                 </div>
             </dl>
         </div>

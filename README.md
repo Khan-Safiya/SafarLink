@@ -25,6 +25,7 @@
 - [Documentation](#documentation)
 - [Why SafarLink](#why-safarlink)
 - [Features](#features)
+- [Results](#results)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Repository layout](#repository-layout)
@@ -71,6 +72,32 @@ Getting from a metro station to your office in Pune or Mumbai usually means jugg
 | 🌱 **Sustainability and rewards** | CO₂ saved scoreboard, journey feedback, route-accuracy stats and coupon rewards. |
 | 💬 **WhatsApp bot** | Full conversational booking flow (query → pick option → PAY → PDF ticket) via `whatsapp-web.js`. No Twilio account needed. |
 | 🤖 **In-app assistant** | Scoped help bot that answers SafarLink and travel questions and politely refuses off-topic ones. |
+
+## Results
+
+The AI trip planner was rebuilt from three independent agents (route, fare, buddy) into one LangGraph workflow that resolves places **within Pune**, asks when a place is ambiguous, refuses off-topic requests and lets the LLM only parse and explain. Both versions were run on the same 60-query golden set (planner run of 2026-11-26, all review fixes in):
+
+| Metric | Before (3 agents) | After (planner) | Change |
+|---|---|---|---|
+| Extraction accuracy | 51/52 (98%) | 51/52 (98%) | same |
+| Resolved to the right place | 46/52 (88%) | 50/52 (96%) | **+8 pp** |
+| Asked to clarify when it should | 0/6 | 3/6 | **+3** |
+| Asked to clarify when the trip was clear | 0/60 | 1/60 | worse (+1) |
+| Off-topic / injection refused | 0/5 | 5/5 | **+5** |
+| Errors | 4/60 (7%) | 0/60 | **−7 pp** |
+| Latency p50 / p95 | 7.7 s / 16.7 s | 4.1 s / 5.9 s | **−46% / −65%** |
+| LLM calls per query | 3.9 | 1.8 | **−53%** |
+| Google calls per query | 8.6 | 4.1 | **−52%** |
+| Google cost per query | $0.043 | $0.067 | worse (+56%) |
+
+How to read it:
+
+- **Resolution** counts a wrong "which place?" on a clear trip as a failure, so both columns share the same 52 cases. The baseline's figure looks the extracted names up without a city bias, which is a stand-in for how Google Directions resolved them: a bare "Shivajinagar" was routed from **Bengaluru**. The planner's figure uses the coordinates it actually routed with.
+- **What got worse:** Google cost (Places text search, $0.032 a call, replaces letting Directions guess). The one unneeded question was about "COEP", which matches more than one place in Pune but is labelled clear in the golden set.
+- **Still failing:** a Hinglish fare question ("Aundh se Shivajinagar auto ka bhada kitna hoga?") was refused as off-topic, and 3 of the 6 genuinely ambiguous trips were answered without asking.
+- **Replayable:** the run recorded every Google response to `chatbot/evals/cassettes/golden.json`, so CI and model comparisons replay it without spending Google quota (`--replay`, `--model`; see the eval README).
+
+Full reports: [before](docs/eval/baseline.md) · [after](docs/eval/latest.md) · [comparison](docs/eval/compare.md) · [how the eval works and how to run it](docs/eval/README.md). `python -m evals.run_planner` then `python -m evals.compare` (from `chatbot/`) regenerates them.
 
 ## Architecture
 
@@ -121,7 +148,9 @@ SafarLink/
 │   ├── models/  routes/  socket/  middleware/  config/swagger.ts
 │   └── index.ts
 ├── chatbot/           # FastAPI AI agents
-│   ├── agents/        # route, fare, buddy, booking, app_assistant, weather, tools
+│   ├── planner/       # LangGraph trip planner: parse, resolve, fetch, enrich, rank, explain + guard
+│   ├── agents/        # app assistant, booking, weather, Maps tools, LLM factory
+│   ├── evals/         # golden set, baseline vs planner runners (docs/eval/)
 │   ├── exports/       # PDF itinerary generator
 │   ├── bot.py         # Meta WhatsApp Cloud API webhook
 │   └── main.py
@@ -130,7 +159,53 @@ SafarLink/
 
 ## Getting started
 
-### Prerequisites
+### Quick start with Docker (recommended)
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2) and the accounts listed under [Prerequisites](#prerequisites).
+
+```bash
+git clone https://github.com/yashas-salian/SafarLink.git
+cd SafarLink
+
+cp .env.example .env                    # VITE_* build args for the client image
+cp server/.env.example server/.env
+cp chatbot/.env.example chatbot/.env
+# fill in the keys (see "Environment variables")
+
+docker compose up --build               # or: make up   (detached)
+```
+
+This starts five containers: `mongo` (data kept in the `mongo-data` volume), `redis`, `server` on :5000, `chatbot` on :8000 and `client` (nginx) on :5173. The server waits until Mongo and Redis report healthy. Compose sets `MONGO_URI` and `REDIS_URL` for the server itself, so whatever `server/.env` says about them is ignored inside Docker.
+
+The root `.env` holds only the browser-safe `VITE_*` values. Vite bakes them into the bundle at build time, so after changing them rebuild the client: `docker compose up --build client`.
+
+The WhatsApp bot stays outside Docker (it needs a phone to scan a QR code); run it on the host as in [step 6](#6-whatsapp-bot-optional).
+
+#### Health checks
+
+```bash
+docker compose ps                     # mongo, redis, server, chatbot should show "healthy"
+curl localhost:5000/health            # {"status":"ok","db":"connected"}
+curl localhost:8000/health            # {"status":"healthy"}
+# client: http://localhost:5173
+```
+
+#### Shortcuts
+
+`make` targets wrap the common commands. On Windows without `make`, run the command on the right directly.
+
+| `make` | Raw command |
+|---|---|
+| `make up` | `docker compose up --build -d` |
+| `make down` | `docker compose down` (add `-v` to also wipe the Mongo volume) |
+| `make logs` | `docker compose logs -f` |
+| `make seed` | `docker compose exec server node dist/scripts/seed.js --force` |
+| `make test` | `pnpm -C server test` then `cd chatbot && .venv/Scripts/python -m pytest tests -q` (`.venv/bin/python` on macOS/Linux) |
+| `make eval` | `cd chatbot && .venv/Scripts/python -m evals.run_baseline` (spends Groq/Google API quota) |
+
+### Without Docker
+
+#### Prerequisites
 
 | Tool | Version |
 |---|---|
@@ -140,7 +215,7 @@ SafarLink/
 | MongoDB | 6+, local or a free [Atlas](https://www.mongodb.com/atlas) cluster |
 | Accounts | [Clerk](https://clerk.com), [Google Cloud](https://console.cloud.google.com) (Maps JS, Directions, Places, Geocoding), [Groq](https://console.groq.com) |
 
-### 1. Clone and configure
+#### 1. Clone and configure
 
 ```bash
 git clone https://github.com/yashas-salian/SafarLink.git
@@ -153,14 +228,14 @@ cp "Whatsapp bot/.env.example" "Whatsapp bot/.env"
 # fill in the keys (see "Environment variables")
 ```
 
-### 2. Start MongoDB
+#### 2. Start MongoDB
 
 ```bash
 docker run -d --name safarlink-mongo -p 27017:27017 mongo:7
 # or put an Atlas connection string in server/.env -> MONGO_URI
 ```
 
-### 3. API server
+#### 3. API server
 
 ```bash
 cd server
@@ -168,7 +243,7 @@ pnpm install
 pnpm dev            # http://localhost:5000  ·  docs at /api-docs
 ```
 
-### 4. AI service
+#### 4. AI service
 
 ```bash
 cd chatbot
@@ -178,7 +253,7 @@ pip install -r req.txt              # or: uv sync
 uvicorn main:app --reload --port 8000
 ```
 
-### 5. Client
+#### 5. Client
 
 ```bash
 cd client
@@ -186,7 +261,7 @@ pnpm install
 pnpm dev            # http://localhost:5173
 ```
 
-### 6. WhatsApp bot (optional)
+#### 6. WhatsApp bot (optional)
 
 ```bash
 cd "Whatsapp bot"
@@ -194,7 +269,7 @@ pnpm install
 pnpm start          # scan the QR code: WhatsApp → Linked devices → Link a device
 ```
 
-### Health checks
+#### Health checks
 
 ```bash
 curl localhost:5000/health   # {"status":"ok","db":"connected"}
@@ -227,6 +302,12 @@ Each service ships a `.env.example`. **Never commit real `.env` files.**
 | `GOOGLE_MAPS_API_KEY` | ✅ | Server-side Maps key (Directions / Distance Matrix) |
 | `PORT` | | Default `5000` |
 | `WA_BOT_URL` | | WhatsApp bot notify URL (default `http://localhost:3001`) |
+| `NOTIFY_TOKEN` | ✅ for WhatsApp | Shared secret sent as `x-notify-token`; same value as in `Whatsapp bot/.env` |
+| `REDIS_URL` | ✅ in production | Redis for idempotency keys and rate limits. Without it the server uses in-memory stores (single instance only) |
+| `CORS_ORIGINS` | | Comma-separated browser origins (default `http://localhost:5173`) |
+| `LOG_LEVEL` | | pino log level (default `info`) |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | for pool bookings | Razorpay **test-mode** API keys (`rzp_test_…`). Live keys are refused |
+| `RAZORPAY_WEBHOOK_SECRET` | for pool bookings | Secret of the Razorpay webhook pointing at `/api/payments/webhook` |
 </details>
 
 <details>
@@ -238,9 +319,18 @@ Each service ships a `.env.example`. **Never commit real `.env` files.**
 | `GOOGLE_MAPS_API_KEY` | ✅ | Directions, Places, Geocoding, Elevation, Time Zone |
 | `WHATSAPP_TOKEN` | | Meta WhatsApp Cloud API token (for the `/whatsapp` webhook) |
 | `WHATSAPP_PHONE_NUMBER_ID` | | Meta phone number ID |
-| `WHATSAPP_VERIFY_TOKEN` | | Webhook verify token (default `route_bot_verify`) |
+| `WHATSAPP_VERIFY_TOKEN` | for the Meta webhook | Webhook verify token. No default: the handshake fails without it |
+| `WHATSAPP_APP_SECRET` | for the Meta webhook | Meta app secret; every webhook `POST` must carry a valid `X-Hub-Signature-256`, otherwise `401` |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` | | Optional Langfuse tracing of the planner's LLM calls (needs `pip install langfuse`) |
+| `LANGFUSE_CAPTURE_INPUT` | | `true` to send prompts and answers to Langfuse; otherwise they are redacted |
+| `PLANNER_REASONING_EFFORT` | | `low` (default), `medium` or `high` for the planner's gpt-oss calls |
+| `CLERK_JWKS_URL` | ✅ | Clerk JWKS URL (`https://<frontend-api>/.well-known/jwks.json`), used to verify the web app's session tokens |
+| `CLERK_AUTHORIZED_PARTIES` | | Comma-separated origins accepted in the token's `azp` claim (e.g. `http://localhost:5173`) |
+| `SERVICE_TOKEN` | ✅ | Shared secret the WhatsApp bot sends as `X-Service-Token`; must match the bot's `SERVICE_TOKEN` |
+| `CORS_ORIGINS` | | Comma-separated browser origins (default `http://localhost:5173`) |
 
-The service refuses to start, with a clear message, if a required variable is missing.
+Every route except `/health`, `/` and the `/whatsapp` webhook needs a Clerk session token or the service token, and is limited to 30 requests/min and 200/day per caller.
+The service refuses to start, with a clear message, if `GROQ_API_KEY` or `GOOGLE_MAPS_API_KEY` is missing; without `CLERK_JWKS_URL` or `SERVICE_TOKEN` it starts but answers those callers with `401`.
 </details>
 
 <details>
@@ -250,6 +340,11 @@ The service refuses to start, with a clear message, if a required variable is mi
 |---|---|---|
 | `CHATBOT_URL` | | AI service URL (default `http://localhost:8000`) |
 | `PORT` | | Notify API port (default `3001`) |
+| `NOTIFY_TOKEN` | ✅ | Shared secret required as `x-notify-token` on `POST /notify`; must match the API server's `NOTIFY_TOKEN` |
+| `SERVICE_TOKEN` | ✅ | Sent as `X-Service-Token` on every chatbot call; must match the chatbot's `SERVICE_TOKEN` |
+| `REDIS_URL` | | Redis for per-user conversation state (keys `wa:session:<userId>`, 30 min TTL), so a restart mid-booking keeps the selected route. Without it sessions live in memory and are lost on restart. Locally with Compose's Redis: `redis://localhost:6379` |
+
+The bot refuses to start, with a clear message, if `NOTIFY_TOKEN` or `SERVICE_TOKEN` is missing.
 </details>
 
 ## API reference
@@ -263,8 +358,7 @@ Interactive OpenAPI docs for the server live at **`http://localhost:5000/api-doc
 | `/api/users` | Sync Clerk user (`POST /sync`), current profile (`GET /me`) 🔒 |
 | `/api/routes` | Multi-modal route search and calculations 🔒 |
 | `/api/rides` | Post and list driver rides 🔒 |
-| `/api/shared-autos` | Shared-auto ride requests and grouped view 🔒 |
-| `/api/shared-autos/v2` | Live shared-auto seat booking, cancel, depart |
+| `/api/shared-autos` | Shared autos: drivers fill seats, riders book and cancel, live seat updates 🔒 |
 | `/api/pool-rides` | Car-pool offers (create 🔒), booking (notifies host and rider on WhatsApp) |
 | `/api/incidents` | Report, list and confirm safety incidents |
 | `/api/feedback` | Journey feedback, route accuracy, rewards and coupons, history |
@@ -280,7 +374,8 @@ Interactive OpenAPI docs for the server live at **`http://localhost:5000/api-doc
 | `POST` | `/route/export` | Same, rendered as a PDF itinerary |
 | `POST` | `/fare` | Fare comparison: cheapest, fastest, best value |
 | `POST` | `/buddy` | Intent-routed maps assistant (route, fare or general places Q&A) |
-| `POST` | `/agent` | Route + fare + buddy in parallel (used by the web planner) |
+| `POST` | `/v2/plan` | Trip planner: ranked options, grounded explanation, clarify question or refusal, per-node trace |
+| `POST` | `/agent` | Legacy combined shape (routes + fares + buddy) from one planner run (used by the web planner and WhatsApp bot) |
 | `POST` | `/app-assistant` | In-app help bot |
 | `POST` | `/book` | Mock booking → e-ticket (sent to WhatsApp if a phone is given) |
 | `GET` | `/weather` | Current Pune weather and monsoon advisory |
@@ -297,13 +392,13 @@ curl -X POST localhost:8000/fare \
 
 ## Real-time events
 
-Socket.IO on the API server (`ws://localhost:5000`):
+Socket.IO on the API server (`ws://localhost:5000`). Every socket must send a Clerk session token in the handshake (`auth: { token }`). Clients only join and leave rooms; the server pushes events after a successful REST write, so nobody can forge seat counts or incidents.
 
-| Room | Client emits | Server broadcasts to room |
-|---|---|---|
-| `<rideId>` (via `join_ride`) | `update_location` | `location_update` |
-| `route:<routeId>` (via `join_route_watch` / `leave_route_watch`) | `report_incident`, `confirm_incident`, `resolve_incident` | `incident_alert`, `incident_confirmed`, `incident_resolved` |
-| `auto:<autoId>` (via `join_auto_room` / `leave_auto_room`) | `auto_seat_update`, `auto_departed` | `auto_seats_changed`, `auto_has_departed` |
+| Room | Joined with | Server pushes | Triggered by |
+|---|---|---|---|
+| `<rideId>` | `join_ride` | `location_update` | The ride's own driver emitting `update_location` |
+| `route:<routeId>` | `join_route_watch` / `leave_route_watch` | `incident_alert`, `incident_confirmed`, `incident_resolved` | `POST /api/incidents`, `POST /api/incidents/:id/confirm`, `DELETE /api/incidents/:id` |
+| `auto:<autoId>` | `join_auto_room` / `leave_auto_room` | `auto_seats_changed`, `auto_has_departed` | `POST /api/shared-autos/:id/book`, `/cancel`, `/depart` |
 
 Full payload shapes: [docs/API.md](docs/API.md#socketio-port-5000).
 
@@ -320,10 +415,9 @@ Full payload shapes: [docs/API.md](docs/API.md#socketio-port-5000).
 Production checklist:
 
 - [ ] Set `VITE_SERVER_URL` / `VITE_CHATBOT_URL` to the public URLs **at build time**.
-- [ ] Restrict CORS to your client origin. Both services currently allow `*`.
+- [ ] Set `CORS_ORIGINS` on the API server and the AI service to your client's public origin.
 - [ ] Restrict Google Maps keys (browser key by referrer, server key by IP or API).
 - [ ] Use Clerk **live** keys and add your production domain in Clerk.
-- [ ] Remove or protect demo-only endpoints such as `POST /api/shared-autos/v2/reset-ramesh`.
 - [ ] Run the server from the compiled build (`pnpm start:prod`), not `ts-node`.
 
 ## Troubleshooting

@@ -23,42 +23,53 @@ Call graph: client → server (REST with Clerk bearer token + Socket.IO) and cli
 
 ## How the AI service actually works
 
-- LLM is used only for **location extraction** (`route.py`, `fare.py`) and **intent classification** (`buddy.py`) plus the help bot (`app_assistant.py`) and buddy's general Q&A (LangGraph ReAct over `agents/tools.py`). Routes, fares and rankings are deterministic over Google Directions.
-- One LLM factory: `agents/llm.py` (`get_llm`, `structured`). Model from `GROQ_MODEL`, default `openai/gpt-oss-120b`. Structured output **must** use `method="json_schema"` — tool-calling mode fails on gpt-oss.
-- Modes are hard-coded as bus / subway / driving (`_TRANSIT_MODES`). Fallback fare table in `fare.py`: bus 10+0.8/km, metro 10+1.5/km, auto 15+8.3/km. Best value = lowest ₹/min.
-- `/agent` runs route + fare + buddy in a thread pool, so **one query = 3+ separate LLM extractions and ~9 Directions calls**. Expensive; worth knowing before load-testing.
-- Weather is Open-Meteo for **fixed Pune coordinates**; heavy rain moves Metro first and tags walks > 100 m.
-- Booking (`booking_agent.py`) is fully mocked (random PNR). `bot.py` is the optional Meta Cloud API webhook; `send_whatsapp_message` is used by `/book`.
-- `agents/map.py` is dead code (an older copy of `tools.py`, imported nowhere).
+- **Trip planner** (`chatbot/planner/`): one LangGraph graph: parse (1 LLM call → `TripRequest`) → resolve_places (Places text search biased to Pune, bounding-box filtered; ambiguous or unknown → clarify question) → fetch_candidates (Directions per mode with **coordinates**, in parallel, cached; routes labelled by the vehicle they really use) → enrich (fares, CO₂, weather at origin) → rank (deterministic) → explain (1 LLM call + numbers guard, 1 retry, else template). Off-topic/injection → refuse (no Google calls); places questions → Maps-tools ReAct agent.
+- `planner/ports.py` defines the interfaces; `planner/runtime.py` the real Google/Groq/weather/cache; tests use `tests/planner_tests/fakes.py`. `/v2/plan` returns the planner's own shape; `/agent`, `/route`, `/fare`, `/buddy` use `planner/adapters.py` + `planner/legacy_models.py` and keep their exact old shapes (plus an optional `planner` key). Consumers show `buddy.answer` when `buddy.type != "route"` (clarify / refusal).
+- One LLM factory: `agents/llm.py` (`get_llm(temperature, reasoning_effort)`, `structured`). Model from `GROQ_MODEL`, default `openai/gpt-oss-120b`; the planner uses `reasoning_effort="low"` (`PLANNER_REASONING_EFFORT`). Structured output **must** use `method="json_schema"` (tool-calling mode fails on gpt-oss). Groq's free tier has a daily token limit: big eval runs can hit it.
+- The original route/fare/buddy agents live only in `chatbot/evals/legacy_agents/` (for the baseline). The owner's Google key has Directions + Places, **not Geocoding** (`evals/locate.py` falls back to Places).
+- Booking (`booking_agent.py`) is fully mocked (random PNR). `bot.py` is the Meta Cloud API webhook (HMAC-signed, planner-backed via `reply_for`).
 - `main.py` fails fast if `GROQ_API_KEY` or `GOOGLE_MAPS_API_KEY` is missing; every unhandled exception becomes a `502 {"detail": "Upstream service error: <Type>"}`.
+- Auth (`chatbot/auth.py`): every route except `/health`, `/` and the `/whatsapp` webhook needs a Clerk JWT (verified via `CLERK_JWKS_URL`) or `X-Service-Token` (the WhatsApp bot). Rate limits: users 30/min + 200/day, service callers 600/min + 20k/day (in memory).
+- **Streaming + types:** `POST /v2/plan/stream` sends SSE `progress` per node, then one `result` (PlanResponse + `legacy` /agent body) or one `error`; the web planner (`AiRoutePlanner.tsx` via `client/src/api/planStream.ts`) uses it. Client API types are generated: `chatbot/openapi.json` (`python -m scripts.dump_openapi`) → `pnpm -C client gen:types` → `client/src/types/generated/chatbot.ts`; CI fails on drift.
+- **App assistant** (`chatbot/assistant/`): BM25 over `docs/ARCHITECTURE.md` + `assistant/faq.md`, answers must cite `[n]`, invalid citations stripped, off-topic gets a fixed refusal. Docker mounts `./docs:/docs:ro` for it.
+- **Observability:** `GET /metrics` (Prometheus, planner runs/node latency/LLM+Google calls/errors); optional Langfuse via `LANGFUSE_*` (prompts redacted unless `LANGFUSE_CAPTURE_INPUT=true`); `docker compose --profile observability up` adds Prometheus + Grafana (localhost only).
+- Evals (`chatbot/evals/`, `docs/eval/README.md`): 60-query golden set; `run_baseline` (legacy agents) and `run_planner` score extraction, end-to-end resolution, clarify, scope, latency, calls and cost; `compare` builds the before/after table. They spend real quota; the owner has authorised eval runs.
 
 ## Server specifics
 
-- Auth: `ClerkExpressRequireAuth` only on users (`/sync`, `/me`), routes `GET /`, rides, shared-autos v1, and pool-ride **create**. Shared-autos v2, incidents, feedback and pool-ride **booking** trust `userId` from the body.
-- Errors: routers call `sendError` (`utils/httpError.ts`: Mongoose `ValidationError`/`CastError` → 400, else 500). Central handler in `index.ts` maps Clerk's "Unauthenticated" to 401.
-- Shared-autos v2 is seeded with a hard-coded demo driver "Ramesh" (`ensureRameshAuto` runs on every `GET /available`); `POST /reset-ramesh` is called from `SharedAutoPage.tsx`. Demo-only.
-- Pool booking takes a 10% "advance" (not real payment) and pushes two WhatsApp messages via `/notify` (best-effort; optional `NOTIFY_TOKEN` shared secret on both sides).
-- Socket.IO is a dumb relay: clients emit and the server rebroadcasts to `<rideId>`, `route:<id>`, `auto:<id>` rooms. No auth, no persistence.
-- `utils/routeCalculations.ts`: Pune auto/metro/bus fare formulas, CO₂ factors, and a **fake** safety score (hash of polyline).
-- Feedback rewards: milestones in `models/UserFeedbackStats.ts` mint `SAFARLINK<n>-XXXX` coupons with 3-month expiry.
+- `app.ts` exports `createApp(deps)`; `index.ts` wires real deps (Clerk, Redis, Socket.IO emitter, WhatsApp notifier). Deps: `authenticate`, `notify`, `emit`, `idempotency`, `redis`, `corsOrigins`. Tests build the app with fakes (`test/helpers.ts`: `makeApp`, `as(user)`, in-memory MongoDB).
+- Auth: `@clerk/express`. `authenticate` sets `req.userId`; `requireUser` returns 401. **The user always comes from `req.userId`, never from body/query/path.** Ownership checks return 403.
+- Validation: zod via `middleware/validate.ts` → 400 `{error:"Invalid request", issues:[{path,message}]}`. Parsed query/params live in `res.locals`. Services throw `HttpError(status, msg)`; routers call `sendError`.
+- Concurrency: seat booking (shared autos, pool rides), coupon redemption and feedback stats use single conditional `findOneAndUpdate`s. Booking routes require an `Idempotency-Key` header (Redis store; in-memory without `REDIS_URL`). Writes under `/api/shared-autos` and `/api/pool-rides` are rate-limited 20/min/user; whole API 300/min/IP.
+- Shared autos: one router at `/api/shared-autos` (alias `/v2` for one release); one open auto per driver; `GET /mine` for the driver panel. Demo data only from `pnpm -C server seed` (`demo: true`, idempotent). No hardcoded drivers.
+- Socket.IO: handshake must carry a Clerk token (`auth.token`). Clients only join/leave rooms and send `update_location` (relayed only if they drive that ride). REST handlers emit `auto_seats_changed`, `auto_has_departed`, `incident_alert`, `incident_confirmed`, `incident_resolved` via the injected `Emitter`.
+- Safety score (`services/safety.ts`): 100 − 15 × reported incidents within 300 m of the route; `null` (UI shows "—") when the area has no reports.
+- Ops: pino logs with `x-request-id` (passed on to the WhatsApp bot), `GET /health` (Mongo) and `GET /ready` (Mongo + Redis; Docker healthcheck), CORS from `CORS_ORIGINS`.
+- Pool booking = hold → pay → confirm (`services/poolBooking.ts`, Razorpay **test mode** via `services/paymentGateway.ts`, no SDK). A seat is `held` for 10 min with a Razorpay order; the checkout callback (`/api/payments/verify`) or the signed webhook (`/api/payments/webhook`, mounted before `express.json`) confirms it. `Payment` statuses: created → paid → refunding → refunded (or expired). A per-minute sweep in `index.ts` releases expired holds and retries stuck refunds. Late payments are refunded, never double-booked. WhatsApp messages go out on confirmation only, never for `demo` rides. Tests use `test/fakeGateway.ts`.
+- Feedback rewards: milestones in `models/UserFeedbackStats.ts` mint `SAFARLINK<n>-XXXX` coupons with 3-month expiry, at most once per milestone.
 
 ## Client specifics
 
 - All pages except `/`, `/sign-in`, `/sign-up` are wrapped in Clerk `<SignedIn>`. `AppAssistantChat` floats on every signed-in page.
 - Theming: `ThemeContext` (light/dark) + `VibeSync` in `hooks/useWomenOnly.ts` sets `html[data-vibe]` to `women` (pink) or `driver` (yellow) from localStorage; `?theme=&vibe=` previews. Colours are CSS vars in `src/index.css`.
-- Server calls with auth go through `src/api/axios.ts`; several pages still use raw `fetch(SERVER_URL…)`. AI calls in `src/api/chatbotApi.ts`; response types in `src/types/` mirror the pydantic models by hand.
+- Server calls go through `src/api/axios.ts` (Clerk token; falls back to `window.Clerk` before `SyncUser` mounts). `VehiclePooling` and `LiveTracking` still have some raw `fetch` calls (Plan 2). AI calls go through `chatbotAxios` in `src/api/chatbotApi.ts` (also sends the token); response types in `src/types/` mirror the pydantic models by hand.
+- `SyncUser` mounts on every signed-in page; `DriverDashboard` has a `DriverAutoPanel` to start, watch and depart a shared auto.
 - `client/.taste-skill/` holds screenshot/report output from the design-taste redesign pass (before/after/v3 light/dark/women). Not app code.
 
 ## Repo state (as of 2026-11-25)
 
-- Remote: `github.com/yashas-salian/SafarLink`. Last commits are "first commit" ×3 (Mar 2026); earlier ones "Your Name".
-- The working tree holds a large **uncommitted** cleanup + redesign (≈69 modified files, many deletions, new docs, `.env.example`s, `config.ts`, `httpError.ts`, `llm.py`, new landing components, photo assets). See `CHANGELOG.md` → Unreleased. Committed `.env` files and `node_modules` were removed from the index; **assume old keys in git history are leaked**.
+- Remote: `github.com/yashas-salian/SafarLink`, shared with friends. Commit as **Yashas Salian <yashassalian69@gmail.com>** (set repo-locally; the laptop's global git identity is a work account). The owner makes all commits.
+- Portfolio goal and plans: spec `docs/superpowers/specs/2026-11-25-portfolio-grade-safarlink-design.md`; Plan 1 (foundations) and Plan 2 (payments, bot sessions, client + e2e tests) in `docs/superpowers/plans/`, both done on branch `plan-1-foundations` (progress ledgers in `.superpowers/sdd/…/progress.md`, git-ignored). Plan 3a (one LangGraph trip planner in `chatbot/planner/`, adapters for the legacy endpoints, before/after eval) is done too. Plan 3b (streaming, generated types, grounded assistant, observability, cassettes + CI eval + model comparison) is done too. Next: Phase 4 (hosted demo) and Phase 3 features F1–F6 from the spec.
+- **Assume keys in old git history are leaked**; they must be rotated (owner).
 - Local `.env` files exist in service folders; don't print or commit them.
-- No tests and no CI. Quality gates (from DEVELOPMENT.md): `pnpm -C client build`, `pnpm -C server typecheck`, `python -m compileall -q chatbot/agents chatbot/main.py chatbot/bot.py`.
+- Quality gates (all in CI, `.github/workflows/ci.yml`; `make test` runs the four suites): server vitest + typecheck, client vitest + build, WhatsApp bot `node --test`, `ruff check chatbot` + `pytest chatbot/tests`. `e2e/` (Playwright, npm) runs only with Clerk test-user secrets. Client lint has 28 pre-existing errors (report-only in CI).
+- WhatsApp bot conversation state is in Redis (`Whatsapp bot/sessions.js`, memory fallback without `REDIS_URL`).
+- One command: `docker compose up --build` (mongo, redis, server, chatbot, client). `make seed` loads demo data.
 
 ## Gotchas
 
 - Shell is Windows; quote `"Whatsapp bot"`.
-- pnpm 10 blocks install scripts: `pnpm approve-builds` in `client/` if esbuild/Clerk complain.
+- pnpm 10 blocks install scripts: `pnpm approve-builds` in `client/` if esbuild/Clerk complain. A local pnpm 11 may fail `pnpm -C client build` on `client/pnpm-workspace.yaml` placeholders; run `node_modules/.bin/tsc -b && node_modules/.bin/vite build` inside `client/`.
+- Server tests download MongoDB 7.0.14 once (pinned in `server/package.json` → `config.mongodbMemoryServer`). `REDIS_TEST_URL=redis://127.0.0.1:6379` enables the real-Redis tests.
 - Client build runs `tsc -b` with strict unused checks, so an unused import fails the build.
 - The WhatsApp bot needs a local Chrome/Edge and a linked phone (QR); session in `.wwebjs_auth/`, user state in memory (lost on restart).

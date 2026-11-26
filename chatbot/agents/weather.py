@@ -46,14 +46,19 @@ class WeatherData(BaseModel):
 
 
 def get_pune_weather() -> WeatherData:
+    """Current weather at Pune city centre (see get_weather)."""
+    return get_weather(PUNE_LAT, PUNE_LNG)
+
+
+def get_weather(lat: float, lng: float) -> WeatherData:
     """
-    Fetch current weather for Pune from Open-Meteo (free, no key needed).
+    Fetch current weather at (lat, lng) from Open-Meteo (free, no key needed).
     Falls back to a safe no-rain default on any error.
     """
     try:
         url = (
             f"https://api.open-meteo.com/v1/forecast"
-            f"?latitude={PUNE_LAT}&longitude={PUNE_LNG}"
+            f"?latitude={lat}&longitude={lng}"
             f"&current=temperature_2m,precipitation,weathercode,precipitation_probability"
             f"&timezone=Asia%2FKolkata"
             f"&forecast_days=1"

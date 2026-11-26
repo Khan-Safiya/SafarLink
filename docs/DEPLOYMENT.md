@@ -100,7 +100,7 @@ It is an SPA, so add a fallback rewrite so deep links like `/dashboard` work:
 ### Meta WhatsApp Cloud API (alternative)
 
 1. Create a Meta app with the WhatsApp product, and get `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`.
-2. Set the webhook URL to `https://<ai-service>/whatsapp`, with the verify token set to `WHATSAPP_VERIFY_TOKEN`.
+2. Set the webhook URL to `https://<ai-service>/whatsapp`, with the verify token set to `WHATSAPP_VERIFY_TOKEN`, and set `WHATSAPP_APP_SECRET` to the Meta app secret (webhook POSTs without a valid signature are rejected).
 3. Subscribe to the `messages` field.
 
 ## External service setup
@@ -116,12 +116,25 @@ It is an SPA, so add a fallback rewrite so deep links like `/dashboard` work:
 - [ ] Rotate any key that was ever committed to git (see [SECURITY.md](../SECURITY.md)).
 - [ ] Restrict CORS on the server (`cors({ origin: [...] })` and the Socket.IO `cors.origin`) and on the AI service (`allow_origins`) to your client domain.
 - [ ] Add authentication (API key or Clerk JWT) and rate limiting to the AI service.
-- [ ] Protect or remove demo endpoints: `POST /api/shared-autos/v2/reset-ramesh`.
+- [ ] Seed demo data with `pnpm -C server seed -- --force` only on a demo deployment.
 - [ ] Add a shared-secret header check to the WhatsApp bot's `/notify`.
 - [ ] Enable Atlas backups, and restrict Atlas network access to known IPs.
 - [ ] Add `helmet` and request-size limits to Express.
 
 ## Operations
+
+### Planner metrics and traces
+
+- **Prometheus:** the AI service exposes `GET /metrics` (no auth; labels are only outcome, graph node and error type, no personal data). Useful series:
+  - `planner_runs_total{status}`;
+  - `planner_node_seconds{node}` (histogram);
+  - `planner_llm_calls_total{node}`;
+  - `planner_google_calls_total{node}`;
+  - `planner_errors_total{type}`.
+
+  Locally, `docker compose --profile observability up` adds Prometheus (`:9090`) and Grafana (`:3000`) with a provisioned "SafarLink trip planner" dashboard. On a host, scrape `https://<ai-service>/metrics` or put it behind your platform's private network.
+- **Langfuse (optional):** set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` on the AI service to trace every planner LLM call (parse and explain) with tokens and latency. Install the package first: `pip install langfuse`. Nothing is sent when the keys are unset, and if the package is missing tracing switches itself off with one warning instead of failing requests. Prompts and answers are redacted (`[redacted]`) unless `LANGFUSE_CAPTURE_INPUT=true`, because riders type their own places, sometimes an address; timings, tokens and models are always traced.
+
 
 | Concern | Recommendation |
 |---|---|

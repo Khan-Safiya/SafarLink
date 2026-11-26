@@ -11,9 +11,37 @@ Everything you need to run, change and debug SafarLink locally. For a quick star
 
 ## Local stack
 
+### With Docker (default)
+
+`docker compose up --build` (or `make up` for detached) runs everything except the WhatsApp bot. Copy `.env.example` → `.env` (client `VITE_*` build args), `server/.env.example` → `server/.env` and `chatbot/.env.example` → `chatbot/.env` first; a missing service `.env` is tolerated, so `docker compose config` works on a fresh clone.
+
+| Service | Image / build | Host URL | Healthcheck |
+|---|---|---|---|
+| `mongo` | `mongo:7`, volume `mongo-data` | `mongodb://127.0.0.1:27017` | `mongosh --eval "db.adminCommand('ping')"` |
+| `redis` | `redis:7-alpine` | `redis://127.0.0.1:6379` | `redis-cli ping` |
+| `server` | `server/Dockerfile` (tsc → `node dist/index.js`, non-root) | http://localhost:5000 | `GET /health` (moves to `/ready` later) |
+| `chatbot` | `chatbot/Dockerfile` (python:3.13-slim, uvicorn, non-root) | http://localhost:8000 | `GET /health` |
+| `client` | `client/Dockerfile` (`vite build` → nginx, SPA fallback) | http://localhost:5173 | `GET /` |
+
+Notes:
+
+- The server waits for `mongo` and `redis` to be healthy. Compose sets `MONGO_URI=mongodb://mongo:27017/safarlink` and `REDIS_URL=redis://redis:6379`, overriding `server/.env`.
+- `VITE_*` values are baked in at build time; change the root `.env`, then `docker compose up --build client`. They must be browser-reachable host URLs, not Compose service names.
+- The client image writes its own `pnpm-workspace.yaml` (`onlyBuiltDependencies: [esbuild]`, `ignoredBuiltDependencies: ["@clerk/shared"]`) so pnpm 10's build-script gate never prompts.
+- Code changes need a rebuild (`docker compose up --build <service>`); for hot reload use the manual stack below, optionally keeping `mongo` and `redis` in Docker: `docker compose up -d mongo redis`.
+
+| `make` | Raw command (Windows without make) |
+|---|---|
+| `make up` / `make down` / `make logs` | `docker compose up --build -d` / `docker compose down` / `docker compose logs -f` |
+| `make seed` | `docker compose exec server node dist/scripts/seed.js --force` |
+| `make test` | `pnpm -C server test` and `cd chatbot && .venv/Scripts/python -m pytest tests -q` |
+| `make eval` | `cd chatbot && .venv/Scripts/python -m evals.run_baseline` (spends API quota; owner-run only) |
+
+### Without Docker
+
 | Terminal | Directory | Command | URL |
 |---|---|---|---|
-| 1 | — | `docker run -d -p 27017:27017 --name safarlink-mongo mongo:7` | `mongodb://127.0.0.1:27017` |
+| 1 | — | `docker compose up -d mongo redis` (or `docker run -d -p 27017:27017 --name safarlink-mongo mongo:7`) | `mongodb://127.0.0.1:27017` |
 | 2 | `server/` | `pnpm dev` | http://localhost:5000 (Swagger: `/api-docs`) |
 | 3 | `chatbot/` | `uvicorn main:app --reload --port 8000` | http://localhost:8000 (OpenAPI: `/docs`) |
 | 4 | `client/` | `pnpm dev` | http://localhost:5173 |
@@ -21,7 +49,7 @@ Everything you need to run, change and debug SafarLink locally. For a quick star
 
 **Minimum to see the UI:** MongoDB, server and client, plus Clerk and Maps keys. AI features additionally need the chatbot service with `GROQ_API_KEY`.
 
-### No Docker?
+### No Docker at all?
 
 - Use a free MongoDB Atlas cluster and set `MONGO_URI`, or
 - install MongoDB Community Server and run `mongod`.

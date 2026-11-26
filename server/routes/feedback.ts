@@ -1,16 +1,19 @@
 import express, { Request, Response } from 'express';
 import crypto from 'crypto';
+import { z } from 'zod';
 import JourneyFeedback from '../models/JourneyFeedback';
 import UserFeedbackStats, { LOYALTY_MILESTONES, MILESTONE_DISCOUNT_PCT } from '../models/UserFeedbackStats';
+import { requireUser } from '../middleware/auth';
+import { validate } from '../middleware/validate';
+import { HttpError, sendError } from '../utils/httpError';
+import { escapeRegex } from '../utils/text';
 
-import { sendError } from '../utils/httpError';
 const router = express.Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function generateCouponCode(milestone: number): string {
-  const suffix = crypto.randomBytes(4).toString('hex').toUpperCase();
-  return `SAFARLINK${milestone}-${suffix}`;
+  return `SAFARLINK${milestone}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
 function couponExpiryDate(): Date {
@@ -19,111 +22,132 @@ function couponExpiryDate(): Date {
   return d;
 }
 
+const nextMilestoneAfter = (total: number) => LOYALTY_MILESTONES.find((m) => m > total) ?? null;
+
 /**
- * After a new feedback submission, check if the user crossed a milestone
- * and mint a coupon if so.
+ * Mints a coupon for the highest milestone the user has crossed but not yet been rewarded for.
+ * The `earnedMilestones: { $ne }` guard makes concurrent submissions mint it at most once.
  */
-async function checkAndMintCoupon(
-  stats: InstanceType<typeof UserFeedbackStats>,
-  newTotal: number
-): Promise<null | { milestone: number; coupon: { code: string; discountPct: number; expiresAt: Date } }> {
-  for (const milestone of LOYALTY_MILESTONES) {
-    if (newTotal >= milestone && !stats.earnedMilestones.includes(milestone)) {
-      const code = generateCouponCode(milestone);
-      const expiresAt = couponExpiryDate();
-      const coupon = {
-        code,
-        discountPct: MILESTONE_DISCOUNT_PCT,
-        milestone,
-        earned: new Date(),
-        expiresAt,
-        used: false,
-      };
-      stats.earnedMilestones.push(milestone);
-      stats.availableCoupons.push(coupon);
-      return { milestone, coupon: { code, discountPct: MILESTONE_DISCOUNT_PCT, expiresAt } };
-    }
-  }
-  return null;
+async function mintMilestoneCoupon(userId: string, total: number) {
+  const milestone = [...LOYALTY_MILESTONES].reverse().find((m) => total >= m);
+  if (!milestone) return null;
+  const coupon = {
+    code: generateCouponCode(milestone),
+    discountPct: MILESTONE_DISCOUNT_PCT,
+    milestone,
+    earned: new Date(),
+    expiresAt: couponExpiryDate(),
+    used: false,
+  };
+  const updated = await UserFeedbackStats.findOneAndUpdate(
+    { userId, earnedMilestones: { $ne: milestone } },
+    { $push: { earnedMilestones: milestone, availableCoupons: coupon } },
+  );
+  return updated ? { milestone, coupon: { code: coupon.code, discountPct: coupon.discountPct, expiresAt: coupon.expiresAt } } : null;
 }
 
-// ── POST /api/feedback/journey ─────────────────────────────────────────────────
-// Submit journey feedback and get loyalty milestone info back
-router.post('/journey', async (req: Request, res: Response) => {
+const rating = z.number().int().min(1).max(5);
+
+const journeyBody = z.object({
+  journeyId: z.string().min(1).max(200),
+  journeyType: z.enum(['bus', 'metro', 'auto', 'pool', 'walk']),
+  origin: z.string().min(1).max(200),
+  destination: z.string().min(1).max(200),
+  routeAccuracy: rating,
+  comfortRating: rating,
+  waitTimeRating: rating,
+  overallRating: rating,
+  journeyTimeMatch: z.boolean(),
+  fareMatch: z.boolean(),
+  actualJourneyMinutes: z.number().nonnegative().optional(),
+  estimatedJourneyMinutes: z.number().nonnegative().optional(),
+  actualFare: z.number().nonnegative().optional(),
+  estimatedFare: z.number().nonnegative().optional(),
+  comment: z.string().max(500).optional(),
+  hasDriverFeedback: z.boolean().default(false),
+  driverId: z.string().optional(),
+  driverName: z.string().optional(),
+  driverPunctuality: rating.optional(),
+  driverBehavior: rating.optional(),
+  vehicleCondition: rating.optional(),
+  driverOverallRating: rating.optional(),
+});
+
+// ── POST /api/feedback/journey ────────────────────────────────────────────────
+// Submit journey feedback; returns loyalty milestone progress.
+router.post('/journey', requireUser, validate({ body: journeyBody }), async (req: Request, res: Response) => {
   try {
-    const body = req.body;
-    if (!body.userId || !body.overallRating) {
-      return res.status(400).json({ error: 'userId and overallRating are required.' });
-    }
+    const body = req.body as z.infer<typeof journeyBody>;
+    const userId = req.userId!;
+    const feedback = await JourneyFeedback.create({ ...body, userId });
 
-    // Save the feedback document
-    const feedback = await JourneyFeedback.create(body);
+    const stats = await UserFeedbackStats.findOneAndUpdate(
+      { userId },
+      {
+        $inc: {
+          totalFeedbacks: 1,
+          routeAccuracySum: body.routeAccuracy,
+          comfortSum: body.comfortRating,
+          waitTimeSum: body.waitTimeRating,
+          fareMatchCount: body.fareMatch ? 1 : 0,
+          timeMatchCount: body.journeyTimeMatch ? 1 : 0,
+        },
+        $set: { updatedAt: new Date() },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
 
-    // Update or create user stats
-    let stats = await UserFeedbackStats.findOne({ userId: body.userId });
-    if (!stats) {
-      stats = new UserFeedbackStats({ userId: body.userId });
-    }
-
-    stats.totalFeedbacks += 1;
-    stats.routeAccuracySum += body.routeAccuracy ?? 0;
-    stats.comfortSum       += body.comfortRating ?? 0;
-    stats.waitTimeSum      += body.waitTimeRating ?? 0;
-    if (body.fareMatch)        stats.fareMatchCount  += 1;
-    if (body.journeyTimeMatch) stats.timeMatchCount  += 1;
-    stats.updatedAt = new Date();
-
-    const newMilestone = await checkAndMintCoupon(stats, stats.totalFeedbacks);
-    await stats.save();
+    const total = stats!.totalFeedbacks;
+    const newMilestone = await mintMilestoneCoupon(userId, total);
+    const next = nextMilestoneAfter(total);
 
     return res.status(201).json({
       feedback: feedback._id,
-      totalFeedbacks: stats.totalFeedbacks,
-      newMilestone: newMilestone ?? null,
-      nextMilestone: LOYALTY_MILESTONES.find(m => m > stats!.totalFeedbacks) ?? null,
-      feedbacksUntilNext: LOYALTY_MILESTONES.find(m => m > stats!.totalFeedbacks)
-        ? (LOYALTY_MILESTONES.find(m => m > stats!.totalFeedbacks)! - stats!.totalFeedbacks)
-        : 0,
+      totalFeedbacks: total,
+      newMilestone,
+      nextMilestone: next,
+      feedbacksUntilNext: next ? next - total : 0,
     });
   } catch (err: any) {
-    console.error(err);
     return sendError(res, err);
   }
 });
 
-// ── GET /api/feedback/stats/:userId ────────────────────────────────────────────
-// Get user's feedback stats + available coupons + progress to next milestone
-router.get('/stats/:userId', async (req: Request, res: Response) => {
+// ── GET /api/feedback/stats/me ────────────────────────────────────────────────
+// The caller's stats, unused coupons and progress to the next milestone.
+router.get('/stats/me', requireUser, async (req: Request, res: Response) => {
   try {
-    const stats = await UserFeedbackStats.findOne({ userId: req.params.userId });
+    const stats = await UserFeedbackStats.findOne({ userId: req.userId });
     if (!stats) {
       return res.json({
         totalFeedbacks: 0,
         earnedMilestones: [],
         availableCoupons: [],
-        nextMilestone: 25,
-        feedbacksUntilNext: 25,
+        nextMilestone: LOYALTY_MILESTONES[0],
+        feedbacksUntilNext: LOYALTY_MILESTONES[0],
         progressPct: 0,
       });
     }
-    const next = LOYALTY_MILESTONES.find(m => m > stats.totalFeedbacks) ?? null;
-    const prev = [...LOYALTY_MILESTONES].reverse().find(m => m <= stats.totalFeedbacks) ?? 0;
-    const progressPct = next ? Math.round(((stats.totalFeedbacks - prev) / (next - prev)) * 100) : 100;
+    const n = stats.totalFeedbacks;
+    const next = nextMilestoneAfter(n);
+    const prev = [...LOYALTY_MILESTONES].reverse().find((m) => m <= n) ?? 0;
+    const avg = (sum: number) => (n > 0 ? +(sum / n).toFixed(2) : 0);
+    const pct = (count: number) => (n > 0 ? Math.round((count / n) * 100) : 0);
 
     return res.json({
-      totalFeedbacks: stats.totalFeedbacks,
+      totalFeedbacks: n,
       earnedMilestones: stats.earnedMilestones,
       availableCoupons: stats.availableCoupons.filter((c: any) => !c.used),
       nextMilestone: next,
-      feedbacksUntilNext: next ? next - stats.totalFeedbacks : 0,
-      progressPct,
+      feedbacksUntilNext: next ? next - n : 0,
+      progressPct: next ? Math.round(((n - prev) / (next - prev)) * 100) : 100,
       averages: {
-        routeAccuracy: stats.totalFeedbacks > 0 ? +(stats.routeAccuracySum / stats.totalFeedbacks).toFixed(2) : 0,
-        comfort: stats.totalFeedbacks > 0 ? +(stats.comfortSum / stats.totalFeedbacks).toFixed(2) : 0,
-        waitTime: stats.totalFeedbacks > 0 ? +(stats.waitTimeSum / stats.totalFeedbacks).toFixed(2) : 0,
-        fareMatchRate: stats.totalFeedbacks > 0 ? Math.round((stats.fareMatchCount / stats.totalFeedbacks) * 100) : 0,
-        timeMatchRate: stats.totalFeedbacks > 0 ? Math.round((stats.timeMatchCount / stats.totalFeedbacks) * 100) : 0,
-      }
+        routeAccuracy: avg(stats.routeAccuracySum),
+        comfort: avg(stats.comfortSum),
+        waitTime: avg(stats.waitTimeSum),
+        fareMatchRate: pct(stats.fareMatchCount),
+        timeMatchRate: pct(stats.timeMatchCount),
+      },
     });
   } catch (err: any) {
     return sendError(res, err);
@@ -131,13 +155,19 @@ router.get('/stats/:userId', async (req: Request, res: Response) => {
 });
 
 // ── GET /api/feedback/route-accuracy ──────────────────────────────────────────
-// Get aggregated accuracy data by route type (for route suggestion algorithm)
-router.get('/route-accuracy', async (req: Request, res: Response) => {
+// Aggregated accuracy by journey type (public, no personal data).
+const accuracyQuery = z.object({
+  origin: z.string().max(200).optional(),
+  destination: z.string().max(200).optional(),
+  journeyType: z.enum(['bus', 'metro', 'auto', 'pool', 'walk']).optional(),
+});
+
+router.get('/route-accuracy', validate({ query: accuracyQuery }), async (_req: Request, res: Response) => {
   try {
-    const { origin, destination, journeyType } = req.query;
-    const match: any = {};
-    if (origin)      match.origin      = { $regex: origin as string, $options: 'i' };
-    if (destination) match.destination = { $regex: destination as string, $options: 'i' };
+    const { origin, destination, journeyType } = res.locals.query as z.infer<typeof accuracyQuery>;
+    const match: Record<string, unknown> = {};
+    if (origin) match.origin = { $regex: escapeRegex(origin), $options: 'i' };
+    if (destination) match.destination = { $regex: escapeRegex(destination), $options: 'i' };
     if (journeyType) match.journeyType = journeyType;
 
     const agg = await JourneyFeedback.aggregate([
@@ -146,14 +176,14 @@ router.get('/route-accuracy', async (req: Request, res: Response) => {
         $group: {
           _id: '$journeyType',
           avgRouteAccuracy: { $avg: '$routeAccuracy' },
-          avgComfort:        { $avg: '$comfortRating' },
-          avgWaitTime:       { $avg: '$waitTimeRating' },
-          fareMatchRate:     { $avg: { $cond: ['$fareMatch', 1, 0] } },
-          timeMatchRate:     { $avg: { $cond: ['$journeyTimeMatch', 1, 0] } },
-          count:             { $sum: 1 },
-        }
+          avgComfort: { $avg: '$comfortRating' },
+          avgWaitTime: { $avg: '$waitTimeRating' },
+          fareMatchRate: { $avg: { $cond: ['$fareMatch', 1, 0] } },
+          timeMatchRate: { $avg: { $cond: ['$journeyTimeMatch', 1, 0] } },
+          count: { $sum: 1 },
+        },
       },
-      { $sort: { avgRouteAccuracy: -1 } }
+      { $sort: { avgRouteAccuracy: -1 } },
     ]);
     return res.json(agg);
   } catch (err: any) {
@@ -162,36 +192,54 @@ router.get('/route-accuracy', async (req: Request, res: Response) => {
 });
 
 // ── POST /api/feedback/use-coupon ─────────────────────────────────────────────
-router.post('/use-coupon', async (req: Request, res: Response) => {
+// Redeems one of the caller's coupons. The conditional update makes double-redemption impossible.
+router.post(
+  '/use-coupon',
+  requireUser,
+  validate({ body: z.object({ code: z.string().min(1).max(64) }) }),
+  async (req: Request, res: Response) => {
+    try {
+      const { code } = req.body as { code: string };
+      const userId = req.userId!;
+      const stats = await UserFeedbackStats.findOne({ userId });
+      const coupon = stats?.availableCoupons.find((c: any) => c.code === code && !c.used);
+      if (!coupon) throw new HttpError(404, 'Coupon not found or already used.');
+      if (new Date() > coupon.expiresAt) throw new HttpError(400, 'Coupon has expired.');
+
+      const redeemed = await UserFeedbackStats.findOneAndUpdate(
+        { userId, availableCoupons: { $elemMatch: { code, used: false } } },
+        {
+          $pull: { availableCoupons: { code } },
+          $push: { usedCoupons: { ...(coupon as any).toObject(), used: true } },
+        },
+      );
+      if (!redeemed) throw new HttpError(404, 'Coupon not found or already used.');
+
+      return res.json({ success: true, discountPct: coupon.discountPct });
+    } catch (err: any) {
+      return sendError(res, err);
+    }
+  },
+);
+
+// ── GET /api/feedback/history/me ──────────────────────────────────────────────
+router.get('/history/me', requireUser, async (req: Request, res: Response) => {
   try {
-    const { userId, code } = req.body;
-    const stats = await UserFeedbackStats.findOne({ userId });
-    if (!stats) return res.status(404).json({ error: 'User not found.' });
-
-    const couponIdx = stats.availableCoupons.findIndex((c: any) => c.code === code && !c.used);
-    if (couponIdx === -1) return res.status(404).json({ error: 'Coupon not found or already used.' });
-
-    const coupon = stats.availableCoupons[couponIdx];
-    if (new Date() > coupon.expiresAt) return res.status(400).json({ error: 'Coupon has expired.' });
-
-    stats.availableCoupons[couponIdx].used = true;
-    stats.usedCoupons.push(stats.availableCoupons[couponIdx]);
-    stats.availableCoupons.splice(couponIdx, 1);
-    await stats.save();
-
-    return res.json({ success: true, discountPct: coupon.discountPct });
+    const feedbacks = await JourneyFeedback.find({ userId: req.userId }).sort({ createdAt: -1 }).limit(20);
+    return res.json(feedbacks);
   } catch (err: any) {
     return sendError(res, err);
   }
 });
 
-// ── GET /api/feedback/history/:userId ─────────────────────────────────────────
-router.get('/history/:userId', async (req: Request, res: Response) => {
+// ── GET /api/feedback/wall ────────────────────────────────────────────────────
+// Latest community feedback. User ids are never exposed; `isOwn` marks the caller's own entries.
+router.get('/wall', async (req: Request, res: Response) => {
   try {
-    const feedbacks = await JourneyFeedback.find({ userId: req.params.userId })
-      .sort({ createdAt: -1 })
-      .limit(20);
-    return res.json(feedbacks);
+    const feedbacks = await JourneyFeedback.find().sort({ createdAt: -1 }).limit(20).lean();
+    return res.json(
+      feedbacks.map(({ userId, ...rest }) => ({ ...rest, isOwn: !!req.userId && userId === req.userId })),
+    );
   } catch (err: any) {
     return sendError(res, err);
   }

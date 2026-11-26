@@ -5,7 +5,12 @@ export interface IPoolPassenger {
     userName: string;
     userPhone: string;
     bookedAt: Date;
-    advancePaid: number;
+    /** `held` while the rider pays the advance (until `holdExpiresAt`), `confirmed` once paid. */
+    status: 'held' | 'confirmed';
+    holdExpiresAt?: Date;
+    /** The Payment document for the advance, if one was needed. */
+    paymentId?: string;
+    advancePaise: number;
 }
 
 export interface IPoolRide extends Document {
@@ -21,8 +26,10 @@ export interface IPoolRide extends Document {
     availableSeats: number;
     farePerSeat: number;
     paymentDetails: string; // UPI ID or similar
+    womenOnly: boolean;
     riders: IPoolPassenger[];
     status: 'active' | 'full' | 'departed' | 'cancelled';
+    demo?: boolean;
     createdAt: Date;
 }
 
@@ -31,7 +38,10 @@ const PoolPassengerSchema = new Schema<IPoolPassenger>({
     userName: { type: String, required: true },
     userPhone: { type: String, required: true },
     bookedAt: { type: Date, default: Date.now },
-    advancePaid: { type: Number, required: true }
+    status: { type: String, enum: ['held', 'confirmed'], default: 'confirmed' },
+    holdExpiresAt: { type: Date },
+    paymentId: { type: String },
+    advancePaise: { type: Number, required: true, min: 0 }
 }, { _id: false });
 
 const PoolRideSchema: Schema = new Schema({
@@ -47,6 +57,8 @@ const PoolRideSchema: Schema = new Schema({
     availableSeats: { type: Number, required: true },
     farePerSeat: { type: Number, required: true, min: 0 },
     paymentDetails: { type: String, required: true },
+    womenOnly: { type: Boolean, default: false },
+    demo: { type: Boolean, default: undefined },
     riders: { type: [PoolPassengerSchema], default: [] },
     status: { type: String, enum: ['active', 'full', 'departed', 'cancelled'], default: 'active' },
     createdAt: { type: Date, default: Date.now }

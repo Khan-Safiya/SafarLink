@@ -3,6 +3,17 @@ export interface Root {
   routes: Routes;
   fares: Fares;
   buddy: Buddy;
+  /** Added by the trip planner; absent on older responses. */
+  planner?: PlannerSummary;
+}
+
+export interface PlannerSummary {
+  status: "ok" | "clarify" | "places" | "refused";
+  explanation?: string | null;
+  explanation_source?: "llm" | "llm_retry" | "template" | null;
+  recommended_mode?: string | null;
+  clarify?: string | null;
+  modes_unavailable: string[];
 }
 
 export interface Routes {
@@ -66,6 +77,7 @@ export interface FareOption {
 }
 
 export interface Buddy {
+  /** "route", or "clarify" when the planner asks which place you meant, or "general" for an answer. */
   type: string;
   answer?: string;
   data?: unknown;

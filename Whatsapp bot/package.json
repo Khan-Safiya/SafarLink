@@ -4,13 +4,15 @@
     "description": "WhatsApp bot for SafarLink route planner",
     "main": "index.js",
     "scripts": {
-        "start": "node index.js"
+        "start": "node index.js",
+        "test": "node --test"
     },
     "dependencies": {
         "axios": "^1.6.0",
         "cors": "^2.8.6",
         "dotenv": "^16.3.1",
         "express": "^5.2.1",
+        "ioredis": "^6.1.0",
         "pdfkit": "^0.17.2",
         "qrcode-terminal": "^0.12.0",
         "whatsapp-web.js": "^1.23.0"

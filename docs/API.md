@@ -10,30 +10,36 @@ SafarLink is made of three HTTP services plus a Socket.IO channel. This document
 
 ## Conventions
 
-**Authentication (Core API).** Endpoints marked 🔒 use Clerk's `ClerkExpressRequireAuth` and need
+**Authentication (Core API).** Endpoints marked 🔒 need
 
 ```
 Authorization: Bearer <Clerk session token>
 ```
 
-The Clerk user id (`req.auth.userId`) becomes the owner id (`clerkId`, `driverId`, `userId`, `hostId`). A missing or invalid token yields:
+`@clerk/express` verifies the token and the server sets `req.userId`. That id, and only that id, becomes the owner id (`clerkId`, `driverId`, `userId`, `hostId`, `reportedBy`); any `userId`-style field in a body or path is ignored. A missing or invalid token yields:
 
 ```json
 HTTP 401
 { "error": "Unauthenticated" }
 ```
 
-Endpoints without 🔒 are public; where they need a user they read `userId` from the request body or path, unverified.
+Acting on someone else's resource yields `403 { "error": "Forbidden" }`. Endpoints without 🔒 are public and read-only.
 
 **AI service and WhatsApp bot** have no authentication.
 
 **Errors.**
 
-- Core API: every error is JSON `{ "error": "<message>" }`. Handlers return their own 4xx/5xx; anything thrown past them reaches the global handler, which returns `err.status` (default 500). Mongoose validation or cast errors (missing required field, malformed ObjectId) surface as **500** with the Mongoose message unless noted.
+- Core API: every error is JSON `{ "error": "<message>" }`. Invalid input (bad types, out-of-range values, malformed ObjectIds) returns **400** with the offending fields:
+
+  ```json
+  { "error": "Invalid request", "issues": [ { "path": "lat", "message": "Invalid input: expected number, received string" } ] }
+  ```
+
+  Business-rule conflicts (no seats, already booked, confirming your own report) return **409**. Anything unexpected returns 500.
 - AI service: `HTTPException`s return `{ "detail": "..." }` (400 for an empty `query`). Pydantic body validation failures return FastAPI's standard **422**. Any other unhandled exception (Groq, Google Maps, etc.) returns **502** `{ "detail": "Upstream service error: <ExceptionClassName>" }`.
 - All Mongo documents in responses include `_id` (ObjectId string) and `__v`.
 
-**CORS.** All three services allow any origin.
+**CORS.** The API server and the AI service only allow the origins in `CORS_ORIGINS` (default `http://localhost:5173`). The WhatsApp bot's `/notify` is server-to-server and protected by `x-notify-token`.
 
 ## Table of contents
 
@@ -42,8 +48,7 @@ Endpoints without 🔒 are public; where they need a user they read `userId` fro
   - [Users](#users)
   - [Routes (journey planning)](#routes-journey-planning)
   - [Rides (driver-posted rides)](#rides-driver-posted-rides)
-  - [Shared autos v1 (ride requests)](#shared-autos-v1-ride-requests)
-  - [Shared autos v2 (live seat booking)](#shared-autos-v2-live-seat-booking)
+  - [Shared autos](#shared-autos)
   - [Incidents](#incidents)
   - [Pool rides](#pool-rides)
   - [Feedback and loyalty](#feedback-and-loyalty)
@@ -61,7 +66,7 @@ Endpoints without 🔒 are public; where they need a user they read `userId` fro
 
 # Core API (port 5000)
 
-Swagger UI is served at `GET /api-docs`. It only covers `/api/users/*`, `/api/routes`, `/api/rides` and `/api/shared-autos/{request,grouped}`, and its schemas are partly out of date (see the notes in [Data models](#data-models-mongodb)).
+Swagger UI is served at `GET /api-docs`. It only covers `/api/users/*`, `/api/routes`, and `/api/rides`, and its schemas are partly out of date (see the notes in [Data models](#data-models-mongodb)).
 
 ## System
 
@@ -250,364 +255,242 @@ Public. Reports whether MongoDB is connected.
 
 There is no endpoint to join a ride; `Ride.riders` is never written.
 
-## Shared autos v1 (ride requests)
+## Shared autos
 
-### `POST /api/shared-autos/request`
+A driver starts filling an auto; riders book seats; the driver departs. Every seat change is pushed over Socket.IO to room `auto:<id>` (`auto_seats_changed`, `auto_has_departed`). Mounted at `/api/shared-autos`; the old `/api/shared-autos/v2` path is an alias for one release. Demo autos come from the seed script (`pnpm -C server seed`), not from code.
 
-🔒 Register a request to share an auto to a destination.
+### `GET /api/shared-autos/available`
 
-**Request body**
-
-```json
-{ "from": "Sector 18", "to": "Noida Electronic City", "userName": "John Doe" }
-```
-
-| Field | Type | Required |
-|---|---|---|
-| `from` | string | yes |
-| `to` | string | yes |
-| `userName` | string | yes |
-
-| Status | Body |
-|---|---|
-| 201 | Created `RideRequest` (`status: "pending"`) |
-| 401 | `{ "error": "Unauthenticated" }` |
-| 500 | `{ "error": "Failed to create ride request" }` |
-
-### `GET /api/shared-autos/grouped`
-
-🔒 Group all pending ride requests by destination (case-insensitive exact `to` value).
+Public. Open autos (`waiting` or `full`), newest first.
 
 | Query | Type | Required | Notes |
 |---|---|---|---|
-| `to` | string | no | Case-insensitive regex filter on `to`. |
+| `from` | string | no | Case-insensitive substring. |
+| `to` | string | no | Case-insensitive substring. |
 
-**Response 200**
+### `GET /api/shared-autos/mine`
 
-```json
-[
-  {
-    "destination": "Noida Electronic City",
-    "count": 2,
-    "riders": ["John Doe", "Priya"],
-    "requestIds": ["665f...", "6660..."]
-  }
-]
-```
+🔒 The signed-in driver's open auto, or `null`.
 
-| Status | Body |
-|---|---|
-| 200 | Array above |
-| 401 | `{ "error": "Unauthenticated" }` |
-| 500 | `{ "error": "Failed to fetch grouped rides" }` |
+### `GET /api/shared-autos/:id`
 
-## Shared autos v2 (live seat booking)
+Public. One `SharedAuto`. `400` on a malformed id, `404` if missing.
 
-Mounted at `/api/shared-autos/v2`. All endpoints are public; the user is identified by `userId` in the body. The service seeds a single demo driver, "Ramesh" (`driverId: "driver_ramesh_001"`, Bibwewadi to Swargate, 3 seats, Rs 15/seat). Clients are expected to broadcast seat changes over Socket.IO themselves (`auto_seat_update`); these handlers emit nothing.
+### `POST /api/shared-autos`
 
-### `GET /api/shared-autos/v2/available`
-
-Public. List shared autos in `waiting` or `full` status, newest first. Side effect: creates Ramesh's auto if no waiting/full one exists.
-
-| Query | Type | Required | Notes |
-|---|---|---|---|
-| `from` | string | no | Case-insensitive regex on `from`. |
-| `to` | string | no | Case-insensitive regex on `to`. |
-
-**Response 200**: `SharedAuto[]`
+🔒 The signed-in user starts filling an auto as its driver. A driver can have only one open auto (`409` otherwise).
 
 ```json
-[
-  {
-    "_id": "6661...",
-    "driverId": "driver_ramesh_001",
-    "driverName": "Ramesh",
-    "driverPhone": "7385875052",
-    "vehicleNumber": "MH 12 KM 7777",
-    "rating": 4.8,
-    "from": "Bibwewadi",
-    "to": "Swargate",
-    "farePerSeat": 15,
-    "estimatedMinutes": 12,
-    "distanceKm": 2.8,
-    "totalSeats": 3,
-    "availableSeats": 2,
-    "passengers": [{ "userId": "user_2abc", "userName": "Asha", "bookedAt": "2026-11-14T08:05:00.000Z" }],
-    "status": "waiting",
-    "departsAt": null,
-    "createdAt": "2026-11-14T08:00:00.000Z",
-    "updatedAt": "2026-11-14T08:05:00.000Z",
-    "__v": 1
-  }
-]
+{ "driverName": "Sunil", "driverPhone": "+91 90000 00001", "vehicleNumber": "MH 12 AB 1234", "from": "Bibwewadi", "to": "Swargate", "farePerSeat": 15, "estimatedMinutes": 12, "distanceKm": 2.8, "totalSeats": 3 }
 ```
 
-| Status | Body |
-|---|---|
-| 200 | `SharedAuto[]` |
-| 500 | `{ "error": "<message>" }` |
+`totalSeats` is 1–6; `driverPhone` is any Indian mobile format. Returns `201` with the `SharedAuto` (`availableSeats = totalSeats`, `status: "waiting"`).
 
-### `GET /api/shared-autos/v2/:id`
+### `POST /api/shared-autos/:id/book`
 
-Public. Fetch one shared auto.
-
-| Path | Type | Notes |
-|---|---|---|
-| `id` | ObjectId | |
-
-| Status | Body |
-|---|---|
-| 200 | `SharedAuto` |
-| 404 | `{ "error": "Not found" }` |
-| 500 | `{ "error": "<message>" }` (includes malformed id) |
-
-### `POST /api/shared-autos/v2/:id/book`
-
-Public. Book one seat: pushes a passenger, decrements `availableSeats`, sets `status: "full"` at 0.
-
-**Request body**
-
-```json
-{ "userId": "user_2abc", "userName": "Asha" }
-```
-
-| Field | Type | Required |
-|---|---|---|
-| `userId` | string | yes |
-| `userName` | string | yes |
+🔒 Take one seat for the signed-in user. Body: `{ "userName": "Ravi" }`. The seat is taken with a single conditional update, so concurrent bookings never oversell. The last seat flips `status` to `full`.
 
 | Status | Body |
 |---|---|
 | 200 | Updated `SharedAuto` |
-| 400 | `{ "error": "userId and userName required" }` |
+| 400 | Malformed id or missing `userName` |
+| 401 | Not signed in |
 | 404 | `{ "error": "Auto not found" }` |
-| 409 | `{ "error": "No seats available" }` (0 seats, `full` or `departed`) or `{ "error": "Already booked" }` |
-| 500 | `{ "error": "<message>" }` |
+| 409 | `No seats available`, `Already booked`, `You drive this auto` or `This auto has already left` |
 
-### `POST /api/shared-autos/v2/:id/cancel`
+### `POST /api/shared-autos/:id/cancel`
 
-Public. Remove the user's booking, increment `availableSeats` (capped at `totalSeats`), and revert `full` to `waiting`.
-
-**Request body**
-
-```json
-{ "userId": "user_2abc" }
-```
-
-| Field | Type | Required |
-|---|---|---|
-| `userId` | string | yes |
+🔒 Give the signed-in user's seat back (`status` returns to `waiting`).
 
 | Status | Body |
 |---|---|
 | 200 | Updated `SharedAuto` |
-| 400 | `{ "error": "userId required" }` |
-| 404 | `{ "error": "Auto not found" }` or `{ "error": "Booking not found for this user" }` |
-| 409 | `{ "error": "Auto already departed — cannot cancel" }` |
-| 500 | `{ "error": "<message>" }` |
+| 404 | `Auto not found` or `Booking not found for this user` |
+| 409 | `Auto already departed. You can no longer cancel.` |
 
-### `POST /api/shared-autos/v2/:id/depart`
+### `POST /api/shared-autos/:id/depart`
 
-Public. Mark the auto as departed (`status: "departed"`, `departsAt: now`). No body.
-
-| Status | Body |
-|---|---|
-| 200 | Updated `SharedAuto` |
-| 404 | `{ "error": "Auto not found" }` |
-| 500 | `{ "error": "<message>" }` |
-
-### `POST /api/shared-autos/v2/reset-ramesh`
-
-Public. **Demo/hackathon only.** Marks every Ramesh auto `completed` and creates a fresh one in `waiting` with 3 free seats. No body.
-
-| Status | Body |
-|---|---|
-| 200 | New `SharedAuto` |
-| 500 | `{ "error": "<message>" }` |
+🔒 The driver marks the auto `departed` (`departsAt = now`). `403` for anyone but the driver; `409` if already departed.
 
 ## Incidents
 
-All incident endpoints are public. Incidents auto-expire 90 minutes after creation (TTL index on `expiresAt`).
+Incidents auto-expire 90 minutes after creation (TTL index on `expiresAt`). Each stores a GeoJSON point (`geo`) for distance queries.
 
 ### `POST /api/incidents`
 
-Public. Report an incident.
+🔒 Report an incident. `reportedBy` is the signed-in user.
 
 **Request body**
 
 ```json
-{
-  "lat": 18.5018,
-  "lng": 73.8636,
-  "type": "waterlogging",
-  "description": "Knee-deep water under the flyover",
-  "routeId": "Swargate|Hinjewadi",
-  "reportedBy": "user_2abc"
-}
+{ "lat": 18.5018, "lng": 73.8636, "type": "waterlogging", "description": "Knee-deep water under the flyover", "routeId": "Swargate|Hinjewadi", "severity": "medium" }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `lat` | number | yes | |
-| `lng` | number | yes | |
-| `type` | `"road_blocked" \| "accident" \| "waterlogging" \| "police_naka" \| "oil_spill" \| "other"` | no | Default `"other"`. |
-| `description` | string | no | Default `""`. |
+| `lat` | number -90..90 | yes | |
+| `lng` | number -180..180 | yes | |
+| `type` | `"road_blocked" \| "accident" \| "waterlogging" \| "police_naka" \| "oil_spill" \| "other"` | yes | |
+| `description` | string ≤ 500 | no | Default `""`. |
 | `routeId` | string | no | Default `"global"`. |
-| `reportedBy` | string | no | Default `"anonymous"`. |
-
-Any other body field (e.g. `severity`, `createdAt`) is ignored; `severity` always starts as `"medium"`.
+| `severity` | `"low" \| "medium" \| "high"` | no | Default `"medium"`. |
 
 | Status | Body |
 |---|---|
 | 201 | Created `Incident` |
-| 500 | `{ "error": "<message>" }` (includes missing `lat`/`lng` or invalid `type`) |
+| 400 | Invalid input |
+| 401 | Not signed in |
 
 ### `GET /api/incidents`
 
-Public. List active, unexpired incidents, newest first.
+Public. Active, unexpired incidents: newest first, or nearest first when `near` is given.
 
 | Query | Type | Required | Notes |
 |---|---|---|---|
 | `routeId` | string | no | Exact match. |
-
-| Status | Body |
-|---|---|
-| 200 | `Incident[]` |
-| 500 | `{ "error": "<message>" }` |
+| `near` | `lat,lng` | no | Only incidents within `radiusM` of this point. |
+| `radiusM` | number ≤ 50000 | no | Default 2000. |
 
 ### `POST /api/incidents/:id/confirm`
 
-Public. Add a confirmer (set semantics) and escalate `severity` to `"high"`.
-
-**Request body**
-
-```json
-{ "userId": "user_9xyz" }
-```
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `userId` | string | no | Default `"anonymous"`. |
+🔒 Another rider confirms the incident (each user counts once). Severity escalates to `"high"` after **2** confirmations.
 
 | Status | Body |
 |---|---|
 | 200 | Updated `Incident` |
+| 400 | Malformed id |
 | 404 | `{ "error": "Incident not found" }` |
-| 500 | `{ "error": "<message>" }` |
+| 409 | `{ "error": "You can't confirm your own report" }` |
 
 ### `DELETE /api/incidents/:id`
 
-Public. Resolve an incident (`active: false`).
+🔒 The reporter marks the incident resolved (`active: false`).
 
 | Status | Body |
 |---|---|
-| 200 | `{ "ok": true }` (also returned when the id does not exist) |
-| 500 | `{ "error": "<message>" }` (malformed id) |
+| 200 | `{ "ok": true }` |
+| 403 | Not the reporter |
+| 404 | `{ "error": "Incident not found" }` |
 
 ## Pool rides
 
 ### `GET /api/pool-rides`
 
-Public. Search upcoming pool rides: `status: "active"`, `availableSeats > 0`, `departureTime` in the future; sorted by `departureTime` ascending.
+Public. Upcoming rides with free seats (`status: "active"`, `availableSeats > 0`, departure in the future), soonest first.
 
 | Query | Type | Required | Notes |
 |---|---|---|---|
-| `from` | string | no | Case-insensitive regex. |
-| `to` | string | no | Case-insensitive regex. |
+| `from` | string | no | Case-insensitive substring. |
+| `to` | string | no | Case-insensitive substring. |
 | `vehicleType` | `"Bike" \| "Car" \| "Scooter" \| "All"` | no | `"All"` disables the filter. |
-| `womenOnly` | `"true"` | no | Simulated: forces `vehicleType = "Scooter"` (overrides `vehicleType`). |
-
-| Status | Body |
-|---|---|
-| 200 | `PoolRide[]` |
-| 500 | `{ "error": "<message>" }` |
+| `womenOnly` | `"true"` | no | Only rides the host marked women-only. |
 
 ### `POST /api/pool-rides`
 
-🔒 Host a pool ride. `hostId` is the Clerk user. Departure must be in the next 24 hours.
-
-**Request body**
+🔒 Host a ride. `hostId` is the signed-in user.
 
 ```json
-{
-  "hostName": "Neha",
-  "hostPhone": "+919800000000",
-  "vehicleType": "Car",
-  "vehicleDetails": "Swift, MH 12 AB 1234",
-  "from": "Wakad",
-  "to": "Hinjewadi Phase 1",
-  "departureTime": "2026-11-14T18:00:00.000Z",
-  "totalSeats": 3,
-  "farePerSeat": 60,
-  "paymentDetails": "neha@upi"
-}
+{ "hostName": "Neha", "hostPhone": "+91 98000 00000", "vehicleType": "Car", "vehicleDetails": "Swift, MH 12 AB 1234", "from": "Wakad", "to": "Hinjewadi Phase 1", "departureTime": "2026-11-14T18:00:00.000Z", "totalSeats": 3, "farePerSeat": 60, "paymentDetails": "neha@upi", "womenOnly": false }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `hostName` | string | yes | |
-| `hostPhone` | string | no | Defaults to a hard-coded number in the handler. |
+| `hostPhone` | Indian mobile | yes | Any format; stored as 10 digits. |
 | `vehicleType` | `"Bike" \| "Car" \| "Scooter"` | yes | |
-| `vehicleDetails` | string | yes | |
-| `from` | string | yes | |
-| `to` | string | yes | |
-| `departureTime` | ISO date string | yes | Must be > now and <= now + 24 h. |
-| `totalSeats` | number or numeric string | yes | Parsed with `parseInt`; 1-6. Also sets `availableSeats`. |
-| `farePerSeat` | number or numeric string | yes | Parsed with `parseFloat`; >= 0. |
-| `paymentDetails` | string | yes | UPI id or similar. |
+| `vehicleDetails`, `from`, `to`, `paymentDetails` | string | yes | |
+| `departureTime` | ISO date | yes | Between now and 24 h from now. |
+| `totalSeats` | integer 1–6 | yes | Also sets `availableSeats`. |
+| `farePerSeat` | number ≥ 0 | yes | |
+| `womenOnly` | boolean | no | Default false. |
 
 | Status | Body |
 |---|---|
 | 201 | Created `PoolRide` |
-| 400 | `{ "error": "Departure time must be between now and 24 hours in the future." }` |
-| 401 | `{ "error": "Unauthenticated" }` |
-| 500 | `{ "error": "Failed to create pool ride" }` (includes validation failures) |
+| 400 | Invalid input |
+| 401 | Not signed in |
 
 ### `POST /api/pool-rides/:id/book`
 
-Public. Book a seat with a 10% advance, then send WhatsApp confirmations to rider and host via the WhatsApp bot's `POST /notify` (`WA_BOT_URL`, default `http://localhost:3001`). Notification failures are logged and do not fail the booking.
-
-**Request body**
+🔒 Idempotent (`Idempotency-Key` header). **Holds** one seat for the signed-in user for 10 minutes and opens a Razorpay **test-mode** order for the 10% advance. The seat is confirmed, and WhatsApp messages are sent, only after the payment is verified (`POST /api/payments/verify` or the webhook). Unpaid holds expire and their seats come back.
 
 ```json
-{ "userId": "user_2abc", "userName": "Asha", "userPhone": "+919811111111" }
+{ "userName": "Asha", "userPhone": "+91 98111 11111" }
 ```
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `userId` | string | yes (model) | Not checked by the handler; missing value fails validation (500). |
-| `userName` | string | yes (model) | Same as above. |
-| `userPhone` | string | no | Defaults to a hard-coded number in the handler. |
-
-**Response 200**
+**Response 201**
 
 ```json
 {
-  "ride": { "_id": "6662...", "availableSeats": 2, "status": "active", "riders": [ { "userId": "user_2abc", "userName": "Asha", "userPhone": "+919811111111", "bookedAt": "2026-11-14T08:10:00.000Z", "advancePaid": 6 } ], "...": "other PoolRide fields" },
-  "advancePaid": 6
+  "ride": { "_id": "6662...", "availableSeats": 2, "riders": [ { "userId": "user_2abc", "status": "held", "holdExpiresAt": "2026-11-25T10:10:00.000Z", "advancePaise": 1200, "paymentId": "6663..." } ] },
+  "holdExpiresAt": "2026-11-25T10:10:00.000Z",
+  "checkout": { "keyId": "rzp_test_xxx", "orderId": "order_Nx...", "amountPaise": 1200, "currency": "INR" }
 }
 ```
 
+Pass `checkout` to Razorpay Checkout. An advance under ₹1 (free or very cheap rides) is waived: the seat is confirmed immediately and `checkout` is `null`.
+
 | Status | Body |
 |---|---|
-| 200 | `{ ride: PoolRide, advancePaid: number }` (`advancePaid = farePerSeat * 0.10`) |
-| 404 | `{ "error": "Ride not found" }` |
-| 409 | `{ "error": "No seats available" }` (0 seats or status not `active`) or `{ "error": "You have already booked this ride" }` |
-| 500 | `{ "error": "<message>" }` |
+| 201 | Above |
+| 400 | Invalid input (e.g. not an Indian mobile number) |
+| 401 | Not signed in |
+| 404 | `Ride not found` |
+| 409 | `No seats available`, `You have already booked this ride`, `You can't book your own ride` or `This ride has already left` |
+| 502 | The payment provider rejected the order (the seat is released) |
+| 503 | `Payments are not configured` (no Razorpay keys) |
+
+### `POST /api/pool-rides/:id/cancel`
+
+🔒 Give the signed-in user's seat back. A held seat is simply released. A confirmed seat's advance is refunded exactly once: the payment is claimed `paid → refunding` before Razorpay is called and becomes `refunded` only when Razorpay confirms. If Razorpay fails (or the server stops mid-call), the payment stays `refunding` and a background sweep retries every minute until it goes through. Rider and host are notified.
+
+| Status | Body |
+|---|---|
+| 200 | `{ ride: PoolRide, refund: "none" \| "done" \| "pending" }` |
+| 404 | `Ride not found` or `Booking not found for this user` |
+| 409 | `This ride has already left. You can no longer cancel.` |
+
+## Payments
+
+Razorpay in **test mode** only: no real money moves. Live keys (`rzp_live_…`) are refused unless `PAYMENTS_ALLOW_LIVE=true`. Amounts are integers in paise. A payment is confirmed by whichever arrives first, the checkout callback or the webhook; the other is a no-op. A payment captured after its hold expired is refunded automatically instead of double-booking the seat.
+
+### `POST /api/payments/verify`
+
+🔒 Called by the client after Razorpay Checkout succeeds.
+
+```json
+{ "orderId": "order_Nx...", "paymentId": "pay_Nx...", "signature": "<razorpay_signature>" }
+```
+
+The signature must equal `HMAC_SHA256(orderId + "|" + paymentId, RAZORPAY_KEY_SECRET)`.
+
+| Status | Body |
+|---|---|
+| 200 | `{ payment: Payment, ride: PoolRide }` (`payment.status` is `paid`, or `refunded` if the hold had expired) |
+| 400 | `Payment signature is invalid` |
+| 404 | No such order for this user |
+| 503 | Payments are not configured |
+
+### `POST /api/payments/webhook`
+
+Razorpay → server. No Clerk auth; the `X-Razorpay-Signature` header must equal `HMAC_SHA256(raw body, RAZORPAY_WEBHOOK_SECRET)` (`400` otherwise). Handles `payment.captured` (confirm). `payment.failed` is only recorded on the payment's history: Razorpay lets the rider retry in the same checkout, so the hold stays until it is paid or expires. Events for unknown orders and other event types return `200 { ignored: true }` so Razorpay stops retrying. Replays are harmless.
+
+### `GET /api/payments/mine`
+
+🔒 The signed-in user's 50 most recent payments, newest first.
 
 ## Feedback and loyalty
 
-All feedback endpoints are public; `userId` comes from the body or path. Loyalty milestones are at 25, 50, 75 and 100 feedbacks; each one mints a 25%-off coupon (`SAFARLINK<milestone>-<8 hex chars>`) valid for 3 months.
+Loyalty milestones are at 25, 50, 75 and 100 feedbacks; each mints one 25%-off coupon (`SAFARLINK<milestone>-<8 hex chars>`) valid for 3 months. Minting is guarded so a milestone can never produce two coupons.
 
 ### `POST /api/feedback/journey`
 
-Public. Submit journey feedback, update the user's stats, and possibly mint a coupon. The whole body is passed to `JourneyFeedback.create`.
+🔒 Submit journey feedback for the signed-in user, update their stats (atomic counters), and possibly mint a coupon. Unknown fields are dropped.
 
 **Request body**
 
 ```json
 {
-  "userId": "user_2abc",
   "journeyId": "cheapest-Swargate-Hinjewadi",
   "journeyType": "metro",
   "origin": "Swargate",
@@ -629,8 +512,7 @@ Public. Submit journey feedback, update the user's stats, and possibly mint a co
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `userId` | string | yes | Checked by the handler (400). |
-| `overallRating` | number 1-5 | yes | Checked by the handler (400). |
+| `overallRating` | number 1-5 | yes | |
 | `journeyId` | string | yes | |
 | `journeyType` | `"bus" \| "metro" \| "auto" \| "pool" \| "walk"` | yes | |
 | `origin` | string | yes | |
@@ -673,12 +555,12 @@ Public. Submit journey feedback, update the user's stats, and possibly mint a co
 | Status | Body |
 |---|---|
 | 201 | Above |
-| 400 | `{ "error": "userId and overallRating are required." }` |
-| 500 | `{ "error": "<message>" }` (includes other missing required fields) |
+| 400 | Invalid input |
+| 401 | Not signed in |
 
-### `GET /api/feedback/stats/:userId`
+### `GET /api/feedback/stats/me`
 
-Public. Feedback stats, unused coupons and progress to the next milestone.
+🔒 The signed-in user's feedback stats, unused coupons and progress to the next milestone.
 
 **Response 200**
 
@@ -730,77 +612,60 @@ Rates here are fractions 0-1 (unlike `/stats`, which uses percentages).
 
 ### `POST /api/feedback/use-coupon`
 
-Public. Redeem an available coupon (moved from `availableCoupons` to `usedCoupons`).
-
-**Request body**
+🔒 Redeem one of the signed-in user's coupons (moved from `availableCoupons` to `usedCoupons`). A conditional update guarantees a coupon is redeemed at most once, even under concurrent requests.
 
 ```json
-{ "userId": "user_2abc", "code": "SAFARLINK25-9F3A1C2B" }
+{ "code": "SAFARLINK25-9F3A1C2B" }
 ```
-
-| Field | Type | Required |
-|---|---|---|
-| `userId` | string | yes |
-| `code` | string | yes |
 
 | Status | Body |
 |---|---|
 | 200 | `{ "success": true, "discountPct": 25 }` |
 | 400 | `{ "error": "Coupon has expired." }` |
-| 404 | `{ "error": "User not found." }` or `{ "error": "Coupon not found or already used." }` |
-| 500 | `{ "error": "<message>" }` |
+| 401 | Not signed in |
+| 404 | `{ "error": "Coupon not found or already used." }` |
 
-### `GET /api/feedback/history/:userId`
+### `GET /api/feedback/history/me`
 
-Public. The user's 20 most recent `JourneyFeedback` documents, newest first.
+🔒 The signed-in user's 20 most recent `JourneyFeedback` documents, newest first.
 
-| Status | Body |
-|---|---|
-| 200 | `JourneyFeedback[]` |
-| 500 | `{ "error": "<message>" }` |
+### `GET /api/feedback/wall`
+
+Public. The 20 most recent `JourneyFeedback` documents from everyone, newest first, **without** `userId`. Each item has `isOwn: true` when it belongs to the signed-in caller.
 
 ---
 
 # Socket.IO (port 5000)
 
-Connect to `http://localhost:5000` with Socket.IO. No authentication; the server relays whatever payload the client sends and does not persist anything. Server-to-room broadcasts use `io.to(room)` (sender included) except `location_update`, which uses `socket.to(room)` (sender excluded).
+Connect to `http://localhost:5000` with Socket.IO and pass the Clerk session token in the handshake:
 
-## Rooms
+```js
+io(SERVER_URL, { auth: (cb) => getToken().then((token) => cb({ token })) })
+```
 
-| Room | Joined via | Purpose |
-|---|---|---|
-| `<rideId>` (raw id) | `join_ride` | Live driver location for a ride |
-| `route:<routeId>` | `join_route_watch` | Incident alerts for a route |
-| `auto:<autoId>` | `join_auto_room` | Shared-auto seat updates |
+A missing or invalid token fails the connection with `connect_error` "Unauthenticated". State lives in MongoDB; sockets only fan out changes, so a client that reconnects re-fetches over REST.
 
 ## Client to server events
 
 | Event | Payload | Server action |
 |---|---|---|
 | `join_ride` | `rideId: string` | Join room `<rideId>`. |
-| `update_location` | `{ rideId: string, lat: number, lng: number }` | Emit `location_update` to room `<rideId>` (excluding sender). |
-| `join_route_watch` | `routeId: string` | Join `route:<routeId>`. |
-| `leave_route_watch` | `routeId: string` | Leave `route:<routeId>`. |
-| `report_incident` | `{ id, lat, lng, type, description, routeId, reportedBy, severity, createdAt }` (`lat`/`lng` numbers, rest strings) | Emit `incident_alert` to `route:<routeId>`. |
-| `confirm_incident` | `{ incidentId: string, routeId: string }` | Emit `incident_confirmed` to `route:<routeId>`. |
-| `resolve_incident` | `{ incidentId: string, routeId: string }` | Emit `incident_resolved` to `route:<routeId>`. |
-| `join_auto_room` | `autoId: string` | Join `auto:<autoId>`. |
-| `leave_auto_room` | `autoId: string` | Leave `auto:<autoId>`. |
-| `auto_seat_update` | `{ autoId: string, availableSeats: number, status: string, passengers: any[] }` | Emit `auto_seats_changed` to `auto:<autoId>`. Sent by the client after a v2 book/cancel call. |
-| `auto_departed` | `{ autoId: string }` | Emit `auto_has_departed` to `auto:<autoId>`. |
+| `update_location` | `{ rideId: string, lat: number, lng: number }` | Emit `location_update` to `<rideId>` (excluding the sender), **only if** the sender drives that `Ride`, `PoolRide` or `SharedAuto`. Otherwise dropped. |
+| `join_route_watch` / `leave_route_watch` | `routeId: string` | Join / leave `route:<routeId>`. |
+| `join_auto_room` / `leave_auto_room` | `autoId: string` | Join / leave `auto:<autoId>`. |
+
+Any other client event is ignored.
 
 ## Server to client events
 
-| Event | Room | Payload |
-|---|---|---|
-| `location_update` | `<rideId>` | `{ rideId, lat, lng }` |
-| `incident_alert` | `route:<routeId>` | Same object as `report_incident` |
-| `incident_confirmed` | `route:<routeId>` | `{ incidentId, routeId }` |
-| `incident_resolved` | `route:<routeId>` | `{ incidentId, routeId }` |
-| `auto_seats_changed` | `auto:<autoId>` | `{ autoId, availableSeats, status, passengers }` |
-| `auto_has_departed` | `auto:<autoId>` | `{ autoId }` |
-
-REST handlers never emit socket events; reporting an incident over REST and over the socket are separate steps the client performs.
+| Event | Room | Payload | Sent after |
+|---|---|---|---|
+| `location_update` | `<rideId>` | `{ rideId, lat, lng }` | The driver's `update_location` |
+| `incident_alert` | `route:<routeId>` | `{ id, lat, lng, type, description, routeId, severity, createdAt }` (`id` = the incident's `_id`) | `POST /api/incidents` |
+| `incident_confirmed` | `route:<routeId>` | `{ incidentId, routeId }` | `POST /api/incidents/:id/confirm` |
+| `incident_resolved` | `route:<routeId>` | `{ incidentId, routeId }` | `DELETE /api/incidents/:id` |
+| `auto_seats_changed` | `auto:<autoId>` | `{ autoId, availableSeats, status, passengers }` | Shared-auto book or cancel |
+| `auto_has_departed` | `auto:<autoId>` | `{ autoId }` | Shared-auto depart |
 
 ---
 
@@ -822,7 +687,7 @@ Most endpoints take the same body:
 
 ### `POST /route`
 
-Extract origin/destination from `query` with the LLM and return Google directions grouped by mode (Bus, Metro / Subway, Auto / Cab), annotated with current Pune weather. In heavy rain the Metro group is listed first and labelled `"Metro / Subway"` plus an umbrella emoji; walking steps over 100 m get a rain tag in `instruction`.
+Run the trip planner on `query` and return its routes grouped by mode (Bus, Metro / Subway, Auto / Cab). `origin` and `destination` are the resolved place names (inside Pune); weather is taken at the origin. A route is filed under the mode it really uses (a "subway" request that Google answers with buses is listed as Bus). In heavy rain the Metro group is listed first and labelled `"Metro / Subway"` plus an umbrella emoji; walking steps over 100 m get a rain tag in `instruction`.
 
 **Response 200** (`RouteAgentOutput`)
 
@@ -918,9 +783,33 @@ Compare estimated fares across all route alternatives for Bus, Metro / Subway an
 
 Status codes: 200, 400, 422, 502.
 
+### `POST /v2/plan`
+
+The trip planner's own response (one LangGraph run; see ARCHITECTURE.md → AI agent design).
+
+```json
+{
+  "status": "ok",
+  "query": "Shivajinagar to Swargate, cheapest",
+  "request": { "intent": "trip", "origin": "Shivajinagar", "destination": "Swargate", "optimise": "cost", "...": "TripRequest" },
+  "origin": { "name": "Shivajinagar", "address": "Shivajinagar, Pune, Maharashtra, India", "lat": 18.5303, "lng": 73.8499 },
+  "destination": { "...": "Place" },
+  "options": [ { "candidate": { "mode": "metro", "fare_inr": 10, "duration_s": 1440, "...": "Candidate" }, "score": 0.1, "labels": ["recommended"], "reasons": ["mode=metro", "fare_inr=10", "duration_min=24"] } ],
+  "explanation": "Take the metro: about 24 min for ₹10.",
+  "explanation_source": "llm",
+  "clarify": null,
+  "answer": null,
+  "modes_unavailable": [],
+  "weather": { "...": "WeatherData" },
+  "trace": [ { "node": "parse", "ms": 950.2, "llm_calls": 1, "google_calls": 0 } ]
+}
+```
+
+`status` is `ok`, `clarify` (`clarify` holds the question, e.g. "Which 'Station' do you mean: …?"), `places` (`answer` from the Maps-tools agent) or `refused` (off-topic or prompt injection; no Google calls are made).
+
 ### `POST /agent`
 
-Run the route agent, fare agent and buddy in parallel.
+The original combined shape, now produced from one planner run instead of three agents. `routes`, `fares` and `buddy` are unchanged; a new optional `planner` key carries `{status, explanation, explanation_source, recommended_mode, clarify, modes_unavailable}`. When the planner asks a question, `transit_options` is empty and `buddy` is `{ "type": "clarify", "answer": "<question>" }`.
 
 **Response 200**
 
@@ -959,18 +848,23 @@ Status codes: 200, 400, 422, 502.
 
 ### `POST /app-assistant`
 
-Answer questions about the SafarLink app or urban travel in India; politely refuses off-topic queries.
+Answer questions about using SafarLink from its own docs (rider FAQ + architecture), citing them; refuses off-topic and injection requests.
 
 **Response 200**
 
 ```json
-{ "answer": "To report an incident, open Live Tracking and tap Report Incident ...", "topic_allowed": true }
+{
+  "answer": "Open your booking and tap Cancel; the 10% advance is refunded once [1].",
+  "topic_allowed": true,
+  "sources": [ { "n": 1, "title": "Cancelling a pool seat and refunds", "path": "chatbot/assistant/faq.md", "heading": "Cancelling a pool seat and refunds" } ]
+}
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| `answer` | string | Fixed refusal text when `topic_allowed` is false. |
+| `answer` | string | Cites sources as `[n]`. "I don't have that in SafarLink's docs…" when nothing relevant was found; a fixed refusal when `topic_allowed` is false. |
 | `topic_allowed` | boolean | |
+| `sources` | array | Only the cited chunks, keeping their `n`. Empty for refusals and "don't know". |
 
 Status codes: 200, 400, 422, 502.
 
@@ -1078,7 +972,7 @@ Serves `chatbot/frontend/index.html` (`text/html`).
 
 ## WhatsApp Cloud API webhook
 
-Meta WhatsApp Cloud API integration in `chatbot/bot.py` (separate from the whatsapp-web.js bot below). Uses `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` (default `route_bot_verify`).
+Meta WhatsApp Cloud API integration in `chatbot/bot.py` (separate from the whatsapp-web.js bot below). Uses `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` (no default) and `WHATSAPP_APP_SECRET`. `POST /whatsapp` returns `401` unless `X-Hub-Signature-256` is a valid HMAC-SHA256 of the raw body with the app secret; each sender gets at most 10 processed messages a minute.
 
 ### `GET /whatsapp`
 
@@ -1183,17 +1077,6 @@ timestamps.
 | `riders` | [String] | no | `[]` |
 | `createdAt` | Date | no | `Date.now` |
 
-### RideRequest (`riderequests`)
-
-| Field | Type | Required | Default / enum |
-|---|---|---|---|
-| `userId` | String | yes | |
-| `userName` | String | yes | |
-| `from` | String | yes | |
-| `to` | String | yes | |
-| `status` | String | no | enum `pending`, `accepted`, `cancelled`; default `pending` |
-| `createdAt` | Date | no | `Date.now` |
-
 ### SharedAuto (`sharedautos`)
 
 timestamps.
@@ -1203,18 +1086,19 @@ timestamps.
 | `driverId` | String | yes | |
 | `driverName` | String | yes | |
 | `driverPhone` | String | yes | |
-| `vehicleNumber` | String | no | `MH 12 KM 7777` |
-| `rating` | Number | no | `4.6` |
+| `vehicleNumber` | String | yes | |
+| `rating` | Number | no | 1–5 |
 | `from` | String | yes | |
 | `to` | String | yes | |
-| `farePerSeat` | Number | no | `15` |
-| `estimatedMinutes` | Number | no | `12` |
-| `distanceKm` | Number | no | `2.8` |
-| `totalSeats` | Number | no | `3` |
-| `availableSeats` | Number | no | `3` |
+| `farePerSeat` | Number | yes | ≥ 0 |
+| `estimatedMinutes` | Number | yes | ≥ 1 |
+| `distanceKm` | Number | yes | ≥ 0 |
+| `totalSeats` | Number | yes | 1–6 |
+| `availableSeats` | Number | yes | ≥ 0 |
 | `passengers` | [Passenger] | no | `[]` |
 | `status` | String | no | enum `waiting`, `full`, `departed`, `completed`; default `waiting` |
 | `departsAt` | Date | no | `null` |
+| `demo` | Boolean | no | set only by the seed script |
 
 Passenger (no `_id`): `userId` String (required), `userName` String (required), `bookedAt` Date (default now).
 
@@ -1224,21 +1108,41 @@ Passenger (no `_id`): `userId` String (required), `userName` String (required), 
 |---|---|---|---|
 | `hostId` | String | yes | |
 | `hostName` | String | yes | |
-| `hostPhone` | String | yes | |
+| `hostPhone` | String | yes | 10-digit Indian mobile |
 | `vehicleType` | String | yes | enum `Bike`, `Car`, `Scooter` |
 | `vehicleDetails` | String | yes | |
 | `from` | String | yes | |
 | `to` | String | yes | |
 | `departureTime` | Date | yes | |
 | `totalSeats` | Number | yes | min 1, max 6 |
-| `availableSeats` | Number | yes | |
+| `availableSeats` | Number | yes | held and confirmed seats are both taken |
 | `farePerSeat` | Number | yes | min 0 |
 | `paymentDetails` | String | yes | |
+| `womenOnly` | Boolean | no | `false` |
 | `riders` | [PoolPassenger] | no | `[]` |
 | `status` | String | no | enum `active`, `full`, `departed`, `cancelled`; default `active` |
+| `demo` | Boolean | no | set only by the seed script |
 | `createdAt` | Date | no | `Date.now` |
 
-PoolPassenger (no `_id`): `userId`, `userName`, `userPhone` String (all required), `bookedAt` Date (default now), `advancePaid` Number (required).
+PoolPassenger (no `_id`): `userId`, `userName`, `userPhone` (required), `bookedAt`, `status` (`held` or `confirmed`), `holdExpiresAt`, `paymentId`, `advancePaise` (required).
+
+### Payment (`payments`)
+
+timestamps. Every status change is a conditional update on `status` and is appended to `events`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `userId` | String | payer |
+| `purpose` | String | `pool_advance` |
+| `refId` | String | pool ride id |
+| `amountPaise` | Number | ≥ 1 |
+| `currency` | String | `INR` |
+| `status` | String | `created` → `paid` → `refunding` → `refunded`; or `created` → `expired` |
+| `gatewayOrderId` | String | unique |
+| `gatewayPaymentId` | String | set when paid |
+| `refundId` | String | set when refunded |
+| `contactPhone` | String | payer's WhatsApp number, for late-payment refund notices |
+| `events` | [{ type, at, detail }] | audit trail |
 
 ### Incident (`incidents`)
 

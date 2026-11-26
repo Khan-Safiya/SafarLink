@@ -36,7 +36,6 @@ function App() {
               element={
                 <>
                   <SignedIn>
-                    <SyncUser />
                     <Dashboard />
                   </SignedIn>
                   <SignedOut>
@@ -153,6 +152,7 @@ function App() {
           </Routes>
           {/* SafarLink App Assistant — available on every signed-in page */}
           <SignedIn>
+            <SyncUser />
             <AppAssistantChat />
           </SignedIn>
         </BrowserRouter>

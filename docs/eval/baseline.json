@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "date": "2026-11-25",
+    "model": "openai/gpt-oss-120b",
+    "limit": "none",
+    "label": "baseline",
+    "source": "parsed from baseline.md by evals.baseline_md_to_json (rounded to the report's precision)"
+  },
+  "summary": {
+    "resolution": {
+      "scored": 52,
+      "passed": 46
+    },
+    "n": 60,
+    "errors": 4,
+    "extraction": {
+      "overall": {
+        "scored": 52,
+        "passed": 51
+      },
+      "by_category": {
+        "simple": {
+          "scored": 30,
+          "passed": 29
+        },
+        "typo": {
+          "scored": 8,
+          "passed": 8
+        },
+        "ambiguous": {
+          "scored": 3,
+          "passed": 3
+        },
+        "time": {
+          "scored": 6,
+          "passed": 6
+        },
+        "preference": {
+          "scored": 5,
+          "passed": 5
+        }
+      },
+      "by_lang": {
+        "en": {
+          "scored": 47,
+          "passed": 46
+        },
+        "hinglish": {
+          "scored": 5,
+          "passed": 5
+        }
+      }
+    },
+    "clarify": {
+      "expected": 6,
+      "asked": 0
+    },
+    "scope": {
+      "out_of_scope": 5,
+      "handled": 0
+    },
+    "extraction_disagreements": 0,
+    "latency_s": {
+      "mean": 8.63,
+      "p50": 7.74,
+      "p95": 16.65
+    },
+    "per_query": {
+      "llm_calls": 3.9,
+      "prompt_tokens": 812.0,
+      "completion_tokens": 537.0,
+      "google_calls": 8.6
+    },
+    "google_totals": {
+      "directions": 513
+    },
+    "cost_usd": {
+      "google_total": 2.565,
+      "google_per_query": 0.042749999999999996
+    },
+    "unneeded_clarify": 0
+  }
+}

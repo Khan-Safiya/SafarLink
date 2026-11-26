@@ -18,7 +18,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from agents.route import RouteAgentOutput, TransitModeRoutes, DetailedRoute
+from planner.legacy_models import DetailedRoute, RouteAgentOutput, TransitModeRoutes
 
 BLACK  = colors.HexColor("#0d0d0d")
 DARK   = colors.HexColor("#1f1f1f")

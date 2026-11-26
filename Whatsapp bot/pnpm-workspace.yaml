@@ -1,0 +1,3 @@
+allowBuilds:
+  # Chrome comes from the system install (see findChrome in index.js); no bundled download.
+  puppeteer: false

@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+test
+coverage
+*.log
+.nodemon_restart
+nodemon.json
+vitest.config.ts
+Dockerfile
+.dockerignore

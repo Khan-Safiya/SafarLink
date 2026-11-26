@@ -7,13 +7,11 @@ import PageHeader, { Screen } from "../components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@clerk/clerk-react";
-import { SERVER_URL } from "../config";
-
-const SERVER = SERVER_URL;
+import api from "../api/axios";
 
 interface Feedback {
     _id: string;
-    userId: string;
+    isOwn: boolean;
     journeyType: "bus" | "metro" | "auto" | "pool" | "walk";
     origin: string;
     destination: string;
@@ -200,8 +198,8 @@ export default function FeedbackWall() {
     useEffect(() => {
         // Fetch all feedbacks via route-accuracy endpoint + history
         Promise.all([
-            fetch(`${SERVER}/api/feedback/history/${user?.id ?? "anonymous"}`).then(r => r.json()),
-            user?.id ? fetch(`${SERVER}/api/feedback/stats/${user.id}`).then(r => r.json()) : Promise.resolve(null),
+            api.get<Feedback[]>("/feedback/wall").then(r => r.data),
+            user?.id ? api.get<UserStats>("/feedback/stats/me").then(r => r.data) : Promise.resolve(null),
         ]).then(([myFeedbacks, stats]) => {
             setFeedbacks(Array.isArray(myFeedbacks) ? myFeedbacks : []);
             setUserStats(stats);
@@ -363,7 +361,7 @@ export default function FeedbackWall() {
                         ) : (
                             <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
                                 {filtered.map(fb => (
-                                    <FeedbackCard key={fb._id} fb={fb} isOwn={fb.userId === user?.id} />
+                                    <FeedbackCard key={fb._id} fb={fb} isOwn={fb.isOwn} />
                                 ))}
                             </ul>
                         )}

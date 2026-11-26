@@ -1,0 +1,326 @@
+{
+  "bounds": {
+    "southwest": [
+      18.4,
+      73.65
+    ],
+    "northeast": [
+      18.72,
+      74.05
+    ]
+  },
+  "places": {
+    "Shivajinagar, Pune": {
+      "lat": 18.530263,
+      "lng": 73.84985879999999,
+      "formatted_address": "Shivajinagar, Pune, Maharashtra, India",
+      "place_id": "ChIJd1F4HXnAwjsRyD10yoFq2CA",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Swargate, Pune": {
+      "lat": 18.5018322,
+      "lng": 73.8635912,
+      "formatted_address": "Swargate, Pune, Maharashtra, India",
+      "place_id": "ChIJxRgZJxTAwjsRP01JDD_mPPo",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Kothrud, Pune": {
+      "lat": 18.5073514,
+      "lng": 73.8076543,
+      "formatted_address": "Kothrud, Pune, Maharashtra, India",
+      "place_id": "ChIJnYSvMre_wjsR8ET-s0iLB9Q",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Hinjewadi Phase 1, Pune": {
+      "lat": 18.5879348,
+      "lng": 73.7372748,
+      "formatted_address": "Hinjawadi Phase 1 Rd, Pune, Hinjawadi, Maharashtra 411057, India",
+      "place_id": "EkBIaW5qYXdhZGkgUGhhc2UgMSBSZCwgUHVuZSwgSGluamF3YWRpLCBNYWhhcmFzaHRyYSA0MTEwNTcsIEluZGlhIi4qLAoUChIJhaHQWd27wjsRiiY1o6aDOXMSFAoSCQERRmcuv8I7EUPjnp2_Q42C",
+      "partial_match": false,
+      "result_count": 2
+    },
+    "Pune Railway Station": {
+      "lat": 18.5292922,
+      "lng": 73.87424659999999,
+      "formatted_address": "Ambegaon Budruk, Pune, Maharashtra 411001, India",
+      "place_id": "ChIJSXAo8VjAwjsR8XBJRuCZo0c",
+      "partial_match": false,
+      "result_count": 4
+    },
+    "Viman Nagar, Pune": {
+      "lat": 18.5678553,
+      "lng": 73.9143637,
+      "formatted_address": "Viman Nagar, Pune, Maharashtra, India",
+      "place_id": "ChIJtYQU5kbBwjsRsLO0qPcsSLY",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Koregaon Park, Pune": {
+      "lat": 18.5362084,
+      "lng": 73.8939748,
+      "formatted_address": "Koregaon Park, Pune, Maharashtra 411001, India",
+      "place_id": "ChIJdRIqOE7AwjsR8s8t4TvuyB4",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Baner, Pune": {
+      "lat": 18.5642452,
+      "lng": 73.7768511,
+      "formatted_address": "Baner, Pune, Maharashtra, India",
+      "place_id": "ChIJy9Nd8M--wjsRfat_-5cSkaE",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Hadapsar, Pune": {
+      "lat": 18.508934,
+      "lng": 73.92591019999999,
+      "formatted_address": "Hadapsar, Pune, Maharashtra, India",
+      "place_id": "ChIJ6arxgf_pwjsRU4usVTU0YCU",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Kharadi, Pune": {
+      "lat": 18.5539311,
+      "lng": 73.9476257,
+      "formatted_address": "Kharadi, Pune, Maharashtra, India",
+      "place_id": "ChIJlaSLKMPDwjsRSgBjOmEz6Dg",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Aundh, Pune": {
+      "lat": 18.5601649,
+      "lng": 73.8031335,
+      "formatted_address": "Aundh, Pune, Maharashtra, India",
+      "place_id": "ChIJzUFgOki_wjsRLTrf2X7gaNk",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Deccan Gymkhana, Pune": {
+      "lat": 18.5165436,
+      "lng": 73.8366021,
+      "formatted_address": "Deccan Gymkhana, Pune, Maharashtra 411004, India",
+      "place_id": "ChIJfS8qMI-_wjsRZC5c1rF2ha4",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Wakad, Pune": {
+      "lat": 18.6010921,
+      "lng": 73.7641245,
+      "formatted_address": "Wakad, Pimpri-Chinchwad, Maharashtra, India",
+      "place_id": "ChIJ7RtXr3q5wjsRc2anpWs0Zww",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Pune Airport": {
+      "lat": 18.579343,
+      "lng": 73.9089168,
+      "formatted_address": "Civil Enclave, Pune International Airport Area, Lohgaon, Pune, Maharashtra 411032, India",
+      "place_id": "ChIJj__E5jTBwjsRmAcx-Vx0EKg",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Kalyani Nagar, Pune": {
+      "lat": 18.5462313,
+      "lng": 73.90395099999999,
+      "formatted_address": "Kalyani Nagar, Pune, Maharashtra, India",
+      "place_id": "ChIJxZBnkBDBwjsRcpq1NoUtYVY",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Katraj, Pune": {
+      "lat": 18.4529322,
+      "lng": 73.86523799999999,
+      "formatted_address": "Katraj, Pune, Maharashtra, India",
+      "place_id": "ChIJh19lAcHqwjsRyJoM1iAKW8w",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Pimpri, Pune": {
+      "lat": 18.6263131,
+      "lng": 73.805498,
+      "formatted_address": "Pimpri-Chinchwad, Maharashtra, India",
+      "place_id": "ChIJs-q9fze4wjsR-KCnsdplQiw",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Magarpatta City, Pune": {
+      "lat": 18.5158057,
+      "lng": 73.9271644,
+      "formatted_address": "Magarpatta, Hadapsar, Pune, Maharashtra, India",
+      "place_id": "ChIJTUXTP43BwjsRxNCgCBBrrjg",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Shaniwar Wada, Pune": {
+      "lat": 18.5195841,
+      "lng": 73.85542079999999,
+      "formatted_address": "Shaniwar Peth, Pune, Maharashtra 411011, India",
+      "place_id": "ChIJEXtrIuLBwjsRi6ZcFwaBu6Q",
+      "partial_match": false,
+      "result_count": 9
+    },
+    "Phoenix Marketcity, Viman Nagar, Pune": {
+      "lat": 18.5620579,
+      "lng": 73.9165092,
+      "formatted_address": "S No. 207, Viman Nagar Road, Phoenix Marketcity, Pune - Nagar Rd, Clover Park, Viman Nagar, Pune, Maharashtra 411014, India",
+      "place_id": "ChIJrxbSEkHBwjsRJrHuCrg98_Q",
+      "partial_match": false,
+      "result_count": 2
+    },
+    "Fergusson College, Pune": {
+      "lat": 18.5228446,
+      "lng": 73.83896779999999,
+      "formatted_address": "Shivajinagar, Pune, Maharashtra 411004, India",
+      "place_id": "ChIJxwMimIC_wjsRioJL4pWhK7o",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Savitribai Phule Pune University": {
+      "lat": 18.5529684,
+      "lng": 73.8265425,
+      "formatted_address": "Ganeshkhind, Aundh, Pune, Maharashtra 411007, India",
+      "place_id": "ChIJp-wb7Q6_wjsRUa_CE7a2evA",
+      "partial_match": false,
+      "result_count": 2
+    },
+    "Yerawada, Pune": {
+      "lat": 18.5529226,
+      "lng": 73.879711,
+      "formatted_address": "Yerawada, Pune, Maharashtra, India",
+      "place_id": "ChIJR0DynSDBwjsR5Wdkk4d824k",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "MG Road, Camp, Pune": {
+      "lat": 18.5139287,
+      "lng": 73.8788037,
+      "formatted_address": "MG Road, Camp, Pune, Maharashtra 411001, India",
+      "place_id": "Ei5NRyBSb2FkLCBDYW1wLCBQdW5lLCBNYWhhcmFzaHRyYSA0MTEwMDEsIEluZGlhIi4qLAoUChIJWTTB60jAwjsRiIO_x8FYBIYSFAoSCcGJEJ9MwMI7EdSfuNGpt8cK",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Nigdi, Pune": {
+      "lat": 18.6491735,
+      "lng": 73.7706532,
+      "formatted_address": "Nigdi, Pimpri-Chinchwad, Maharashtra, India",
+      "place_id": "ChIJu_nybOe5wjsRyMa8IdGmwlE",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Kondhwa, Pune": {
+      "lat": 18.4695088,
+      "lng": 73.8889779,
+      "formatted_address": "Kondhwa, Pune, Maharashtra, India",
+      "place_id": "ChIJT-3xdYrqwjsRSvom9OIVYMw",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Market Yard, Pune": {
+      "lat": 18.4876541,
+      "lng": 73.86836970000002,
+      "formatted_address": "Market Yard, Gultekadi, Pune, Maharashtra, India",
+      "place_id": "ChIJwzxu-CDAwjsR5WfmLDTWlqc",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Warje, Pune": {
+      "lat": 18.4864727,
+      "lng": 73.79683399999999,
+      "formatted_address": "Warje, Pune, Maharashtra, India",
+      "place_id": "ChIJlYsYP82_wjsRMSVdCxtw7jk",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Bibwewadi, Pune": {
+      "lat": 18.4690213,
+      "lng": 73.8640944,
+      "formatted_address": "Bibwewadi, Pune, Maharashtra, India",
+      "place_id": "ChIJjXaFQJfqwjsRduKkb30_fRY",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Vanaz Metro Station, Pune": {
+      "lat": 18.5071684,
+      "lng": 73.8052295,
+      "formatted_address": "Lokmanya Colony, Kothrud, Pune, Maharashtra 411038, India",
+      "place_id": "ChIJsYWiR7e_wjsRz4P0FVcV_Fs",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Ruby Hall Clinic, Pune": {
+      "lat": 18.5335842,
+      "lng": 73.87715659999999,
+      "formatted_address": "40, Sasoon Rd, Sangamvadi, Pune, Maharashtra 411001, India",
+      "place_id": "ChIJFS5RJ_jAwjsRB5zk2s6LU0c",
+      "partial_match": false,
+      "result_count": 6
+    },
+    "Sassoon General Hospital, Pune": {
+      "lat": 18.5250554,
+      "lng": 73.8710779,
+      "formatted_address": "Jai Prakash Narayan Road, Railway Station Rd, Agarkar Nagar, Pune, Maharashtra 411001, India",
+      "place_id": "ChIJ_btzKhrBwjsRKBXOvpY7RFs",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Chinchwad, Pune": {
+      "lat": 18.6263131,
+      "lng": 73.805498,
+      "formatted_address": "Pimpri-Chinchwad, Maharashtra, India",
+      "place_id": "ChIJs-q9fze4wjsR-KCnsdplQiw",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "College of Engineering Pune": {
+      "lat": 18.5306824,
+      "lng": 73.8572521,
+      "formatted_address": "Wellesley Rd, Shivajinagar, Pune, Maharashtra 411005, India",
+      "place_id": "ChIJc7hYOIjAwjsRGVXHyvL7aB0",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Shrimant Dagdusheth Halwai Ganpati Temple, Pune": {
+      "lat": 18.5164157,
+      "lng": 73.8560495,
+      "formatted_address": "Ganpati Bhavan, 250, Budhwar Peth, Pune, Maharashtra 411002, India",
+      "place_id": "ChIJ_0K0pW_AwjsR4bxItvVl850",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Shree Shiv Chhatrapati Sports Complex, Balewadi, Pune": {
+      "lat": 18.5737046,
+      "lng": 73.76185509999999,
+      "formatted_address": "HQG5+8PX, Baner - Mahalunge Rd, National Games Park, Mahalunge, Pune, Maharashtra 411045, India",
+      "place_id": "ChIJf-r7Nk65wjsRyQEzmOP6bxg",
+      "partial_match": false,
+      "result_count": 9
+    },
+    "Chinchwad Railway Station, Pune": {
+      "lat": 18.6398013,
+      "lng": 73.7917429,
+      "formatted_address": "44, Chinchwad Station Rd, Chinchwad, Pimpri-Chinchwad, Maharashtra 411033, India",
+      "place_id": "ChIJ1zxMZMq5wjsRF_REc7W8Y-4",
+      "partial_match": false,
+      "result_count": 1
+    },
+    "Civil Court Metro Station, Pune": {
+      "lat": 18.5272558,
+      "lng": 73.8566919,
+      "formatted_address": "35/37, Chhatrapati Shahu Setu, near Family Court, Tophakhana, Kamgar Putala Vasahat, Shivajinagar, Pune, Maharashtra 411005, India",
+      "place_id": "ChIJ1wMpUQDBwjsR2WAkKaDIlPs",
+      "partial_match": false,
+      "result_count": 3
+    },
+    "Ramwadi Metro Station, Pune": {
+      "lat": 18.557148,
+      "lng": 73.9087123,
+      "formatted_address": "Sakore Nagar, Viman Nagar, Pune, Maharashtra 411014, India",
+      "place_id": "ChIJZWP4KD7BwjsRfg6HXdwItYc",
+      "partial_match": false,
+      "result_count": 2
+    }
+  }
+}

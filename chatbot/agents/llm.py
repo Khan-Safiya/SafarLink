@@ -13,11 +13,14 @@ load_dotenv()
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 
-def get_llm(temperature: float = 0) -> ChatGroq:
+def get_llm(temperature: float = 0, reasoning_effort: str | None = None) -> ChatGroq:
+    """`reasoning_effort` ("low" / "medium" / "high") applies to reasoning models such as gpt-oss."""
+    kwargs = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
     return ChatGroq(
         model=os.getenv("GROQ_MODEL", DEFAULT_MODEL),
         api_key=os.getenv("GROQ_API_KEY"),
         temperature=temperature,
+        **kwargs,
     )
 
 

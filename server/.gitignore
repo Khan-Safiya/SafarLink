@@ -52,8 +52,6 @@ temp/
 *.sqlite
 *.db
 
-# Docker
-.dockerignore
 
 # Local config
 .local/

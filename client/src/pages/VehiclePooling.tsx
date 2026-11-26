@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useWomenOnly, useDriverMode } from "../hooks/useWomenOnly";
 import { toIndianMobile } from "@/lib/emergencyContact";
-import { useUser, useAuth } from "@clerk/clerk-react";
+import { useUser } from "@clerk/clerk-react";
 import { Car, Loader2, ShieldCheck, MessageCircle } from "lucide-react";
 import Navbar from "../components/Navbar";
 import PageHeader, { Screen } from "../components/PageHeader";
@@ -11,9 +11,10 @@ import { Label } from "@/components/ui/label";
 import {
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { SERVER_URL } from "../config";
+import api from "../api/axios";
+import { apiError, apiFailure } from "../lib/apiError";
+import { openRazorpayCheckout } from "../lib/razorpay";
 
-const SERVER = SERVER_URL;
 
 
 // The toast floats over content, so it gets the one soft overlay shadow.
@@ -75,7 +76,6 @@ const VEHICLE_TYPES = ["Bike", "Car", "Scooter"] as const;
 
 export default function VehiclePooling() {
     const { user } = useUser();
-    const { getToken } = useAuth();
     const [isWomenOnly, setIsWomenOnly] = useWomenOnly();
     const [isDriverMode, setIsDriverMode] = useDriverMode();
     const [activeTab, setActiveTab] = useState<'find' | 'host'>('find');
@@ -98,18 +98,14 @@ export default function VehiclePooling() {
         setLoadingRides(true);
         setRidesError(false);
         try {
-            const params = new URLSearchParams();
-            if (searchFrom) params.append("from", searchFrom);
-            if (searchTo) params.append("to", searchTo);
-            if (filterType !== "All") params.append("vehicleType", filterType);
-            if (isWomenOnly) params.append("womenOnly", "true");
+            const params: Record<string, string> = {};
+            if (searchFrom) params.from = searchFrom;
+            if (searchTo) params.to = searchTo;
+            if (filterType !== "All") params.vehicleType = filterType;
+            if (isWomenOnly) params.womenOnly = "true";
 
-            const res = await fetch(`${SERVER}/api/pool-rides?${params.toString()}`);
-            if (res.ok) {
-                setRides(await res.json());
-            } else {
-                setRidesError(true);
-            }
+            const { data } = await api.get<PoolRide[]>("/pool-rides", { params });
+            setRides(data);
         } catch {
             setRidesError(true);
             showToast("Couldn't load car pools. Check your connection and try again.", "error");
@@ -148,23 +144,13 @@ export default function VehiclePooling() {
 
         setPostingRide(true);
         try {
-            const token = await getToken();
-            const res = await fetch(`${SERVER}/api/pool-rides`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    hostName: user.fullName || user.firstName,
-                    ...hostForm,
-                    hostPhone,
-                    departureTime: dt.toISOString(),
-                })
+            await api.post("/pool-rides", {
+                hostName: user.fullName || user.firstName,
+                ...hostForm,
+                hostPhone,
+                departureTime: dt.toISOString(),
+                womenOnly: isWomenOnly,
             });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Couldn't post your ride. Try again.");
 
             showToast("Your ride is listed. We'll message you on WhatsApp when someone books.");
             setActiveTab('find');
@@ -173,8 +159,8 @@ export default function VehiclePooling() {
                 vehicleType: "Scooter", vehicleDetails: "", totalSeats: "1", farePerSeat: "", paymentDetails: ""
             });
             fetchRides();
-        } catch (err: any) {
-            setFormError(err.message);
+        } catch (err) {
+            setFormError(apiError(err, "Couldn't post your ride. Try again."));
         } finally {
             setPostingRide(false);
         }
@@ -183,6 +169,9 @@ export default function VehiclePooling() {
     // ── BOOKING STATE (M0DAL) ──────────────────────────────────────────────────
     const [bookingRide, setBookingRide] = useState<PoolRide | null>(null);
     const [isBooking, setIsBooking] = useState(false);
+    // One Idempotency-Key per booking attempt: reused if the rider resubmits after a timeout or error,
+    // so the server answers with the original booking instead of booking (or charging) twice.
+    const bookingKey = useRef<{ rideId: string; key: string } | null>(null);
 
     const [riderPhone, setRiderPhone] = useState("");
     const [riderPhoneError, setRiderPhoneError] = useState<string | null>(null);
@@ -204,29 +193,63 @@ export default function VehiclePooling() {
         }
         setRiderPhoneError(null);
         setIsBooking(true);
-        try {
-            const token = await getToken();
-            const res = await fetch(`${SERVER}/api/pool-rides/${bookingRide._id}/book`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    userId: user.id,
-                    userName: user.fullName || user.firstName || "Rider",
-                    userPhone,
-                })
-            });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Booking failed. Try again.");
-
-            showToast(`Seat booked. You paid ${inrExact.format(Number(data.advancePaid) || 0)} now. Check WhatsApp for the host's details.`);
+        if (bookingKey.current?.rideId !== bookingRide._id) {
+            bookingKey.current = { rideId: bookingRide._id, key: crypto.randomUUID() };
+        }
+        const ride = bookingRide;
+        const idempotencyKey = bookingKey.current.key;
+        const userName = user.fullName || user.firstName || "Rider";
+        const finish = (message: string, tone: "success" | "error" = "success") => {
+            bookingKey.current = null;
+            showToast(message, tone);
             setBookingRide(null);
-            fetchRides(); // Refresh list
-        } catch (err: any) {
-            showToast(err.message, "error");
+            fetchRides();
+        };
+        try {
+            // 1. Hold the seat and open a test-mode payment order. Retries reuse the key, so they get the same order.
+            const { data: held } = await api.post<{
+                checkout: { keyId: string; orderId: string; amountPaise: number } | null;
+            }>(`/pool-rides/${ride._id}/book`, { userName, userPhone }, {
+                headers: { "Idempotency-Key": idempotencyKey },
+            });
+            if (!held.checkout) return finish("Seat confirmed. Check WhatsApp for the host's details.");
+
+            // 2. Pay the advance in Razorpay Checkout.
+            const result = await openRazorpayCheckout({
+                keyId: held.checkout.keyId,
+                orderId: held.checkout.orderId,
+                amountPaise: held.checkout.amountPaise,
+                name: "SafarLink",
+                description: `Seat advance: ${ride.from} to ${ride.to}`,
+                prefill: { name: userName, contact: userPhone },
+            });
+            if (result === "dismissed") {
+                await api.post(`/pool-rides/${ride._id}/cancel`).catch(() => { /* the hold expires on its own */ });
+                return finish("Payment cancelled. Your seat was released.", "error");
+            }
+
+            // 3. Tell the server; it checks the signature and confirms the seat. If this call fails, the money has
+            //    still been taken, and Razorpay's webhook confirms the seat (or refunds it) on the server's side.
+            let paid: { payment: { status: string; amountPaise: number } };
+            try {
+                ({ data: paid } = await api.post("/payments/verify", {
+                    orderId: result.razorpay_order_id,
+                    paymentId: result.razorpay_payment_id,
+                    signature: result.razorpay_signature,
+                }));
+            } catch {
+                return finish("Payment received. We're confirming your seat and will message you on WhatsApp shortly.");
+            }
+            if (paid.payment.status === "refunded") {
+                return finish("Your hold ran out before the payment arrived, so the seat was released. The full amount is being refunded.", "error");
+            }
+            finish(`Seat confirmed. You paid ${inrExact.format(paid.payment.amountPaise / 100)} (test mode). Check WhatsApp for the host's details.`);
+        } catch (err) {
+            const { status, error } = apiFailure(err);
+            if (status === 409 && error === "You have already booked this ride") {
+                return finish("You already have a seat on this ride. Check WhatsApp for the host's details.");
+            }
+            showToast(apiError(err, "Booking failed. Try again."), "error");
         } finally {
             setIsBooking(false);
         }
@@ -477,7 +500,7 @@ export default function VehiclePooling() {
                         <>
                             <DialogHeader>
                                 <DialogTitle>Book a seat</DialogTitle>
-                                <DialogDescription>Pay 10% now to hold your seat. You pay the rest to the host by UPI.</DialogDescription>
+                                <DialogDescription>Pay 10% now to confirm your seat. You pay the rest to the host by UPI. Test mode: no real money is charged.</DialogDescription>
                             </DialogHeader>
 
                             <div className="rounded-[var(--radius-sm)] bg-panel p-4">
@@ -521,7 +544,7 @@ export default function VehiclePooling() {
 
                             <Button onClick={handleBook} disabled={isBooking} size="lg" className="w-full">
                                 {isBooking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                                {isBooking ? "Booking…" : `Pay ${inrExact.format(bookingRide.farePerSeat * 0.1)} and book`}
+                                {isBooking ? "Waiting for payment…" : `Pay ${inrExact.format(bookingRide.farePerSeat * 0.1)} and book`}
                             </Button>
                         </>
                     )}

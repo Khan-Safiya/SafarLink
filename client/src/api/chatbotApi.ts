@@ -4,9 +4,35 @@ import type { AppAssistantResponse } from '../types/appAssistant';
 import type { BookingRequest, BookingResult } from '../types/booking';
 import { CHATBOT_URL } from "../config";
 
-const chatbotAxios = axios.create({
+export const chatbotAxios = axios.create({
   baseURL: CHATBOT_URL,
 });
+
+type GetToken = () => Promise<string | null>;
+
+/** Clerk's browser global; lets the chatbot calls authenticate on pages that never mount SyncUser. */
+const clerkGlobalToken: GetToken = async () => {
+  const clerk = (window as unknown as { Clerk?: { session?: { getToken: GetToken } | null } }).Clerk;
+  return (await clerk?.session?.getToken()) ?? null;
+};
+
+let chatbotGetToken: GetToken = clerkGlobalToken;
+
+chatbotAxios.interceptors.request.use(async (config) => {
+  const token = await chatbotGetToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+/** The current Clerk session token for AI-service calls made outside axios (e.g. the planner stream). */
+export const chatbotToken = (): Promise<string | null> => chatbotGetToken();
+
+/** Use this Clerk `getToken` for the chatbot's bearer token (the AI service requires a Clerk session JWT). */
+export const setupChatbotInterceptors = (getToken: GetToken) => {
+  chatbotGetToken = getToken;
+};
 
 /**
  * Send a natural-language travel query to the chatbot route agent.
