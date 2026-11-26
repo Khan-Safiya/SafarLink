@@ -22,8 +22,7 @@
 
 ## Live demo
 
-<!-- owner: replace the placeholder URL with the Vercel URL once deployed -->
-**[Open the live demo](https://safarlink-demo.example.invalid)** (placeholder link, not deployed yet)
+**[Open the live demo](https://safar-link-hjg3.vercel.app)**: frontend on Vercel, server and AI service on Render's free plan, so the first request after a quiet spell can take 30-60 s while they wake up.
 
 Try the demo: click **Try the demo** on the landing page to get a throwaway guest account, then ask the planner something like "Kothrud to Hinjewadi, cheapest". Guest accounts are limited and deleted after 24 hours; see [ADR 0006](docs/adr/0006-guest-accounts-for-the-public-demo.md).
 
