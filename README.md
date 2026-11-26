@@ -20,12 +20,25 @@
 
 ---
 
+## Live demo
+
+<!-- owner: replace the placeholder URL with the Vercel URL once deployed -->
+**[Open the live demo](https://safarlink-demo.example.invalid)** (placeholder link, not deployed yet)
+
+Try the demo: click **Try the demo** on the landing page to get a throwaway guest account, then ask the planner something like "Kothrud to Hinjewadi, cheapest". Guest accounts are limited and deleted after 24 hours; see [ADR 0006](docs/adr/0006-guest-accounts-for-the-public-demo.md).
+
+<!-- owner: add a short screen recording of the demo here (video or GIF) -->
+
+<!-- owner: add a screenshot of a planner trace (Langfuse or Grafana) here -->
+
 ## Table of contents
 
+- [Live demo](#live-demo)
 - [Documentation](#documentation)
 - [Why SafarLink](#why-safarlink)
 - [Features](#features)
 - [Results](#results)
+- [Engineering decisions](#engineering-decisions)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Repository layout](#repository-layout)
@@ -94,10 +107,22 @@ How to read it:
 
 - **Resolution** counts a wrong "which place?" on a clear trip as a failure, so both columns share the same 52 cases. The baseline's figure looks the extracted names up without a city bias, which is a stand-in for how Google Directions resolved them: a bare "Shivajinagar" was routed from **Bengaluru**. The planner's figure uses the coordinates it actually routed with.
 - **What got worse:** Google cost (Places text search, $0.032 a call, replaces letting Directions guess). The one unneeded question was about "COEP", which matches more than one place in Pune but is labelled clear in the golden set.
-- **Still failing:** a Hinglish fare question ("Aundh se Shivajinagar auto ka bhada kitna hoga?") was refused as off-topic, and 3 of the 6 genuinely ambiguous trips were answered without asking.
+- **Fixed after this run:** a Hinglish fare question ("Aundh se Shivajinagar auto ka bhada kitna hoga?") was refused as off-topic. The cause wasn't Hinglish: the parser treated any question *about* a trip (fare, time) as off-topic, in English too. The trip intent now covers those questions; that case passes and the off-topic and injection cases are still refused.
+- **Still failing:** 3 of the 6 genuinely ambiguous trips were answered without asking.
 - **Replayable:** the run recorded every Google response to `chatbot/evals/cassettes/golden.json`, so CI and model comparisons replay it without spending Google quota (`--replay`, `--model`; see the eval README).
 
 Full reports: [before](docs/eval/baseline.md) · [after](docs/eval/latest.md) · [comparison](docs/eval/compare.md) · [how the eval works and how to run it](docs/eval/README.md). `python -m evals.run_planner` then `python -m evals.compare` (from `chatbot/`) regenerates them.
+
+## Engineering decisions
+
+Short records of the choices behind the planner, the evals, booking and the demo, each with what it cost. Index: [docs/adr](docs/adr/README.md).
+
+- [0001 One planner graph instead of three agents](docs/adr/0001-one-planner-graph-instead-of-three-agents.md)
+- [0002 Deterministic ranking](docs/adr/0002-deterministic-ranking.md)
+- [0003 Numbers guard on explanations](docs/adr/0003-numbers-guard-on-explanations.md)
+- [0004 Cassette-based evals](docs/adr/0004-cassette-based-evals.md)
+- [0005 Atomic conditional updates for booking](docs/adr/0005-atomic-conditional-updates-for-booking.md)
+- [0006 Guest accounts for the public demo](docs/adr/0006-guest-accounts-for-the-public-demo.md)
 
 ## Architecture
 
@@ -329,7 +354,7 @@ Each service ships a `.env.example`. **Never commit real `.env` files.**
 | `SERVICE_TOKEN` | ✅ | Shared secret the WhatsApp bot sends as `X-Service-Token`; must match the bot's `SERVICE_TOKEN` |
 | `CORS_ORIGINS` | | Comma-separated browser origins (default `http://localhost:5173`) |
 
-Every route except `/health`, `/` and the `/whatsapp` webhook needs a Clerk session token or the service token, and is limited to 30 requests/min and 200/day per caller.
+Every route except `/health`, `/` and the `/whatsapp` webhook needs a Clerk session token or the service token, and is limited to 30 requests/min and 200/day per caller. Demo guests instead get 5/min and 20/day each plus one shared daily budget, kept in Redis when `REDIS_URL` is set ([ADR 0006](docs/adr/0006-guest-accounts-for-the-public-demo.md)).
 The service refuses to start, with a clear message, if `GROQ_API_KEY` or `GOOGLE_MAPS_API_KEY` is missing; without `CLERK_JWKS_URL` or `SERVICE_TOKEN` it starts but answers those callers with `401`.
 </details>
 

@@ -14,6 +14,7 @@ import RouteDetails from "./pages/RouteDetails";
 import AiRoutePlanner from "./pages/AiRoutePlanner";
 import BookingPage from "./pages/BookingPage";
 import AppAssistantChat from "./components/AppAssistantChat";
+import GuestBanner from "./components/GuestBanner";
 import SharedAutoPage from "./pages/SharedAutoPage";
 import FeedbackWall from "./pages/FeedbackWall";
 
@@ -23,6 +24,9 @@ function App() {
       <VibeSync />
       <SocketProvider>
         <BrowserRouter>
+          <SignedIn>
+            <GuestBanner />
+          </SignedIn>
           <Routes>
             <Route
               path="/"

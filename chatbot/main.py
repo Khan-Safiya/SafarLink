@@ -38,6 +38,17 @@ from exports.template import generate_pdf
 from bot import router as whatsapp_router, send_whatsapp_message
 from auth import current_caller
 
+def warn_if_demo_mode() -> None:
+    """Hosted-demo reminder: guests are only recognised if the Clerk session token carries the `guest` claim."""
+    if os.getenv("DEMO_MODE", "").strip().lower() == "true":
+        logging.getLogger("safarlink.auth").warning(
+            "DEMO_MODE is on: guests are limited only if the Clerk session token carries the 'guest' claim "
+            "(docs/DEPLOYMENT.md)."
+        )
+
+
+warn_if_demo_mode()
+
 app = FastAPI(title="Maps Buddy API")
 
 # Meta webhook: authenticated by its own verify token, not by current_caller.

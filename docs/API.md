@@ -45,6 +45,7 @@ Acting on someone else's resource yields `403 { "error": "Forbidden" }`. Endpoin
 
 - [Core API (port 5000)](#core-api-port-5000)
   - [System](#system)
+    - [`POST /api/demo/guest` (guest login)](#post-apidemoguest)
   - [Users](#users)
   - [Routes (journey planning)](#routes-journey-planning)
   - [Rides (driver-posted rides)](#rides-driver-posted-rides)
@@ -91,6 +92,19 @@ Public. Reports whether MongoDB is connected.
 ```json
 { "status": "degraded", "db": "disconnected" }
 ```
+
+### `POST /api/demo/guest`
+
+Public (no token). One-click guest login for the hosted demo: creates a throwaway Clerk user (`guest_<8 hex>`, `publicMetadata.guest = true`) and returns a one-time sign-in ticket (valid 300 s) for the client to exchange with Clerk. Guests older than 24 hours are deleted, with their MongoDB data (autos, pool rides, incident reports, feedback, seats on others' rides; payment records keep only ids and amounts), by a sweep at server start and hourly. Rate limit: 5 per IP per hour (`POST` only; behind a proxy, set `TRUST_PROXY` so the IP is the visitor's).
+
+Request: no body.
+
+| Status | Body |
+|---|---|
+| `201` | `{ "ticket": "<clerk sign-in token>" }` |
+| `404` | `{ "error": "Not found" }` when `DEMO_MODE` is not `true` |
+| `503` | `{ "error": "Demo login is unavailable right now" }` when Clerk rejects the request |
+| `429` | rate-limit error after 5 requests per IP per hour |
 
 ## Users
 

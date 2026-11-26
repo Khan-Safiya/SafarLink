@@ -16,9 +16,10 @@ function store(redis: Redis | undefined, prefix: string): Store | undefined {
 /**
  * - `global`: 300 requests per minute per IP across the API.
  * - `writes`: 20 booking-type writes per minute per signed-in user (mount after authentication).
+ * - `guest`: 5 guest-account creations per hour per IP.
  * Shared across instances when Redis is given.
  */
-export function rateLimits(redis?: Redis): { global: RequestHandler; writes: RequestHandler } {
+export function rateLimits(redis?: Redis): { global: RequestHandler; writes: RequestHandler; guest: RequestHandler } {
     return {
         global: rateLimit({
             windowMs: 60_000,
@@ -37,6 +38,14 @@ export function rateLimits(redis?: Redis): { global: RequestHandler; writes: Req
             keyGenerator: (req) => req.userId ?? ipKeyGenerator(req.ip ?? ''),
             skip: (req) => req.method === 'GET',
             store: store(redis, 'rl:writes:'),
+        }),
+        guest: rateLimit({
+            windowMs: 3_600_000,
+            limit: 5,
+            standardHeaders: 'draft-8',
+            legacyHeaders: false,
+            message: { error: 'Too many demo logins from this network. Try again in an hour.' },
+            store: store(redis, 'rl:guest:'),
         }),
     };
 }

@@ -10,12 +10,14 @@ import { incidentsRouter } from './routes/incidents';
 import { poolRidesRouter } from './routes/poolRides';
 import { paymentsRouter, paymentsWebhook } from './routes/payments';
 import { gatewayFromEnv, type PaymentGateway } from './services/paymentGateway';
-import { whatsappNotifier, type Notifier } from './services/notify';
+import { notifierFromEnv, type Notifier } from './services/notify';
 import { noopEmitter, type Emitter } from './socket/emitter';
 import { MemoryIdempotencyStore, type IdempotencyStore } from './middleware/idempotency';
 import { rateLimits } from './middleware/rateLimit';
 import type Redis from 'ioredis';
 import { httpLogger, logger } from './infra/logger';
+import { demoGuestHandler } from './routes/demo';
+import { guestAccountsFromEnv, type GuestAccounts } from './services/guestAccounts';
 import feedbackRoutes from './routes/feedback';
 
 /**
@@ -36,19 +38,36 @@ export type AppDeps = {
   corsOrigins?: string[];
   /** Payment provider. Defaults to Razorpay from env; `null` means payments are off (booking answers 503). */
   payments?: PaymentGateway | null;
+  /** One-click guest login. Defaults to Clerk when DEMO_MODE=true; `null` means demo login is off (404). */
+  guests?: GuestAccounts | null;
+  /**
+   * Express `trust proxy` as a hop count, so `req.ip` (and every per-IP rate limit) is the visitor, not the
+   * hosting load balancer. Defaults to TRUST_PROXY; `false` (off) when unset. Never `true`: that would let a
+   * client spoof X-Forwarded-For and dodge the per-IP limits.
+   */
+  trustProxy?: number | false;
 };
+
+/** Parses TRUST_PROXY as a positive hop count; anything else means off. */
+export function trustProxyFromEnv(value = process.env.TRUST_PROXY): number | false {
+  const hops = Number(value);
+  return Number.isInteger(hops) && hops > 0 ? hops : false;
+}
 
 export const corsOriginsFromEnv = (): string[] =>
   (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map((o) => o.trim()).filter(Boolean);
 
 export function createApp(deps: AppDeps): express.Express {
-  const notify = deps.notify ?? whatsappNotifier();
+  const notify = deps.notify ?? notifierFromEnv();
   const emit = deps.emit ?? noopEmitter;
   const idempotency = deps.idempotency ?? new MemoryIdempotencyStore();
   const limits = rateLimits(deps.redis);
   const payments = deps.payments === undefined ? gatewayFromEnv() ?? null : deps.payments;
 
+  const guests = deps.guests === undefined ? guestAccountsFromEnv() : deps.guests;
+
   const app = express();
+  app.set('trust proxy', deps.trustProxy === undefined ? trustProxyFromEnv() : deps.trustProxy);
 
   app.use(httpLogger);
   app.use(cors({ origin: deps.corsOrigins ?? corsOriginsFromEnv() }));
@@ -76,6 +95,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not ready', mongo, redis });
   });
 
+  app.post('/api/demo/guest', limits.global, limits.guest, demoGuestHandler(guests)); // public: no authentication
   app.use('/api', limits.global);
   app.use('/api', deps.authenticate);
   app.use(['/api/shared-autos', '/api/pool-rides'], limits.writes);

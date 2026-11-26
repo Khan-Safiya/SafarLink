@@ -11,6 +11,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import RouteAnimation from "../components/RouteAnimation";
 import TripStrip, { type Leg } from "../components/TripStrip";
 import AppFooter from "../components/AppFooter";
+import DemoLoginButton from "../components/DemoLoginButton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useDriverMode, useWomenOnly } from "../hooks/useWomenOnly";
 import credits from "../assets/photos/CREDITS.json";
@@ -222,6 +223,9 @@ function Hero() {
                         <a href="#how" className="flex h-12 items-center rounded-full border border-line bg-raised px-6 text-[16px] font-semibold text-ink transition-colors hover:bg-control">
                             See how it works
                         </a>
+                        <SignedOut>
+                            <DemoLoginButton />
+                        </SignedOut>
                     </motion.div>
                     <motion.ul variants={fadeUp} custom={4} initial="hidden" animate="show" className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[14px] font-medium text-muted" aria-label="Ways to travel">
                         <li className="flex items-center gap-2"><TrainFront className="size-4 text-metro" aria-hidden="true" />Pune Metro</li>

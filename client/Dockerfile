@@ -4,16 +4,12 @@
 # ---- build ----
 FROM node:22-slim AS build
 WORKDIR /app
-# client/package.json has no "packageManager" pin, so pin pnpm 10 here.
-ARG PNPM_VERSION=10.14.0
-RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+# corepack picks pnpm from client/package.json's "packageManager" (pnpm 10, matching the lockfile).
+RUN corepack enable
 
-COPY package.json pnpm-lock.yaml ./
-# pnpm 10 blocks dependency build scripts by default. The checked-in pnpm-workspace.yaml
-# still has the unanswered `allowBuilds` placeholders, so the image writes its own:
-# esbuild's postinstall (binary check) runs, @clerk/shared's (telemetry notice) is skipped.
-RUN printf 'onlyBuiltDependencies:\n  - esbuild\nignoredBuiltDependencies:\n  - "@clerk/shared"\n' > pnpm-workspace.yaml \
- && pnpm install --frozen-lockfile
+# pnpm-workspace.yaml lists which dependency build scripts pnpm 10 may run (esbuild yes, @clerk/shared no).
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 

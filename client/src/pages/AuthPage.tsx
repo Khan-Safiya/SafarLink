@@ -6,6 +6,7 @@ import Mark from "../components/Mark";
 import ThemeToggle from "../components/ThemeToggle";
 import RouteAnimation from "../components/RouteAnimation";
 import AppFooter from "../components/AppFooter";
+import DemoLoginButton from "../components/DemoLoginButton";
 import { useClerkAppearance } from "../hooks/useThemeTokens";
 
 const POINTS = [
@@ -79,6 +80,7 @@ export default function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
                     ) : (
                         <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/dashboard" appearance={appearance} />
                     )}
+                    <DemoLoginButton className="mt-6" />
                 </section>
             </main>
 

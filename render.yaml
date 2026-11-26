@@ -1,0 +1,83 @@
+# Render blueprint for the hosted demo. See docs/DEPLOYMENT.md.
+# Every secret is sync: false, so Render asks for it in the dashboard; nothing sensitive lives here.
+services:
+  - type: web
+    name: safarlink-server
+    runtime: docker
+    rootDir: server
+    # Relative to rootDir.
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      # Render puts one load balancer in front of the app: trust exactly one X-Forwarded-For hop so per-IP
+      # rate limits see the visitor. Never "true" (a client could spoof the header).
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      - key: MONGO_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+  - type: web
+    name: safarlink-ai
+    runtime: docker
+    rootDir: chatbot
+    # Relative to rootDir.
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: GUEST_DAILY_LIMIT
+        value: "20"
+      - key: GUEST_DAILY_BUDGET
+        value: "50"
+      # Same Upstash URL as the server: keeps the daily guest budget across sleeps and restarts.
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: CLERK_JWKS_URL
+        sync: false
+      - key: CLERK_AUTHORIZED_PARTIES
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SERVICE_TOKEN
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false

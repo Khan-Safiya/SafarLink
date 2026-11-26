@@ -12,6 +12,9 @@ export const SyncUser = () => {
             setupInterceptors(getToken);
             setupChatbotInterceptors(getToken);
 
+            // Guests have no email address and nothing to sync; their data is removed with the account.
+            if (user.publicMetadata?.guest === true) return;
+
             const sync = async () => {
                 try {
                     await api.post('/users/sync', {

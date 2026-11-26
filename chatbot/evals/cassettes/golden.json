@@ -405,7 +405,7 @@
        "html_attributions": [
         "<a href=\"https://maps.google.com/maps/contrib/103446466484989128237\">Shivatman by Naiknavare</a>"
        ],
-       "photo_reference": "AV-0GLfi_jnTO6ReCHDx2XtN94WFZdHj0DFfkU5M9pUQzx1GJeDDKsPBJ5wm1N8oBDIi1eSeV7qmjCIRGjdH_dFbICNCCh7GtwHVqXfaHbp8nW_QqSvenikYSz_RDMNaSPds47zgovcP_sb5Vt-KesIf6pK_59D3hFa8_lPTY6JC0fHhvHxfVrdLKePmVeGLuXt0bW6dT2-A0xFpCf30Ptsvq5ozghqfFCZFCS9tvp4CIitiHszLgsmcpKSK0PmiRXPLglh4-W_8W1T72O7k-p2D3V57PWEgdwGPwzJZpjpg4dvWKntspW64Vr9_wdJm7gQyuVSzg7PWiCndFWzU9Dt0yYEicLfyAJD_XPzRuTmx0_R5AZKHt3lEIFT8CiHkMS_arUc5bDM11UuKtkR8Z-c2QiFEUaI",
+       "photo_reference": "AV-0GLdvY5NmuIqS9a0SR1mZQZyEjA53fDPcOPo0-AOH9_5IV4xV12LKckWiT-TRQ3wtCsVA3BLLzfS7DgfoREt9DFuMJMO1EktRbqWOb2mPkVzWeewMspQ5dG6mXGMpinRdOixRehzS4kBYhhX4uakAmpqFj_IIaZ-a5PJtoHUNe-AC5FX4Sq6JJPgwnsuj_CD67MVzmKQzM_ibk87d8vfHizyJH2wD8YCYlRF6dvOlHiQURZUPoikFIH1AZ3CVgLnPEBnNf3UblIq0in_Mh776RE-q_3qk9ngTPsldzeQE5RmrcVjfzzsbjSc1Hy58MzOLJByD2C9tDJb89qosC38T89tp51oBwHusktLDGCVPVIqwrxBtQiiBZPtDXow6-2gDmCu248kiMsT0qlyVDDg4yKouVoE",
        "width": 1160
       }
      ],
@@ -11257,6 +11257,562 @@
    ],
    "status": "OK"
   }
+ },
+ "0a17cc2972f5168f0b6cd84aa2a71cb5f5436f32433600a389ce853582246797": {
+  "args": {
+   "alternatives": true,
+   "destination": [
+    18.53026,
+    73.84986
+   ],
+   "mode": "driving",
+   "origin": [
+    18.56016,
+    73.80313
+   ],
+   "transit_mode": null
+  },
+  "method": "directions",
+  "response": [
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5601706,
+      "lng": 73.84987310000001
+     },
+     "southwest": {
+      "lat": 18.5302793,
+      "lng": 73.80314899999999
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "legs": [
+     {
+      "distance": {
+       "text": "6.5 km",
+       "value": 6463
+      },
+      "duration": {
+       "text": "15 mins",
+       "value": 903
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302793,
+       "lng": 73.84987310000001
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601706,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "1.2 km",
+         "value": 1231
+        },
+        "duration": {
+         "text": "4 mins",
+         "value": 234
+        },
+        "end_location": {
+         "lat": 18.5532944,
+         "lng": 73.8094972
+        },
+        "html_instructions": "Head <b>south</b> on <b>Seasons Rd</b> toward <b>Sankalp Park</b><div style=\"font-size:0.9em\">Pass by Sanjivani Shashwat Hospital (on the right)</div>",
+        "polyline": {
+         "points": "a`hpButmaMl@Qx@SLE`@I\\GrAWZE^IXGZG^OjAw@`Ak@NINIPIVGxDKfAKt@Il@GvAQn@GFARCTAVA\\AF?J@D?DAD?D?BA@A@A@?@C@E@GF}@PwCBe@Be@LoB@OD}@DkA?A@Y@E?A?CBc@?A@c@Be@@K@YHsC"
+        },
+        "start_location": {
+         "lat": 18.5601706,
+         "lng": 73.80314899999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.4 km",
+         "value": 365
+        },
+        "duration": {
+         "text": "1 min",
+         "value": 58
+        },
+        "end_location": {
+         "lat": 18.5500807,
+         "lng": 73.80963009999999
+        },
+        "html_instructions": "Turn <b>right</b> after Sarjaa Restaurant And Bar (on the right)",
+        "maneuver": "turn-right",
+        "polyline": {
+         "points": "aufpBk|naMAMvBIjAAx@A~@?nD?v@AT?N?v@B"
+        },
+        "start_location": {
+         "lat": 18.5532944,
+         "lng": 73.8094972
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "2.2 km",
+         "value": 2218
+        },
+        "duration": {
+         "text": "5 mins",
+         "value": 305
+        },
+        "end_location": {
+         "lat": 18.5422138,
+         "lng": 73.8286354
+        },
+        "html_instructions": "Turn <b>left</b> onto <b>Baner Rd</b><div style=\"font-size:0.9em\">Pass by Yashwantrao Chavan Academy of Development Administration ( YASHADA ) (on the left in 1.5 km)</div>",
+        "maneuver": "turn-left",
+        "polyline": {
+         "points": "_afpBe}naMp@iCH]\\wAdAgDb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAb@wBb@gC@K@IN_AJs@@M@KT}ABMPm@`@}AnAuDh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@p@gAx@oAhCiEb@m@XYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSv@iHDi@BOLcA"
+        },
+        "start_location": {
+         "lat": 18.5500807,
+         "lng": 73.80963009999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "1.9 km",
+         "value": 1890
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 203
+        },
+        "end_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "html_instructions": "Continue onto <b>Ganeshkhind Rd</b><div style=\"font-size:0.9em\">Pass by ABIL GROUP (on the left in 650m)</div>",
+        "polyline": {
+         "points": "yodpB_traM\\qA@C@E?G?MNSh@cAHKd@{@t@mATa@Tc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AbAuALSdAwAHK~@oAb@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBr@gAJQT]\\m@DIFI~AkCn@aAxAcCxBqD~@aBdAmBXa@Xa@LSHMb@u@"
+        },
+        "start_location": {
+         "lat": 18.5422138,
+         "lng": 73.8286354
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 759
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 103
+        },
+        "end_location": {
+         "lat": 18.5302793,
+         "lng": 73.84987310000001
+        },
+        "html_instructions": "Keep <b>right</b> to take the flyover<div style=\"font-size:0.9em\">Continue to follow Pune University Rd/<wbr/>University Rd</div><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 700m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+        "maneuver": "keep-right",
+        "polyline": {
+         "points": "{pbpBumuaMDGP]DMFKRy@DUBMDQFUH_@?AHa@Jc@BMBM@G?EBOFUJi@?CHc@Hc@?AHa@He@Fc@He@NgAF[Fc@@SBW?CACCCFYF]h@gDVqANgA?AT{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "travel_mode": "DRIVING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMvCu@lDo@t@O^OjAw@pAu@`@SVGxDK|BU|Dc@~AI^?PCFK^cGXcFLwCPsGbEKxBAlGAv@Bp@iCf@uBhBkGbAwDv@uB~@eC\\mAvA{EfA_G^iC\\eCr@kCnAuDh@uAb@wANu@f@sCXsAPq@\\w@jBwChCiEb@m@d@e@rAcAf@c@X_@Tc@HUJs@dAwJLcA\\qABI?Ux@wAzBwDbEgHpBiD\\g@fCsD|CgE|B}CZYBAD@l@_AlCsDbCoDdAgBpF{IxGcLtAyBd@_At@gD~AuIh@mDHw@B[EGNw@`AyFNiA\\mCDM"
+    },
+    "summary": "Baner Rd and Ganeshkhind Rd",
+    "warnings": [],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5614082,
+      "lng": 73.84987310000001
+     },
+     "southwest": {
+      "lat": 18.5302793,
+      "lng": 73.80310320000001
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "legs": [
+     {
+      "distance": {
+       "text": "6.5 km",
+       "value": 6488
+      },
+      "duration": {
+       "text": "15 mins",
+       "value": 924
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302793,
+       "lng": 73.84987310000001
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601706,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "7 m",
+         "value": 7
+        },
+        "duration": {
+         "text": "1 min",
+         "value": 2
+        },
+        "end_location": {
+         "lat": 18.5602308,
+         "lng": 73.8031247
+        },
+        "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+        "polyline": {
+         "points": "a`hpButmaMKD"
+        },
+        "start_location": {
+         "lat": 18.5601706,
+         "lng": 73.80314899999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "1.2 km",
+         "value": 1201
+        },
+        "duration": {
+         "text": "5 mins",
+         "value": 300
+        },
+        "end_location": {
+         "lat": 18.5613251,
+         "lng": 73.8141153
+        },
+        "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Continue to follow DP Rd</div>",
+        "maneuver": "turn-right",
+        "polyline": {
+         "points": "m`hpBotmaMOBGqAEqAAw@Aq@?_@AUCgB?m@Au@Ae@EaC?E?EAIE_AEoAASGuDCg@?C?AG{B?QDgB?OA{@?KCeBAe@?G?]AEEgE?qACyACwAAICGACCCEGKICCGEGEg@a@YU"
+        },
+        "start_location": {
+         "lat": 18.5602308,
+         "lng": 73.8031247
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "2.3 km",
+         "value": 2310
+        },
+        "duration": {
+         "text": "5 mins",
+         "value": 299
+        },
+        "end_location": {
+         "lat": 18.5444495,
+         "lng": 73.82663509999999
+        },
+        "html_instructions": "Turn <b>right</b> at <b>Rishi Chowk</b> onto <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Vidyapeeth Rd</b><div style=\"font-size:0.9em\">Continue to follow Ganeshkhind Rd/<wbr/>Vidyapeeth Rd</div><div style=\"font-size:0.9em\">Pass by Raj Bhavan (on the right in 2.2 km)</div>",
+        "maneuver": "turn-right",
+        "polyline": {
+         "points": "ighpBgyoaMOOPKfAw@l@a@x@i@LKp@a@dCaBrCsBx@m@`Ao@TQ\\SdAq@bGeEnA{@hCcBrBoAPMLIjEwCzAaAvAaAv@g@p@c@RKhC_BLKhFmDfAu@nAw@tA}@tCiB\\Sd@[\\YhC}AxEuCRMxAgA`BoALGRO"
+        },
+        "start_location": {
+         "lat": 18.5613251,
+         "lng": 73.8141153
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "1.3 km",
+         "value": 1281
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 120
+        },
+        "end_location": {
+         "lat": 18.5371393,
+         "lng": 73.8359225
+        },
+        "html_instructions": "Keep <b>right</b> to take the flyover",
+        "maneuver": "keep-right",
+        "polyline": {
+         "points": "y}dpBograMhAs@dD{BPMRQJKFMRYf@w@\\k@l@cATa@Ve@@AZg@T]V]Xa@Ve@pAwBdAiBl@eAhAqBXe@hAiBz@uAf@u@~@qADG|@oAjBcCbBaCZa@NU"
+        },
+        "start_location": {
+         "lat": 18.5444495,
+         "lng": 73.82663509999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.9 km",
+         "value": 930
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 100
+        },
+        "end_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "html_instructions": "Merge onto <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b>/<wbr/><b>University Rd</b>",
+        "maneuver": "merge",
+        "polyline": {
+         "points": "cpcpBoataMl@_Aj@w@`B{BnAgBr@gAJQT]\\m@DIFI~AkCn@aAxAcCxBqD~@aBdAmBXa@Xa@LSHMb@u@"
+        },
+        "start_location": {
+         "lat": 18.5371393,
+         "lng": 73.8359225
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 759
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 103
+        },
+        "end_location": {
+         "lat": 18.5302793,
+         "lng": 73.84987310000001
+        },
+        "html_instructions": "Keep <b>right</b> to take the flyover<div style=\"font-size:0.9em\">Continue to follow Pune University Rd/<wbr/>University Rd</div><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 700m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+        "maneuver": "keep-right",
+        "polyline": {
+         "points": "{pbpBumuaMDGP]DMFKRy@DUBMDQFUH_@?AHa@Jc@BMBM@G?EBOFUJi@?CHc@Hc@?AHa@He@Fc@He@NgAF[Fc@@SBW?CACCCFYF]h@gDVqANgA?AT{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "travel_mode": "DRIVING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaM[HMcDE_DOiKKoCIiECm@GmCDwBGsEGsFCkDEaBOW_@YaAw@OOPKtByAfAu@vDcClEaDzDgCrIaG|FsDjFoDrDcChBkA|CkBvFyDbKuGbAo@\\YhC}AlFcDzDwCpGgEd@_@RYfCaEjAqB~AcCnGyKbBoCbBkCnFmH|DyFpGcJdAgBpF{IxGcLtAyBd@_At@gD~AuIh@mDHw@B[EGNw@`AyFNiA\\mCDM"
+    },
+    "summary": "Ganeshkhind Rd/Vidyapeeth Rd and Pune University Rd",
+    "warnings": [],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5606615,
+      "lng": 73.84987310000001
+     },
+     "southwest": {
+      "lat": 18.5302793,
+      "lng": 73.80310320000001
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "legs": [
+     {
+      "distance": {
+       "text": "6.7 km",
+       "value": 6725
+      },
+      "duration": {
+       "text": "16 mins",
+       "value": 983
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302793,
+       "lng": 73.84987310000001
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601706,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "7 m",
+         "value": 7
+        },
+        "duration": {
+         "text": "1 min",
+         "value": 2
+        },
+        "end_location": {
+         "lat": 18.5602308,
+         "lng": 73.8031247
+        },
+        "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+        "polyline": {
+         "points": "a`hpButmaMKD"
+        },
+        "start_location": {
+         "lat": 18.5601706,
+         "lng": 73.80314899999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.7 km",
+         "value": 660
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 158
+        },
+        "end_location": {
+         "lat": 18.5606625,
+         "lng": 73.8092692
+        },
+        "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Continue to follow DP Rd</div>",
+        "maneuver": "turn-right",
+        "polyline": {
+         "points": "m`hpBotmaMOBGqAEqAAw@Aq@?_@AUCgB?m@Au@Ae@EaC?E?EAIE_AEoAASGuDCg@?C?AG{B"
+        },
+        "start_location": {
+         "lat": 18.5602308,
+         "lng": 73.8031247
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "1.2 km",
+         "value": 1191
+        },
+        "duration": {
+         "text": "4 mins",
+         "value": 212
+        },
+        "end_location": {
+         "lat": 18.5500807,
+         "lng": 73.80963009999999
+        },
+        "html_instructions": "Turn <b>right</b> at <b>Parihar Chowk</b> onto <b>ITI Rd</b><div style=\"font-size:0.9em\">Pass by Tanishq Jewellery - Pune - Aundh (on the right in 800m)</div>",
+        "maneuver": "turn-right",
+        "polyline": {
+         "points": "cchpB}znaM?QPHt@Jx@Fd@FR?|A?hDBrDGb@GzAEZAXA`ADl@AVA\\?JAfBK~@Mr@Ez@Cj@CzCQvBIjAAx@A~@?nD?v@AT?N?v@B"
+        },
+        "start_location": {
+         "lat": 18.5606625,
+         "lng": 73.8092692
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "2.2 km",
+         "value": 2218
+        },
+        "duration": {
+         "text": "5 mins",
+         "value": 305
+        },
+        "end_location": {
+         "lat": 18.5422138,
+         "lng": 73.8286354
+        },
+        "html_instructions": "Turn <b>left</b> onto <b>Baner Rd</b><div style=\"font-size:0.9em\">Pass by Yashwantrao Chavan Academy of Development Administration ( YASHADA ) (on the left in 1.5 km)</div>",
+        "maneuver": "turn-left",
+        "polyline": {
+         "points": "_afpBe}naMp@iCH]\\wAdAgDb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAb@wBb@gC@K@IN_AJs@@M@KT}ABMPm@`@}AnAuDh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@p@gAx@oAhCiEb@m@XYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSv@iHDi@BOLcA"
+        },
+        "start_location": {
+         "lat": 18.5500807,
+         "lng": 73.80963009999999
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "1.9 km",
+         "value": 1890
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 203
+        },
+        "end_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "html_instructions": "Continue onto <b>Ganeshkhind Rd</b><div style=\"font-size:0.9em\">Pass by ABIL GROUP (on the left in 650m)</div>",
+        "polyline": {
+         "points": "yodpB_traM\\qA@C@E?G?MNSh@cAHKd@{@t@mATa@Tc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AbAuALSdAwAHK~@oAb@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBr@gAJQT]\\m@DIFI~AkCn@aAxAcCxBqD~@aBdAmBXa@Xa@LSHMb@u@"
+        },
+        "start_location": {
+         "lat": 18.5422138,
+         "lng": 73.8286354
+        },
+        "travel_mode": "DRIVING"
+       },
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 759
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 103
+        },
+        "end_location": {
+         "lat": 18.5302793,
+         "lng": 73.84987310000001
+        },
+        "html_instructions": "Keep <b>right</b> to take the flyover<div style=\"font-size:0.9em\">Continue to follow Pune University Rd/<wbr/>University Rd</div><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 700m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+        "maneuver": "keep-right",
+        "polyline": {
+         "points": "{pbpBumuaMDGP]DMFKRy@DUBMDQFUH_@?AHa@Jc@BMBM@G?EBOFUJi@?CHc@Hc@?AHa@He@Fc@He@NgAF[Fc@@SBW?CACCCFYF]h@gDVqANgA?AT{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5321398,
+         "lng": 73.84298530000001
+        },
+        "travel_mode": "DRIVING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaM[HMcDE_DOiKKoCIiECm@GmCPHt@J~ANpB?hDBrDGb@GzAEt@CnBBt@ArBMrBSfBGrG[dCC|HAfABz@gDbB_GbA}Df@eBrBsFtAwE^qAb@wBd@sCPiAd@kDT{@`@}AnAuDt@sBZiAn@gDh@gCN_@Rg@p@gAbEyG|@gAd@c@pA_AZ]\\i@Rs@hAiKPsA^uA@M?MNSr@oAzAiCvCgFnCsEn@gAtAuB`DmEbDoEr@w@J?jG{IrBeD|CaFrEuHdCoEjAeBh@}@Vk@d@iBVgAb@aCp@oDj@wDN_ADk@AGCCFYp@eEf@yC^yCBC"
+    },
+    "summary": "ITI Rd, Baner Rd and Ganeshkhind Rd",
+    "warnings": [],
+    "waypoint_order": []
+   }
+  ]
  },
  "0a8557cfd5d97663331c84ab7806ec344d96bb817deeb3eafefc13b645ceef9b": {
   "args": {
@@ -145785,6 +146341,1232 @@
    }
   ]
  },
+ "70d4b3c33104fe034d33ee59e3dccfd152bc5ba126ac1abe2479253399191b45": {
+  "args": {
+   "alternatives": true,
+   "destination": [
+    18.53026,
+    73.84986
+   ],
+   "mode": "transit",
+   "origin": [
+    18.56016,
+    73.80313
+   ],
+   "transit_mode": "bus"
+  },
+  "method": "directions",
+  "response": [
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5606625,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.80310320000001
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:09 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671577
+      },
+      "departure_time": {
+       "text": "10:42 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795669968
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6939
+      },
+      "duration": {
+       "text": "27 mins",
+       "value": 1609
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 119
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 113
+        },
+        "end_location": {
+         "lat": 18.5603845,
+         "lng": 73.80407370000002
+        },
+        "html_instructions": "Walk to Aundh D.P. Road - D.A.V. School",
+        "polyline": {
+         "points": "a`hpButmaMKDOBGqAEqA?]"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "16 m",
+           "value": 16
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 19
+          },
+          "end_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKDOB"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 103
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 94
+          },
+          "end_location": {
+           "lat": 18.5603845,
+           "lng": 73.80407370000002
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by Bhairavnath Provision Stores (on the right in 32m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "}`hpBktmaMGqAEqA?]"
+          },
+          "start_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "6.7 km",
+         "value": 6724
+        },
+        "duration": {
+         "text": "23 mins",
+         "value": 1397
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Manpa - Bus Stand",
+        "polyline": {
+         "points": "yahpBmzmaML?AYAq@?_@AUCgB?m@Cu@?e@EaC?E?EAIE_AEoAASGuDCg@?C?AG{B?QPHt@Jx@Fd@FR?d@?v@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@BT{@ZmAH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@DGP]DMFKRy@DUBMDQFUH_@?AHa@Jc@BKBO@G?EBOFUJi@?CHc@Hc@?AHa@He@Fc@He@NgAF[Fc@@SBW?CACCCFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.560452,
+         "lng": 73.8040714
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:07 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671478
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.560452,
+           "lng": 73.8040714
+          },
+          "name": "Aundh D.P. Road - D.A.V. School"
+         },
+         "departure_time": {
+          "text": "10:44 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795670081
+         },
+         "headsign": "Manpa - Bus Stand",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "105",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 20
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaM[HMcD?]M?L?AYAqAE}BIkGGuASaIGaC?QPHnBRx@F|A?hDBrDGb@GzAEt@C`ADnBEfDYnBI~H_@fFCjFAv@BT{@d@kBf@kB~AwFbAwDv@uB~@eC\\mAv@iC^qAZ}Aj@aD^iC\\eCr@kCnAuDt@sBZiAn@gDh@gCN_@Rg@l@aA|@uAhCiEd@m@b@e@rAcAf@c@X_@^y@VuBfAyJ`@cB?MNSr@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDnCaEjHqLfDyFvAgCjAeBh@}@Vk@d@iBp@{Cf@uC~@_GN_ADk@AGCCFYV_Bp@wDNiA\\mC@INQf@sCBIUETDCHg@rCKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5606614,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.80310320000001
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:26 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795672593
+      },
+      "departure_time": {
+       "text": "10:59 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795670996
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6936
+      },
+      "duration": {
+       "text": "27 mins",
+       "value": 1597
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 119
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 113
+        },
+        "end_location": {
+         "lat": 18.5603845,
+         "lng": 73.80407370000002
+        },
+        "html_instructions": "Walk to Aundh D.P. Road - D.A.V. School",
+        "polyline": {
+         "points": "a`hpButmaMKDOBGqAEqA?]"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "16 m",
+           "value": 16
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 19
+          },
+          "end_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKDOB"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 103
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 94
+          },
+          "end_location": {
+           "lat": 18.5603845,
+           "lng": 73.80407370000002
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by Bhairavnath Provision Stores (on the right in 32m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "}`hpBktmaMGqAEqA?]"
+          },
+          "start_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "6.7 km",
+         "value": 6721
+        },
+        "duration": {
+         "text": "23 mins",
+         "value": 1385
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Swargate Bus Stand",
+        "polyline": {
+         "points": "yahpBmzmaML?AYAq@?_@AUCgB?m@Cu@?e@EaC?E?A?CAIE_AEoAASGuDCg@?C?AG{B?QPHt@Jx@Fd@FR?d@?v@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@Bp@iCH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.560452,
+         "lng": 73.8040714
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:24 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795672494
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.560452,
+           "lng": 73.8040714
+          },
+          "name": "Aundh D.P. Road - D.A.V. School"
+         },
+         "departure_time": {
+          "text": "11:01 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671109
+         },
+         "headsign": "Swargate Bus Stand",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "21",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 20
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaM[HMcD?]M?L?AYAqAE}BIkGAUKoCIiECm@GmCPHt@J~ANx@?`FBrDGb@GvBGj@A|ABt@ArBMrBSfBGzCQbEKxBA|FAfABz@gDf@kB~AwFbAwDv@uB~@eC\\mAvA{EhAkG^kCViBT}@~@_Dp@qBh@uAb@wANu@f@sCXsAPq@\\w@p@gAbEyG|@gAd@c@pA_AZ]\\i@Rs@bA_JHy@LcA\\qABI?Ux@wAn@gA`BsCjEmH~AoCxCkE`CeD~BaDr@w@J?jG{ItAwBvAaCvHcM~@aB~AoCtAyBBUPg@`AwEZwAvAkI`@mCx@_Ff@yCT}AH{@NQZgBLm@@GUETDAFMl@[fBKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.562743,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:13 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671805
+      },
+      "departure_time": {
+       "text": "10:34 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795669444
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6926
+      },
+      "duration": {
+       "text": "39 mins",
+       "value": 2361
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "1.3 km",
+         "value": 1284
+        },
+        "duration": {
+         "text": "18 mins",
+         "value": 1095
+        },
+        "end_location": {
+         "lat": 18.5627088,
+         "lng": 73.81354929999999
+        },
+        "html_instructions": "Walk to Bramain Chowk D P Road Corner",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{CQIuAUWKSGAQAQA]Ac@Cy@GyAEaBKqDMaDe@Bs@BU?M?AAAAEEGKAYw@BIaAIYE@"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.6 km",
+           "value": 643
+          },
+          "duration": {
+           "text": "9 mins",
+           "value": 543
+          },
+          "end_location": {
+           "lat": 18.5605732,
+           "lng": 73.8092162
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Continue to follow DP Rd</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{C"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "87 m",
+           "value": 87
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 82
+          },
+          "end_location": {
+           "lat": 18.5613134,
+           "lng": 73.8094808
+          },
+          "html_instructions": "Turn <b>left</b> at <b>Parihar Chowk</b> onto <b>AIMS Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "qbhpBsznaMQIuAUWKSG"
+          },
+          "start_location": {
+           "lat": 18.5605732,
+           "lng": 73.8092162
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 363
+          },
+          "duration": {
+           "text": "5 mins",
+           "value": 297
+          },
+          "end_location": {
+           "lat": 18.561573,
+           "lng": 73.8129179
+          },
+          "html_instructions": "Turn <b>right</b> onto <b>Police Workshop Rd</b>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "eghpBg|naMAQAQA]Ac@Cy@GyAEaBKqDMaD"
+          },
+          "start_location": {
+           "lat": 18.5613134,
+           "lng": 73.8094808
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 99
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 89
+          },
+          "end_location": {
+           "lat": 18.5622999,
+           "lng": 73.8131246
+          },
+          "html_instructions": "Turn <b>left</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "yhhpBwqoaMe@Bs@BU?M?AAAAEEGKAY"
+          },
+          "start_location": {
+           "lat": 18.561573,
+           "lng": 73.8129179
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "32 m",
+           "value": 32
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 26
+          },
+          "end_location": {
+           "lat": 18.5625824,
+           "lng": 73.8130987
+          },
+          "html_instructions": "Turn <b>left</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "kmhpB_soaMw@B"
+          },
+          "start_location": {
+           "lat": 18.5622999,
+           "lng": 73.8131246
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "50 m",
+           "value": 50
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 48
+          },
+          "end_location": {
+           "lat": 18.5626811,
+           "lng": 73.81356079999999
+          },
+          "html_instructions": "Turn <b>right</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "cohpB{roaMIaAIY"
+          },
+          "start_location": {
+           "lat": 18.5625824,
+           "lng": 73.8130987
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "3 m",
+           "value": 3
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 4
+          },
+          "end_location": {
+           "lat": 18.5627088,
+           "lng": 73.81354929999999
+          },
+          "html_instructions": "Turn <b>left</b> onto <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "wohpBwuoaME@"
+          },
+          "start_location": {
+           "lat": 18.5626811,
+           "lng": 73.81356079999999
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.5 km",
+         "value": 5546
+        },
+        "duration": {
+         "text": "19 mins",
+         "value": 1167
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Bhekrainagar Depot",
+        "polyline": {
+         "points": "cphpBgvoaMDPDAx@YxBw@l@YZSPKfAw@l@a@x@i@LKp@a@dCaBnBwAb@[x@m@`Ao@TQ\\SdAq@bGeEnA{@hCcBrBoA@?NMLIjEwCzAaAvAaAv@g@p@c@RKf@[`BcALKhFmDfAu@nAw@tA}@b@YpBoA\\Sd@[\\YhC}A?AxEsCRMxAgA`BoALGRO@I@C@CJILIhA{@j@]DCz@k@d@]XYb@o@Xc@h@y@JUHMXe@Va@X_@NSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBr@gAJQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.562743,
+         "lng": 73.81364099999999
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:11 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671706
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.562743,
+           "lng": 73.81364099999999
+          },
+          "name": "Bramain Chowk D P Road Corner"
+         },
+         "departure_time": {
+          "text": "10:52 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795670539
+         },
+         "headsign": "Bhekrainagar Depot",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "204",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 13
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EUmIIaEQIuAUk@SCc@OuEQsGMaDe@BiABOAGGGKAYw@BIaAIYE@EQDP~@[xBw@l@Yl@_@|DoCvDcCrCsBnDcChIwFxE_DrCgBvLcInEoCvFyDvCmBhG{DbAu@hC_BlFaDzDwC`@WBMdBsArCkB|@iAbA}AfAkBh@s@r@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDbCoD`@o@vAaCvHcM~@aB~AoCtAyBBUPg@`AwEZwAvAkI`@mCx@_Ff@yCT}AH{@NQZgBLm@@GUETDAFMl@[fBKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.560438,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:37 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795673266
+      },
+      "departure_time": {
+       "text": "11:03 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671225
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6928
+      },
+      "duration": {
+       "text": "34 mins",
+       "value": 2041
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 798
+        },
+        "duration": {
+         "text": "11 mins",
+         "value": 679
+        },
+        "end_location": {
+         "lat": 18.5592451,
+         "lng": 73.80916599999999
+        },
+        "html_instructions": "Walk to ITI Aundh",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Yd@Fv@DP@dBB?Q"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 418
+          },
+          "duration": {
+           "text": "6 mins",
+           "value": 355
+          },
+          "end_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by the park (on the left)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcB"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 244
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 200
+          },
+          "end_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "html_instructions": "Turn <b>right</b> at Ganesh Bhel &amp; Chaat Products Pvt. Ltd. (Aundh)<div style=\"font-size:0.9em\">Pass by Keshav Sales (on the left in 230m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "wahpBgmnaMd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Y"
+          },
+          "start_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 119
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 103
+          },
+          "end_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "html_instructions": "Turn <b>right</b> at Viva Advertising onto <b>ITI Rd</b><div style=\"font-size:0.9em\">Pass by I.T.I. Aundh (on the right in 89m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "_ahpBkznaMd@Fv@DP@dBB"
+          },
+          "start_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "10 m",
+           "value": 10
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 15
+          },
+          "end_location": {
+           "lat": 18.5592451,
+           "lng": 73.80916599999999
+          },
+          "html_instructions": "Turn <b>left</b> at Govt ITI aundh to stay on <b>ITI Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "izgpBwynaM?Q"
+          },
+          "start_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "6.0 km",
+         "value": 6034
+        },
+        "duration": {
+         "text": "21 mins",
+         "value": 1263
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Shewalewadi Depot",
+        "polyline": {
+         "points": "a|gpBsznaM?Hv@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@BT{@ZmAH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.559532,
+         "lng": 73.809225
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:36 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795673167
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.559532,
+           "lng": 73.809225
+          },
+          "name": "ITI Aundh"
+         },
+         "departure_time": {
+          "text": "11:15 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671904
+         },
+         "headsign": "Shewalewadi Depot",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "205",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 18
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EEcBd@EFAC_BIoCCk@EuA@i@|ALvBD?Qw@I?H`FBrDGb@GvBGj@A|ABt@ArBMrBSfBGzCQbEKxBA|FAfABp@iCf@uBdAgDjBcHrBsFtAwE^qAZ}Aj@aD^iC\\eCr@kCnAuDt@sBZiAn@gDh@gCN_@Rg@l@aA|@uAhCiEd@m@b@e@rAcAf@c@X_@^y@VuBfAyJ`@cB?MNSr@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDnCaEjHqLfDyFvAgCjAeBb@u@@MDUh@oBp@iDZ_BzA{Ip@gEp@wDNiA\\mC@INQf@sCBIUETDCHg@rCKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   }
+  ]
+ },
  "713060207e618be69a8f0ccb9a205c98d75c7b210e235d294c54ee97d7522f82": {
   "args": {
    "alternatives": true,
@@ -152637,6 +154419,1944 @@
    ],
    "status": "OK"
   }
+ },
+ "761284d1baf6997caa150d20608ce19209c07c3c86103aae5cc231fe4138fa0a": {
+  "args": {
+   "alternatives": true,
+   "destination": [
+    18.53026,
+    73.84986
+   ],
+   "mode": "transit",
+   "origin": [
+    18.56016,
+    73.80313
+   ],
+   "transit_mode": "subway"
+  },
+  "method": "directions",
+  "response": [
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5606625,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.80310320000001
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:09 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671577
+      },
+      "departure_time": {
+       "text": "10:42 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795669968
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6939
+      },
+      "duration": {
+       "text": "27 mins",
+       "value": 1609
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 119
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 113
+        },
+        "end_location": {
+         "lat": 18.5603845,
+         "lng": 73.80407370000002
+        },
+        "html_instructions": "Walk to Aundh D.P. Road - D.A.V. School",
+        "polyline": {
+         "points": "a`hpButmaMKDOBGqAEqA?]"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "16 m",
+           "value": 16
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 19
+          },
+          "end_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKDOB"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 103
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 94
+          },
+          "end_location": {
+           "lat": 18.5603845,
+           "lng": 73.80407370000002
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by Bhairavnath Provision Stores (on the right in 32m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "}`hpBktmaMGqAEqA?]"
+          },
+          "start_location": {
+           "lat": 18.5603085,
+           "lng": 73.80310320000001
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "6.7 km",
+         "value": 6724
+        },
+        "duration": {
+         "text": "23 mins",
+         "value": 1397
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Manpa - Bus Stand",
+        "polyline": {
+         "points": "yahpBmzmaML?AYAq@?_@AUCgB?m@Cu@?e@EaC?E?EAIE_AEoAASGuDCg@?C?AG{B?QPHt@Jx@Fd@FR?d@?v@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@BT{@ZmAH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@DGP]DMFKRy@DUBMDQFUH_@?AHa@Jc@BKBO@G?EBOFUJi@?CHc@Hc@?AHa@He@Fc@He@NgAF[Fc@@SBW?CACCCFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.560452,
+         "lng": 73.8040714
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:07 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671478
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.560452,
+           "lng": 73.8040714
+          },
+          "name": "Aundh D.P. Road - D.A.V. School"
+         },
+         "departure_time": {
+          "text": "10:44 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795670081
+         },
+         "headsign": "Manpa - Bus Stand",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "105",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 20
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaM[HMcD?]M?L?AYAqAE}BIkGGuASaIGaC?QPHnBRx@F|A?hDBrDGb@GzAEt@C`ADnBEfDYnBI~H_@fFCjFAv@BT{@d@kBf@kB~AwFbAwDv@uB~@eC\\mAv@iC^qAZ}Aj@aD^iC\\eCr@kCnAuDt@sBZiAn@gDh@gCN_@Rg@l@aA|@uAhCiEd@m@b@e@rAcAf@c@X_@^y@VuBfAyJ`@cB?MNSr@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDnCaEjHqLfDyFvAgCjAeBh@}@Vk@d@iBp@{Cf@uC~@_GN_ADk@AGCCFYV_Bp@wDNiA\\mC@INQf@sCBIUETDCHg@rCKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.562743,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:13 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671805
+      },
+      "departure_time": {
+       "text": "10:34 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795669444
+      },
+      "distance": {
+       "text": "6.9 km",
+       "value": 6926
+      },
+      "duration": {
+       "text": "39 mins",
+       "value": 2361
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "1.3 km",
+         "value": 1284
+        },
+        "duration": {
+         "text": "18 mins",
+         "value": 1095
+        },
+        "end_location": {
+         "lat": 18.5627088,
+         "lng": 73.81354929999999
+        },
+        "html_instructions": "Walk to Bramain Chowk D P Road Corner",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{CQIuAUWKSGAQAQA]Ac@Cy@GyAEaBKqDMaDe@Bs@BU?M?AAAAEEGKAYw@BIaAIYE@"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.6 km",
+           "value": 643
+          },
+          "duration": {
+           "text": "9 mins",
+           "value": 543
+          },
+          "end_location": {
+           "lat": 18.5605732,
+           "lng": 73.8092162
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Continue to follow DP Rd</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{C"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "87 m",
+           "value": 87
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 82
+          },
+          "end_location": {
+           "lat": 18.5613134,
+           "lng": 73.8094808
+          },
+          "html_instructions": "Turn <b>left</b> at <b>Parihar Chowk</b> onto <b>AIMS Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "qbhpBsznaMQIuAUWKSG"
+          },
+          "start_location": {
+           "lat": 18.5605732,
+           "lng": 73.8092162
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 363
+          },
+          "duration": {
+           "text": "5 mins",
+           "value": 297
+          },
+          "end_location": {
+           "lat": 18.561573,
+           "lng": 73.8129179
+          },
+          "html_instructions": "Turn <b>right</b> onto <b>Police Workshop Rd</b>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "eghpBg|naMAQAQA]Ac@Cy@GyAEaBKqDMaD"
+          },
+          "start_location": {
+           "lat": 18.5613134,
+           "lng": 73.8094808
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 99
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 89
+          },
+          "end_location": {
+           "lat": 18.5622999,
+           "lng": 73.8131246
+          },
+          "html_instructions": "Turn <b>left</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "yhhpBwqoaMe@Bs@BU?M?AAAAEEGKAY"
+          },
+          "start_location": {
+           "lat": 18.561573,
+           "lng": 73.8129179
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "32 m",
+           "value": 32
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 26
+          },
+          "end_location": {
+           "lat": 18.5625824,
+           "lng": 73.8130987
+          },
+          "html_instructions": "Turn <b>left</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "kmhpB_soaMw@B"
+          },
+          "start_location": {
+           "lat": 18.5622999,
+           "lng": 73.8131246
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "50 m",
+           "value": 50
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 48
+          },
+          "end_location": {
+           "lat": 18.5626811,
+           "lng": 73.81356079999999
+          },
+          "html_instructions": "Turn <b>right</b> toward <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "cohpB{roaMIaAIY"
+          },
+          "start_location": {
+           "lat": 18.5625824,
+           "lng": 73.8130987
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "3 m",
+           "value": 3
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 4
+          },
+          "end_location": {
+           "lat": 18.5627088,
+           "lng": 73.81354929999999
+          },
+          "html_instructions": "Turn <b>left</b> onto <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Hinjawadi - Aundh Rd</b>/<wbr/><b>Vidyapeeth Rd</b><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "wohpBwuoaME@"
+          },
+          "start_location": {
+           "lat": 18.5626811,
+           "lng": 73.81356079999999
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.5 km",
+         "value": 5546
+        },
+        "duration": {
+         "text": "19 mins",
+         "value": 1167
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Bhekrainagar Depot",
+        "polyline": {
+         "points": "cphpBgvoaMDPDAx@YxBw@l@YZSPKfAw@l@a@x@i@LKp@a@dCaBnBwAb@[x@m@`Ao@TQ\\SdAq@bGeEnA{@hCcBrBoA@?NMLIjEwCzAaAvAaAv@g@p@c@RKf@[`BcALKhFmDfAu@nAw@tA}@b@YpBoA\\Sd@[\\YhC}A?AxEsCRMxAgA`BoALGRO@I@C@CJILIhA{@j@]DCz@k@d@]XYb@o@Xc@h@y@JUHMXe@Va@X_@NSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBr@gAJQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.562743,
+         "lng": 73.81364099999999
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:11 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671706
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.562743,
+           "lng": 73.81364099999999
+          },
+          "name": "Bramain Chowk D P Road Corner"
+         },
+         "departure_time": {
+          "text": "10:52 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795670539
+         },
+         "headsign": "Bhekrainagar Depot",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "204",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 13
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EUmIIaEQIuAUk@SCc@OuEQsGMaDe@BiABOAGGGKAYw@BIaAIYE@EQDP~@[xBw@l@Yl@_@|DoCvDcCrCsBnDcChIwFxE_DrCgBvLcInEoCvFyDvCmBhG{DbAu@hC_BlFaDzDwC`@WBMdBsArCkB|@iAbA}AfAkBh@s@r@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDbCoD`@o@vAaCvHcM~@aB~AoCtAyBBUPg@`AwEZwAvAkI`@mCx@_Ff@yCT}AH{@NQZgBLm@@GUETDAFMl@[fBKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.560438,
+      "lng": 73.84987319999999
+     },
+     "southwest": {
+      "lat": 18.5302792,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:18 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795672086
+      },
+      "departure_time": {
+       "text": "10:43 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795670025
+      },
+      "distance": {
+       "text": "6.7 km",
+       "value": 6726
+      },
+      "duration": {
+       "text": "34 mins",
+       "value": 2061
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 798
+        },
+        "duration": {
+         "text": "11 mins",
+         "value": 679
+        },
+        "end_location": {
+         "lat": 18.5592451,
+         "lng": 73.80916599999999
+        },
+        "html_instructions": "Walk to ITI Aundh",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Yd@Fv@DP@dBB?Q"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 418
+          },
+          "duration": {
+           "text": "6 mins",
+           "value": 355
+          },
+          "end_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by the park (on the left)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcB"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 244
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 200
+          },
+          "end_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "html_instructions": "Turn <b>right</b> at Ganesh Bhel &amp; Chaat Products Pvt. Ltd. (Aundh)<div style=\"font-size:0.9em\">Pass by Keshav Sales (on the left in 230m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "wahpBgmnaMd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Y"
+          },
+          "start_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 119
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 103
+          },
+          "end_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "html_instructions": "Turn <b>right</b> at Viva Advertising onto <b>ITI Rd</b><div style=\"font-size:0.9em\">Pass by I.T.I. Aundh (on the right in 89m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "_ahpBkznaMd@Fv@DP@dBB"
+          },
+          "start_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "10 m",
+           "value": 10
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 15
+          },
+          "end_location": {
+           "lat": 18.5592451,
+           "lng": 73.80916599999999
+          },
+          "html_instructions": "Turn <b>left</b> at Govt ITI aundh to stay on <b>ITI Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "izgpBwynaM?Q"
+          },
+          "start_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.7 km",
+         "value": 5702
+        },
+        "duration": {
+         "text": "20 mins",
+         "value": 1188
+        },
+        "end_location": {
+         "lat": 18.5308187,
+         "lng": 73.84780649999999
+        },
+        "html_instructions": "Bus towards Swargate Bus Stand",
+        "polyline": {
+         "points": "a|gpBsznaM?Hv@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@Bp@iCH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAEA"
+        },
+        "start_location": {
+         "lat": 18.559532,
+         "lng": 73.809225
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.5308187,
+           "lng": 73.84780649999999
+          },
+          "name": "Ganesh Khind Road - LIC Building"
+         },
+         "arrival_time": {
+          "text": "11:14 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671892
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.559532,
+           "lng": 73.809225
+          },
+          "name": "ITI Aundh"
+         },
+         "departure_time": {
+          "text": "10:55 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795670704
+         },
+         "headsign": "Swargate Bus Stand",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "21",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 16
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.2 km",
+         "value": 226
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 194
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5307872,
+         "lng": 73.847798
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 226
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 194
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>east</b> on <b>NH 753F</b> toward <b>Chhatrapati Shivaji Maharaj Nagar Railway Station Rd</b><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 170m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+          "polyline": {
+           "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+          },
+          "start_location": {
+           "lat": 18.5307872,
+           "lng": 73.847798
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EEcBd@EFAC_BIoCCk@EuA@i@|ALvBD?Qw@I?H`FBrDGb@GvBGj@A|ABt@ArBMrBSfBGzCQbEKxBA|FAfABz@gDf@kB~AwFbAwDv@uB~@eC\\mAvA{EhAkG^kCViBT}@~@_Dp@qBh@uAb@wANu@f@sCXsAPq@\\w@p@gAbEyG|@gAd@c@pA_AZ]\\i@Rs@bA_JHy@LcA\\qABI?Ux@wAn@gA`BsCjEmH~AoCxCkE`CeD~BaDr@w@J?jG{ItAwBvAaCvHcM~@aB~AoCtAyBBUPg@`AwEZwAvAkI`@mCNw@NaAEAD@XeBh@{CZmCDM"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.5612484,
+      "lng": 73.850764
+     },
+     "southwest": {
+      "lat": 18.5299987,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:23 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795672394
+      },
+      "departure_time": {
+       "text": "10:42 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795669930
+      },
+      "distance": {
+       "text": "6.7 km",
+       "value": 6686
+      },
+      "duration": {
+       "text": "41 mins",
+       "value": 2464
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "1.5 km",
+         "value": 1544
+        },
+        "duration": {
+         "text": "22 mins",
+         "value": 1306
+        },
+        "end_location": {
+         "lat": 18.5588929,
+         "lng": 73.81607830000002
+        },
+        "html_instructions": "Walk to Bremen Chowk",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{C?Q@eAAk@C{CCgA?e@Au@CcBAwC?[Ak@AcAAWCKEKMQYW_Aw@nAy@fAw@VSNGOSp@a@dCaBnBwA"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "1.2 km",
+           "value": 1193
+          },
+          "duration": {
+           "text": "16 mins",
+           "value": 987
+          },
+          "end_location": {
+           "lat": 18.5612484,
+           "lng": 73.814171
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Continue to follow DP Rd</div><div style=\"font-size:0.9em\">Pass by Peshwa Restaurant &amp; Bar (on the right in 650m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBEaA?QIuCAe@G{C?Q@eAAk@C{CCgA?e@Au@CcBAwC?[Ak@AcAAWCKEKMQYW_Aw@"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 130
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 116
+          },
+          "end_location": {
+           "lat": 18.5602904,
+           "lng": 73.81488089999999
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Rishi Chowk</b> onto <b>Aundh Rd</b>/<wbr/><b>Aundh-Wakad Rd</b>/<wbr/><b>Ganeshkhind Rd</b>/<wbr/><b>Vidyapeeth Rd</b>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "yfhpBqyoaMnAy@fAw@VSNG"
+          },
+          "start_location": {
+           "lat": 18.5612484,
+           "lng": 73.814171
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "13 m",
+           "value": 13
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 16
+          },
+          "end_location": {
+           "lat": 18.5603688,
+           "lng": 73.8149775
+          },
+          "html_instructions": "Turn <b>left</b> onto <b>Aundh Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "y`hpB_~oaMOS"
+          },
+          "start_location": {
+           "lat": 18.5602904,
+           "lng": 73.81488089999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 201
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 181
+          },
+          "end_location": {
+           "lat": 18.5588929,
+           "lng": 73.81607830000002
+          },
+          "html_instructions": "Turn <b>right</b> onto <b>Ganeshkhind Rd</b>/<wbr/><b>Vidyapeeth Rd</b><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "iahpBs~oaMp@a@dCaBnBwA"
+          },
+          "start_location": {
+           "lat": 18.5603688,
+           "lng": 73.8149775
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.0 km",
+         "value": 5046
+        },
+        "duration": {
+         "text": "18 mins",
+         "value": 1059
+        },
+        "end_location": {
+         "lat": 18.530113,
+         "lng": 73.850764
+        },
+        "html_instructions": "Bus towards Pune Station",
+        "polyline": {
+         "points": "qxgpBcfpaMNRb@[x@m@`Ao@TQ\\SdAq@bGeEnA{@hCcBrBoA@?NMLIjEwCzAaAvAaAv@g@p@c@RKf@[`BcALKhFmDfAu@nAw@tA}@b@YpBoA\\Sd@[\\YhC}A?AxEsCRMxAgA`BoALGRO@I@C@CJILIhA{@j@]DCz@k@d@]XYb@o@Xc@h@y@JUHMXe@Va@X_@NSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AbAuALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBr@gAJQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAXeBVqANgA?AT{AFq@@INQZgBJk@@A@GUE"
+        },
+        "start_location": {
+         "lat": 18.5589663,
+         "lng": 73.8161825
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.530113,
+           "lng": 73.850764
+          },
+          "name": "Bank of Maharashtra 'Lokmangal'"
+         },
+         "arrival_time": {
+          "text": "11:21 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795672295
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.5589663,
+           "lng": 73.8161825
+          },
+          "name": "Bremen Chowk"
+         },
+         "departure_time": {
+          "text": "11:03 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671236
+         },
+         "headsign": "Pune Station",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "348",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 11
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.1 km",
+         "value": 96
+        },
+        "duration": {
+         "text": "2 mins",
+         "value": 98
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+        },
+        "start_location": {
+         "lat": 18.5299988,
+         "lng": 73.8507254
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 96
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 98
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>west</b> on <b>NH60</b>/<wbr/><b>NH 65</b>/<wbr/><b>NH 753F</b> toward <b>Ganeshkhind Rd</b>/<wbr/><b>Pune University Rd</b><div style=\"font-size:0.9em\">Pass by Near Shivaji Nagar Police station (on the right in 85m)</div><div style=\"font-size:0.9em\">Destination will be on the left</div>",
+          "polyline": {
+           "points": "ocbpBa~vaMAFA@Kj@[fBKL"
+          },
+          "start_location": {
+           "lat": 18.5299988,
+           "lng": 73.8507254
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EUmIIaE@wAIuHGmICoBEc@S]yAoAvCqBf@[OSp@a@tFyDOSNR|AiAzDgCrIaG|FsDjFoDrDcChBkAjDwBvMyIxEyC\\YhC}AxEuC|EmDRO@IBGnCmB`Ao@~@w@|@sAt@oAb@s@p@aAx@wAn@gA`BsCjEmH~AoCfD_FnCsD|B}CZYBAD@l@_AlCsDbCoDjAoBpCoErGwK~AoCf@u@l@cABUPg@`AwEZwAvAkIp@eEh@gDf@yC^yCNQZgBLm@@GUETDAFMl@[fBKL"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.560438,
+      "lng": 73.84987319999999
+     },
+     "southwest": {
+      "lat": 18.5302792,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "11:38 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795673293
+      },
+      "departure_time": {
+       "text": "11:03 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795671225
+      },
+      "distance": {
+       "text": "6.7 km",
+       "value": 6726
+      },
+      "duration": {
+       "text": "34 mins",
+       "value": 2068
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 798
+        },
+        "duration": {
+         "text": "11 mins",
+         "value": 679
+        },
+        "end_location": {
+         "lat": 18.5592451,
+         "lng": 73.80916599999999
+        },
+        "html_instructions": "Walk to ITI Aundh",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Yd@Fv@DP@dBB?Q"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 418
+          },
+          "duration": {
+           "text": "6 mins",
+           "value": 355
+          },
+          "end_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by the park (on the left)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcB"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 244
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 200
+          },
+          "end_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "html_instructions": "Turn <b>right</b> at Ganesh Bhel &amp; Chaat Products Pvt. Ltd. (Aundh)<div style=\"font-size:0.9em\">Pass by Keshav Sales (on the left in 230m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "wahpBgmnaMd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Y"
+          },
+          "start_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 119
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 103
+          },
+          "end_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "html_instructions": "Turn <b>right</b> at Viva Advertising onto <b>ITI Rd</b><div style=\"font-size:0.9em\">Pass by I.T.I. Aundh (on the right in 89m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "_ahpBkznaMd@Fv@DP@dBB"
+          },
+          "start_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "10 m",
+           "value": 10
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 15
+          },
+          "end_location": {
+           "lat": 18.5592451,
+           "lng": 73.80916599999999
+          },
+          "html_instructions": "Turn <b>left</b> at Govt ITI aundh to stay on <b>ITI Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "izgpBwynaM?Q"
+          },
+          "start_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.7 km",
+         "value": 5702
+        },
+        "duration": {
+         "text": "20 mins",
+         "value": 1195
+        },
+        "end_location": {
+         "lat": 18.5308187,
+         "lng": 73.84780649999999
+        },
+        "html_instructions": "Bus towards Shewalewadi Depot",
+        "polyline": {
+         "points": "a|gpBsznaM?Hv@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@BT{@ZmAH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAEA"
+        },
+        "start_location": {
+         "lat": 18.559532,
+         "lng": 73.809225
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.5308187,
+           "lng": 73.84780649999999
+          },
+          "name": "Ganesh Khind Road - LIC Building"
+         },
+         "arrival_time": {
+          "text": "11:34 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795673099
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.559532,
+           "lng": 73.809225
+          },
+          "name": "ITI Aundh"
+         },
+         "departure_time": {
+          "text": "11:15 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795671904
+         },
+         "headsign": "Shewalewadi Depot",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "205",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 17
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.2 km",
+         "value": 226
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 194
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5307872,
+         "lng": 73.847798
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 226
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 194
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>east</b> on <b>NH 753F</b> toward <b>Chhatrapati Shivaji Maharaj Nagar Railway Station Rd</b><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 170m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+          "polyline": {
+           "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+          },
+          "start_location": {
+           "lat": 18.5307872,
+           "lng": 73.847798
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EEcBd@EFAC_BIoCCk@EuA@i@|ALvBD?Qw@I?H`FBrDGb@GvBGj@A|ABt@ArBMrBSfBGzCQbEKxBA|FAfABp@iCf@uBdAgDjBcHrBsFtAwE^qAZ}Aj@aD^iC\\eCr@kCnAuDt@sBZiAn@gDh@gCN_@Rg@l@aA|@uAhCiEd@m@b@e@rAcAf@c@X_@^y@VuBfAyJ`@cB?MNSr@oApBkDbEgHpBiDlBuCtC}DnCuDl@w@VWFCD@l@_AlCsDnCaEjHqLfDyFvAgCjAeBb@u@@MDUh@oBp@iDZ_BzA{Ip@gEEAD@p@wDn@aFBC"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   },
+   {
+    "bounds": {
+     "northeast": {
+      "lat": 18.560438,
+      "lng": 73.84987319999999
+     },
+     "southwest": {
+      "lat": 18.5302792,
+      "lng": 73.8031247
+     }
+    },
+    "copyrights": "Powered by Google, ©2026 Google",
+    "fare": {
+     "currency": "INR",
+     "text": "₹20.00",
+     "value": 20
+    },
+    "legs": [
+     {
+      "arrival_time": {
+       "text": "12:08 PM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795675086
+      },
+      "departure_time": {
+       "text": "11:33 AM",
+       "time_zone": "Asia/Calcutta",
+       "value": 1795673025
+      },
+      "distance": {
+       "text": "6.7 km",
+       "value": 6726
+      },
+      "duration": {
+       "text": "34 mins",
+       "value": 2061
+      },
+      "end_address": "GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+      "end_location": {
+       "lat": 18.5302792,
+       "lng": 73.84987319999999
+      },
+      "start_address": "8, DP Rd, Ward No. 8, Raagdari Society, Aundh, Pune, Maharashtra 411067, India",
+      "start_location": {
+       "lat": 18.5601705,
+       "lng": 73.80314899999999
+      },
+      "steps": [
+       {
+        "distance": {
+         "text": "0.8 km",
+         "value": 798
+        },
+        "duration": {
+         "text": "11 mins",
+         "value": 679
+        },
+        "end_location": {
+         "lat": 18.5592451,
+         "lng": 73.80916599999999
+        },
+        "html_instructions": "Walk to ITI Aundh",
+        "polyline": {
+         "points": "a`hpButmaMKDGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcBd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Yd@Fv@DP@dBB?Q"
+        },
+        "start_location": {
+         "lat": 18.5601705,
+         "lng": 73.80314899999999
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "7 m",
+           "value": 7
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 6
+          },
+          "end_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "html_instructions": "Head <b>north</b> on <b>Seasons Rd</b> toward <b>Sharda Park Society</b>",
+          "polyline": {
+           "points": "a`hpButmaMKD"
+          },
+          "start_location": {
+           "lat": 18.5601705,
+           "lng": 73.80314899999999
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.4 km",
+           "value": 418
+          },
+          "duration": {
+           "text": "6 mins",
+           "value": 355
+          },
+          "end_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "html_instructions": "Turn <b>right</b> at <b>Ambedkar Chowk</b> onto <b>DP Rd</b>/<wbr/><b>Ramchandra Ganpatrao Gaikwad Rd</b><div style=\"font-size:0.9em\">Pass by the park (on the left)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "m`hpBotmaMGoA?oAIkCAUCoBA}@?CAa@Ae@?e@EqAEcB"
+          },
+          "start_location": {
+           "lat": 18.5602308,
+           "lng": 73.8031247
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 244
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 200
+          },
+          "end_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "html_instructions": "Turn <b>right</b> at Ganesh Bhel &amp; Chaat Products Pvt. Ltd. (Aundh)<div style=\"font-size:0.9em\">Pass by Keshav Sales (on the left in 230m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "wahpBgmnaMd@EF??A@A?CEwA?ACeAAEA_@Ac@AE?A?CAY?C?AAe@Co@?O@Y"
+          },
+          "start_location": {
+           "lat": 18.560438,
+           "lng": 73.8070796
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "0.1 km",
+           "value": 119
+          },
+          "duration": {
+           "text": "2 mins",
+           "value": 103
+          },
+          "end_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "html_instructions": "Turn <b>right</b> at Viva Advertising onto <b>ITI Rd</b><div style=\"font-size:0.9em\">Pass by I.T.I. Aundh (on the right in 89m)</div>",
+          "maneuver": "turn-right",
+          "polyline": {
+           "points": "_ahpBkznaMd@Fv@DP@dBB"
+          },
+          "start_location": {
+           "lat": 18.5603197,
+           "lng": 73.8091767
+          },
+          "travel_mode": "WALKING"
+         },
+         {
+          "distance": {
+           "text": "10 m",
+           "value": 10
+          },
+          "duration": {
+           "text": "1 min",
+           "value": 15
+          },
+          "end_location": {
+           "lat": 18.5592451,
+           "lng": 73.80916599999999
+          },
+          "html_instructions": "Turn <b>left</b> at Govt ITI aundh to stay on <b>ITI Rd</b>",
+          "maneuver": "turn-left",
+          "polyline": {
+           "points": "izgpBwynaM?Q"
+          },
+          "start_location": {
+           "lat": 18.5592545,
+           "lng": 73.8090781
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       },
+       {
+        "distance": {
+         "text": "5.7 km",
+         "value": 5702
+        },
+        "duration": {
+         "text": "20 mins",
+         "value": 1188
+        },
+        "end_location": {
+         "lat": 18.5308187,
+         "lng": 73.84780649999999
+        },
+        "html_instructions": "Bus towards Swargate Bus Stand",
+        "polyline": {
+         "points": "a|gpBsznaM?Hv@?hDBrDGb@GzAEZAXAP?n@Dl@AVA\\?JAfBK~@Mr@Ez@Cj@CzBM^CvBIjAAx@A~@?`@?lC?v@AT?N?v@Bp@iCH]\\wAHSz@sCb@cB^yAb@}ABGr@mB~@eC\\mAv@iC^qAZ}AFYb@gC@K@IN_AJs@@M@KT}ABMPo@`@{A\\cAp@qBh@uAJ]Vy@BOJe@Je@@ETuABQJg@Lk@Ja@DOHORg@l@aABEx@oAhCiEd@m@VYJKXWx@k@VSNOJMLQNWDKBKDIBQFa@BSFm@n@{FDi@BOLcA\\qA@C@E?G?MNSh@cAHKd@{@t@mANWDITc@PYxAgC`AaB\\i@\\k@P[b@w@JOPWbA}AJOv@eALSdAwAHKb@m@Za@b@m@j@w@RYX]VU?A@A@?@?@AD@l@_Aj@w@`B{BnAgBFKj@{@JQT]\\m@JQDGf@y@r@kAn@aAxAcCxBqDl@gAPYdAmBXa@Xa@LSHMb@u@@M@GBMLYZuAd@aCJg@No@Jo@jA{GN_APmAFYF]NaAEA"
+        },
+        "start_location": {
+         "lat": 18.559532,
+         "lng": 73.809225
+        },
+        "transit_details": {
+         "arrival_stop": {
+          "location": {
+           "lat": 18.5308187,
+           "lng": 73.84780649999999
+          },
+          "name": "Ganesh Khind Road - LIC Building"
+         },
+         "arrival_time": {
+          "text": "12:04 PM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795674892
+         },
+         "departure_stop": {
+          "location": {
+           "lat": 18.559532,
+           "lng": 73.809225
+          },
+          "name": "ITI Aundh"
+         },
+         "departure_time": {
+          "text": "11:45 AM",
+          "time_zone": "Asia/Calcutta",
+          "value": 1795673704
+         },
+         "headsign": "Swargate Bus Stand",
+         "line": {
+          "agencies": [
+           {
+            "name": "PMPML",
+            "phone": "011 91 20 2454 5454",
+            "url": "http://www.pmpml.org/"
+           }
+          ],
+          "short_name": "21",
+          "vehicle": {
+           "icon": "//maps.gstatic.com/mapfiles/transit/iw2/6/bus2.png",
+           "name": "Bus",
+           "type": "BUS"
+          }
+         },
+         "num_stops": 16
+        },
+        "travel_mode": "TRANSIT"
+       },
+       {
+        "distance": {
+         "text": "0.2 km",
+         "value": 226
+        },
+        "duration": {
+         "text": "3 mins",
+         "value": 194
+        },
+        "end_location": {
+         "lat": 18.5302792,
+         "lng": 73.84987319999999
+        },
+        "html_instructions": "Walk to GRJX+4W5 GoGo park sangamwadi, Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005, India",
+        "polyline": {
+         "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+        },
+        "start_location": {
+         "lat": 18.5307872,
+         "lng": 73.847798
+        },
+        "steps": [
+         {
+          "distance": {
+           "text": "0.2 km",
+           "value": 226
+          },
+          "duration": {
+           "text": "3 mins",
+           "value": 194
+          },
+          "end_location": {
+           "lat": 18.5302792,
+           "lng": 73.84987319999999
+          },
+          "html_instructions": "Head <b>east</b> on <b>NH 753F</b> toward <b>Chhatrapati Shivaji Maharaj Nagar Railway Station Rd</b><div style=\"font-size:0.9em\">Pass by Akashwani Bhawan (on the left in 170m)</div><div style=\"font-size:0.9em\">Destination will be on the right</div>",
+          "polyline": {
+           "points": "mhbpBwkvaMXeBVqAPiAR{AFq@@IBC"
+          },
+          "start_location": {
+           "lat": 18.5307872,
+           "lng": 73.847798
+          },
+          "travel_mode": "WALKING"
+         }
+        ],
+        "travel_mode": "WALKING"
+       }
+      ],
+      "traffic_speed_entry": [],
+      "via_waypoint": []
+     }
+    ],
+    "overview_polyline": {
+     "points": "a`hpButmaMKDGoA?oAIkCEeCAaAI_EEcBd@EFAC_BIoCCk@EuA@i@|ALvBD?Qw@I?H`FBrDGb@GvBGj@A|ABt@ArBMrBSfBGzCQbEKxBA|FAfABz@gDf@kB~AwFbAwDv@uB~@eC\\mAvA{EhAkG^kCViBT}@~@_Dp@qBh@uAb@wANu@f@sCXsAPq@\\w@p@gAbEyG|@gAd@c@pA_AZ]\\i@Rs@bA_JHy@LcA\\qABI?Ux@wAn@gA`BsCjEmH~AoCxCkE`CeD~BaDr@w@J?jG{ItAwBvAaCvHcM~@aB~AoCtAyBBUPg@`AwEZwAvAkI`@mCNw@NaAEAD@XeBh@{CZmCDM"
+    },
+    "summary": "",
+    "warnings": [
+     "Walking directions are in beta. Use caution – This route may be missing sidewalks or pedestrian paths."
+    ],
+    "waypoint_order": []
+   }
+  ]
  },
  "76d0951fb492ffdef82e00d3e1a817e140468db786583e5f95ea7a1534604c21": {
   "args": {
@@ -243311,7 +247031,7 @@
        "html_attributions": [
         "<a href=\"https://maps.google.com/maps/contrib/112890364120875048170\">Sourav Basu</a>"
        ],
-       "photo_reference": "AV-0GLcjxmTwRoZ6DHZPbvljsjbYh4GjDSuYR4otYGbubtlSPMmSwWXhZXV9p5ptbiSsBePXNEckuOCA04Wz8XV88sTHoswhuS9qDGJ9JKUx0Uvb4chxAuWLC6ehLnwtmSgZmQ_SgkkzJ97nHVw6FmzBZjHqPWV7-9of9-_NuGfGvLOJbrDGKE5H4Xvc0Y4dnRgGqz1QmkNRnQ5dqVqzkoR6ZXl3TDPbxuudfNnWU_R20RdOlZqOoQHUZsZYkv3wn9kuOwy0e2qGQyN6riZSxFuJYB-KSOnKma0edFErTT92LZecNUGNOdp2TPj-aZlw584B000rFjtjP2FCefB_RejSbiEZwvLAfyyfKRZVP4nHXFiQXbfhZSBrAnfwczxHj55ILxBgWSRS5FwHKlsDGxrmXuNldytI-wDMRPeWqV6AGvts",
+       "photo_reference": "AV-0GLeU1_TL_9rwkvsvI6uEkvk4yQdSZU7IVEZOPYqN6PH8xf1k0WMi9JjSD0xCzcN8_tnidh-kaAR8qIjP3BW61wpJmKzLEP7gJlBKqRoj9MV1hKTCr8d7JRpG5n8Yw6wQML9bGgNb3VsaX2azlMIGfc_kdINZK7RbaYR-W-vL_wrb6U5IVeJ5NpE7TIrJQrDV0eplzhSufqGKOSR700ZAx1RZ9aDkafKz9FBkKQ67ixAUYziv_01zQtLPBiW9Ddbv48nIS2a4V4cNPv1B8ZmQfacm6YQyc86gccG4FZUJ_zZl3WmQGSLak4ycss69nIqPTPgrNom82RqQ7QK0VHf3IOZa77trhBgVmkIh8phFFFfRDqFkQ1dxu04lEu2VxZRVy87UDfKGdlKVdxqCePp6ITwXw2FYOaI2V5Susc3eKBBL",
        "width": 4000
       }
      ],

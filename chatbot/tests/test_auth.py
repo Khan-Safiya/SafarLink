@@ -47,6 +47,7 @@ def client(monkeypatch, rsa_key, clock):
     monkeypatch.setenv("SERVICE_TOKEN", SERVICE_TOKEN)
     monkeypatch.setenv("CLERK_JWKS_URL", JWKS_URL)
     monkeypatch.delenv("CLERK_AUTHORIZED_PARTIES", raising=False)
+    monkeypatch.delenv("DEMO_MODE", raising=False)
 
     # Point the JWKS lookup at the in-test key instead of Clerk.
     fake_jwk_client = SimpleNamespace(
@@ -213,3 +214,157 @@ def test_rate_limiter_unit():
     assert limiter.hit("k")
     clock.advance(60.01)
     assert not limiter.hit("k")  # day budget of 3 spent
+
+
+# --- demo guests (Plan 4) -------------------------------------------------------------------------
+
+BUDGET_MSG = "The demo's daily AI budget is used up. Try again tomorrow or run it locally."
+
+
+@pytest.fixture
+def guest_limits(monkeypatch, clock):
+    """Fresh, clock-controlled guest limiters so tests never share the module singletons."""
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    monkeypatch.setattr(auth, "guest_limiter", auth.RateLimiter(per_minute=5, per_day=10**9, clock=clock))
+    monkeypatch.setattr(auth, "guest_daily", auth.MemoryDailyCounter(limit=20, clock=clock))
+    monkeypatch.setattr(auth, "guest_budget", auth.MemoryDailyCounter(limit=150, clock=clock))
+
+
+def _verify(rsa_key, monkeypatch, **extra):
+    monkeypatch.setenv("CLERK_JWKS_URL", JWKS_URL)
+    monkeypatch.delenv("CLERK_AUTHORIZED_PARTIES", raising=False)
+    monkeypatch.setattr(
+        auth, "_jwk_client",
+        lambda url: SimpleNamespace(get_signing_key_from_jwt=lambda t: SimpleNamespace(key=rsa_key.public_key())),
+    )
+    return auth.verify_session_token(make_jwt(rsa_key, **extra))
+
+
+def test_guest_claim_true_marks_caller_as_guest(rsa_key, monkeypatch):
+    assert _verify(rsa_key, monkeypatch, guest=True) == ("user_123", True)
+
+
+def test_guest_claim_string_true_counts(rsa_key, monkeypatch):
+    assert _verify(rsa_key, monkeypatch, guest="true") == ("user_123", True)
+
+
+def test_missing_guest_claim_is_a_normal_user(rsa_key, monkeypatch):
+    assert _verify(rsa_key, monkeypatch) == ("user_123", False)
+    assert _verify(rsa_key, monkeypatch, guest="false") == ("user_123", False)
+
+
+def test_guest_is_limited_to_daily_guest_limit(client, rsa_key, clock, guest_limits):
+    headers = bearer(make_jwt(rsa_key, sub="guest_1", guest=True))
+    for i in range(20):
+        if i and i % 5 == 0:
+            clock.advance(61)
+        assert client.get("/weather", headers=headers).status_code == 200
+    clock.advance(61)
+    res = client.get("/weather", headers=headers)
+    assert res.status_code == 429
+    assert res.json() == {"detail": "Too many requests"}
+
+
+def test_global_guest_budget_returns_budget_message(client, rsa_key, monkeypatch, clock, guest_limits):
+    monkeypatch.setattr(auth, "guest_budget", auth.MemoryDailyCounter(limit=1, clock=clock))
+    one = bearer(make_jwt(rsa_key, sub="guest_1", guest=True))
+    two = bearer(make_jwt(rsa_key, sub="guest_2", guest=True))
+    assert client.get("/weather", headers=one).status_code == 200
+    res = client.get("/weather", headers=two)
+    assert res.status_code == 429
+    assert res.json() == {"detail": BUDGET_MSG}
+
+
+def test_normal_users_do_not_spend_the_guest_budget(client, rsa_key, monkeypatch, clock, guest_limits):
+    monkeypatch.setattr(auth, "guest_budget", auth.MemoryDailyCounter(limit=1, clock=clock))
+    alice = bearer(make_jwt(rsa_key, sub="alice"))
+    for _ in range(5):
+        assert client.get("/weather", headers=alice).status_code == 200
+    assert client.get("/weather", headers=SERVICE).status_code == 200
+    assert client.get("/weather", headers=bearer(make_jwt(rsa_key, sub="g", guest=True))).status_code == 200
+
+
+def test_demo_mode_logs_guest_claim_warning(monkeypatch, caplog):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    with caplog.at_level("WARNING"):
+        main.warn_if_demo_mode()
+    assert "DEMO_MODE is on: guests are limited only if" in caplog.text
+    assert "'guest' claim" in caplog.text
+    caplog.clear()
+    monkeypatch.setenv("DEMO_MODE", "false")
+    main.warn_if_demo_mode()
+    assert caplog.text == ""
+
+
+def test_budget_is_daily_only_with_no_minute_cap(client, rsa_key, clock, guest_limits):
+    # 60+ guest calls in one minute (from many guests) must not be reported as "daily budget used up".
+    for i in range(70):
+        headers = bearer(make_jwt(rsa_key, sub=f"guest_{i}", guest=True))
+        assert client.get("/weather", headers=headers).status_code == 200
+
+
+def test_guest_counts_reset_on_the_next_utc_day(client, rsa_key, monkeypatch, clock, guest_limits):
+    monkeypatch.setattr(auth, "guest_budget", auth.MemoryDailyCounter(limit=1, clock=clock))
+    headers = bearer(make_jwt(rsa_key, sub="guest_1", guest=True))
+    assert client.get("/weather", headers=headers).status_code == 200
+    assert client.get("/weather", headers=headers).status_code == 429
+    clock.advance(24 * 3600)
+    assert client.get("/weather", headers=headers).status_code == 200
+
+
+def test_demo_mode_counts_normal_users_against_the_budget(client, rsa_key, monkeypatch, clock, guest_limits):
+    """Fail closed: if the owner forgets the Clerk `guest` claim, guests still cannot pass the global cap."""
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setattr(auth, "guest_budget", auth.MemoryDailyCounter(limit=2, clock=clock))
+    alice = bearer(make_jwt(rsa_key, sub="alice"))
+    assert client.get("/weather", headers=alice).status_code == 200
+    assert client.get("/weather", headers=alice).status_code == 200
+    res = client.get("/weather", headers=alice)
+    assert res.status_code == 429
+    assert res.json() == {"detail": BUDGET_MSG}
+    assert client.get("/weather", headers=SERVICE).status_code == 200  # the WhatsApp bot is not capped
+
+
+class FakeRedis:
+    """Just INCR/EXPIRE, as the daily counter uses them."""
+
+    def __init__(self):
+        self.values: dict[str, int] = {}
+        self.ttl: dict[str, int] = {}
+
+    def incr(self, key):
+        self.values[key] = self.values.get(key, 0) + 1
+        return self.values[key]
+
+    def expire(self, key, seconds):
+        self.ttl[key] = seconds
+        return True
+
+
+def test_redis_daily_counter_survives_a_restart(clock):
+    redis = FakeRedis()
+    first = auth.RedisDailyCounter(redis, name="budget", limit=2, clock=clock)
+    assert first.hit("guests") and first.hit("guests")
+    # A new process (Render wakes from sleep) sees the same count.
+    second = auth.RedisDailyCounter(redis, name="budget", limit=2, clock=clock)
+    assert not second.hit("guests")
+    (key,) = redis.values
+    assert key == "aicap:budget:guests:" + time.strftime("%Y-%m-%d", time.gmtime(clock()))
+    assert 24 * 3600 < redis.ttl[key] <= 27 * 3600
+
+
+def test_redis_daily_counter_falls_back_to_memory_when_redis_fails(clock):
+    class Down:
+        def incr(self, key):
+            raise ConnectionError("redis down")
+
+    counter = auth.RedisDailyCounter(Down(), name="budget", limit=1, clock=clock)
+    assert counter.hit("guests")
+    assert not counter.hit("guests")
+
+
+def test_daily_counter_from_env_uses_redis_only_when_configured(monkeypatch):
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    assert isinstance(auth.daily_counter_from_env("budget", 5), auth.MemoryDailyCounter)
+    monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:6399/0")
+    assert isinstance(auth.daily_counter_from_env("budget", 5), auth.RedisDailyCounter)

@@ -1,3 +1,6 @@
-allowBuilds:
-  '@clerk/shared': set this to true or false
-  esbuild: set this to true or false
+# pnpm 10 blocks dependency install scripts unless they are listed here.
+# esbuild: its postinstall checks the platform binary. @clerk/shared: only a telemetry notice, skipped.
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - "@clerk/shared"

@@ -17,6 +17,7 @@
   "license": "ISC",
   "packageManager": "pnpm@10.14.0",
   "dependencies": {
+    "@clerk/backend": "3.33.0",
     "@clerk/express": "^2.1.98",
     "@googlemaps/google-maps-services-js": "^3.4.2",
     "axios": "^1.13.5",

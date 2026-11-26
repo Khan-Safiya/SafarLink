@@ -11,10 +11,13 @@ declare global {
   }
 }
 
-/** Production authentication: verifies the Clerk session token and sets `req.userId`. Never rejects on its own. */
-export function clerkAuthenticate(): RequestHandler[] {
+/**
+ * Production authentication: verifies the Clerk session token and sets `req.userId`. Never rejects on its own.
+ * `authorizedParties` (the browser origins, as for CORS) makes Clerk ignore tokens minted for other sites.
+ */
+export function clerkAuthenticate(authorizedParties: string[]): RequestHandler[] {
   return [
-    clerkMiddleware(),
+    clerkMiddleware({ authorizedParties }),
     (req, _res, next) => {
       const { userId } = getAuth(req);
       if (userId) req.userId = userId;

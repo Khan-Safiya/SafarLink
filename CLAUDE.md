@@ -69,7 +69,7 @@ Call graph: client → server (REST with Clerk bearer token + Socket.IO) and cli
 ## Gotchas
 
 - Shell is Windows; quote `"Whatsapp bot"`.
-- pnpm 10 blocks install scripts: `pnpm approve-builds` in `client/` if esbuild/Clerk complain. A local pnpm 11 may fail `pnpm -C client build` on `client/pnpm-workspace.yaml` placeholders; run `node_modules/.bin/tsc -b && node_modules/.bin/vite build` inside `client/`.
+- pnpm is pinned to 10.14.0 via `packageManager` in `client/` and `server/` (CI and Vercel read it). If a different local pnpm misbehaves, run `node_modules/.bin/tsc -b && node_modules/.bin/vite build` inside `client/`.
 - Server tests download MongoDB 7.0.14 once (pinned in `server/package.json` → `config.mongodbMemoryServer`). `REDIS_TEST_URL=redis://127.0.0.1:6379` enables the real-Redis tests.
 - Client build runs `tsc -b` with strict unused checks, so an unused import fails the build.
 - The WhatsApp bot needs a local Chrome/Edge and a linked phone (QR); session in `.wwebjs_auth/`, user state in memory (lost on restart).
