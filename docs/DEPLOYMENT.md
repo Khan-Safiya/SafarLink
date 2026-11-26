@@ -122,7 +122,7 @@ In PowerShell: `$env:MONGO_URI="..."; pnpm -C server seed`.
 
 ## 6. Vercel
 
-1. **Add New, Project**, import the repo, set **Root Directory** to `client`. `client/vercel.json` supplies the build command (`pnpm build`), output directory (`dist`) and the SPA rewrite. `client/package.json` pins `packageManager: pnpm@10.14.0` (the lockfile's pnpm major), and `client/pnpm-workspace.yaml` allows esbuild's install script, so Vercel's install matches CI. Before the first deploy, check a clean install once with that exact pnpm: copy `client/` without `node_modules`, then `npx pnpm@10.14.0 install --frozen-lockfile && npx pnpm@10.14.0 build`.
+1. **Add New, Project**, import the repo, set **Root Directory** to `client`. `client/vercel.json` supplies the install and build commands, the output directory (`dist`) and the SPA rewrite. Both commands run pnpm through `npx pnpm@10.14.0`, because Vercel's own pnpm detection only reads a `packageManager` field at the repo root (this repo has none) and otherwise falls back to an old pnpm that rejects the v9 lockfile (`ERR_INVALID_THIS`). `client/package.json` pins `packageManager: pnpm@10.14.0` (the lockfile's pnpm major), and `client/pnpm-workspace.yaml` allows esbuild's install script, so Vercel's install matches CI. Before the first deploy, check a clean install once with that exact pnpm: copy `client/` without `node_modules`, then `npx pnpm@10.14.0 install --frozen-lockfile && npx pnpm@10.14.0 build`.
 2. Environment variables (build time; changing one needs a redeploy):
 
    | Variable | Value |
@@ -132,7 +132,6 @@ In PowerShell: `$env:MONGO_URI="..."; pnpm -C server seed`.
    | `VITE_SERVER_URL` | `https://safarlink-server.onrender.com` |
    | `VITE_CHATBOT_URL` | `https://safarlink-ai.onrender.com` |
    | `VITE_DEMO_MODE` | `true`. Shows the "Try the demo" button |
-   | `ENABLE_EXPERIMENTAL_COREPACK` | `1`. Makes Vercel use the pnpm version pinned in `client/package.json` (10.14.0) instead of guessing from the lockfile. Check the first build log says pnpm 10.14.0 |
 
 3. Deploy and note the URL, e.g. `https://safarlink.vercel.app`.
 
